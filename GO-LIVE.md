@@ -1,0 +1,54 @@
+# Gradeva go-live checklist
+
+Work top to bottom. Do not take real schools until every box is ticked.
+
+## 1. Supabase
+- [ ] Create the project. Turn email confirmation OFF (Authentication, Providers, Email).
+- [ ] Apply the database with `npm run db:push` (runs every migration in order, including the storage buckets).
+- [ ] Deploy `create-login` with `npm run functions:deploy`, then the Paystack functions as in the README's Paystack section. Deploy `paystack-webhook` with `--no-verify-jwt`.
+- [ ] Set secrets: `PLATFORM_PAYSTACK_SECRET`, `LOGIN_DOMAIN`.
+- [ ] Make yourself a platform admin: steps 6 and 7 of "Run it" in the README.
+
+## 2. Vercel and domain
+- [ ] Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ROOT_DOMAIN`, `VITE_LOGIN_DOMAIN`.
+- [ ] Add your domain and a wildcard `*.yourdomain.com` so school links work.
+
+## 3. Paystack (use TEST keys first)
+- [ ] Your account: webhook set to the `paystack-webhook` address.
+- [ ] A test school: save its own test keys in Payment settings; webhook set in that Paystack account too.
+- [ ] Pay a test fee as a parent. Receipt appears, balance drops.
+- [ ] Pay a test plan as an owner. School becomes active with a paid-until date.
+- [ ] Full refund, part refund, and "Check with Paystack" each work.
+- [ ] Switch to live keys only after all of the above.
+
+## 4. People and roles (use two test schools)
+- [ ] Register a school, log in as owner, finish setup.
+- [ ] Add a bursar, principal, registrar and teacher. Log in as each.
+- [ ] Import pupils from an Excel file. Check phone numbers kept their leading zero.
+- [ ] Create a parent and a student login. Log in as each.
+- [ ] Confirm nobody sees the other school's data.
+
+- [ ] Security: with two test schools, try to read or change the other school's pupils, payments and scores as each role (it must fail). Try to edit your own school's plan dates through the API (must fail).
+- [ ] Supabase, Authentication: set minimum password length to 8 or more, review the Rate Limits page (sign-ins and sign-ups per hour), and turn on leaked-password protection if your plan has it. The app's own lockout after 5 wrong tries is only a courtesy; the server limit is the real protection.
+- [ ] Turn on Supabase backups and do one restore test.
+
+## 5. Before the public sees it
+- [ ] Fill in every [square bracket] in `src/legal/company.ts` (business name, CAC number, address, support email and phone, data protection email, state for disputes, NDPC status, data region, retention, refund days, effective date).
+- [ ] A Nigerian lawyer reads all five legal pages and the pricing/refund choices; then set `LAWYER_REVIEWED = true`.
+- [ ] Check whether the business must register with the NDPC (data controller or processor of major importance) and appoint a data protection contact.
+- [ ] Optional: host the fonts yourself so Google receives no visitor addresses (then update the Cookie policy).
+- [ ] Tell each school, during setup, that THEY choose who pays Paystack's fee in their own Paystack dashboard.
+
+## 6. Switching on AI and Paystack subaccounts (both are built and OFF)
+- [ ] Apply the three new migrations (`npm run db:push`): `20261211100000_ai_assist.sql`, `20261211100100_paystack_subaccount.sql`, `20261212100000_cbt.sql`.
+- [ ] Deploy the functions: `supabase functions deploy ai-assist` and `supabase functions deploy paystack-subaccount` (also redeploy `paystack-pay`, `paystack-verify`, and `paystack-webhook --no-verify-jwt`).
+- [ ] AI: `supabase secrets set ANTHROPIC_API_KEY=...` (optional `AI_MODEL=...`). Then on the admin page, Plans and billing: set the AI price per 1,000 tokens (check your real cost first, then add your margin), tick Switch AI on, save. Test with one teacher: report comment and lesson plan draft. Watch `ai_usage` for the first week.
+- [ ] Subaccounts, only after CAC: `supabase secrets set PLATFORM_PAYSTACK_SECRET=...` (the same key billing uses), set the Paystack webhook of YOUR Paystack account to the `paystack-webhook` address, then tick Open Paystack subaccounts. Make one test payout request with a real school account, approve it, and pay N100 as a parent. Check Paystack shows your share and the school's settlement.
+- [ ] Decide what happens when a school has both its own Paystack and a subaccount: today its own keys win.
+## 7. Trying CBT before a real exam
+- [ ] In the demo or a test school: make a 5-question exam as a teacher, upload the template sheet, Make ready, then on a SECOND computer sign in as a pupil of that class (Exam menu) and enter the code.
+- [ ] On the pupil computer, pull the network cable (or turn off wifi) halfway, keep answering, turn it back on, and confirm the teacher's monitor shows the answers arriving.
+- [ ] Refresh the pupil page in the middle: it must go straight back in with the answers kept.
+- [ ] Finish the exam, send the marks to the CA column, and check they appear as DRAFTS under Enter scores.
+- [ ] Do a real lab run with 3 to 5 pupils before the first full class. Check the lab computers have a current browser and can reach the Gradeva address.
+
