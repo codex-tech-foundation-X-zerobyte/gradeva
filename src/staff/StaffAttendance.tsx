@@ -65,22 +65,22 @@ export function StaffAttendance() {
       <div className="row"><input aria-label="Date" type="date" value={day} min={daysAgo(60)} max={localDate()} onChange={(e) => setDay(e.target.value)} style={{ maxWidth: 190 }} />
         <button className="btn" onClick={() => setMarks(Object.fromEntries(people.map((p) => [p.user_id, 'present' as Mark])))}>Mark everyone present</button></div>
       <section className="card">
-        <div className="table-wrap"><table className="table"><tbody>
+        <table className="table"><tbody>
           {people.map((p) => (
             <tr key={p.user_id}>
               <td><span className="avatar" aria-hidden="true">{(p.full_name ?? '?').slice(0, 1).toUpperCase()}</span><strong>{p.full_name ?? 'Unnamed'}</strong><div className="muted small">{ROLE_LABEL[p.role]}{onLeave.has(p.user_id) ? ' · approved leave today' : ''}</div></td>
               <td className="row" style={{ justifyContent: 'flex-end' }}>
                 {(['present', 'late', 'absent', 'leave'] as StaffMark[]).map((m) => (
-                  <button key={m} className={marks[p.user_id] === m ? 'btn gold' : 'btn'} aria-pressed={marks[p.user_id] === m} aria-label={`${LABEL[m]}: ${p.full_name ?? 'Unnamed'}`} onClick={() => setMarks({ ...marks, [p.user_id]: m })}>{LABEL[m]}</button>
+                  <button key={m} className={marks[p.user_id] === m ? 'btn primary' : 'btn'} aria-pressed={marks[p.user_id] === m} aria-label={`${LABEL[m]}: ${p.full_name ?? 'Unnamed'}`} onClick={() => setMarks({ ...marks, [p.user_id]: m })}>{LABEL[m]}</button>
                 ))}
               </td>
             </tr>
           ))}
-        </tbody></table></div>
+        </tbody></table>
       </section>
       <Err msg={error} />
       {note && <p role="status">{note}</p>}
-      <p><button className="btn gold" onClick={save}>Save register</button></p>
+      <p><button className="btn primary" onClick={save}>Save register</button></p>
     </div>
   );
 }

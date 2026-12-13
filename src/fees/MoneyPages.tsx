@@ -49,14 +49,14 @@ export function Adjustments({ data, reload }: { data: FeeData; reload: () => voi
         {kid && row && <p className="muted">This term: owes {formatNaira(row.due)}, paid {formatNaira(row.paid)}, balance <strong>{formatNaira(row.balance)}</strong>.</p>}</section>
       {kid && (<>
         <section className="card"><h3>Applied this term</h3>
-          {mine.length === 0 ? <p className="muted">Nothing yet.</p> : <div className="table-wrap"><table className="table"><tbody>{mine.map((a) => (
+          {mine.length === 0 ? <p className="muted">Nothing yet.</p> : <table className="table"><tbody>{mine.map((a) => (
             <tr key={a.id}><td>{ADJ_LABEL[a.kind]}</td><td>{a.kind === 'discount_percent' ? `${a.value}%` : formatNaira(a.value)}</td><td>{a.reason}</td>
-              <td>{sure === a.id ? <><button className="btn gold" onClick={() => remove(a.id!)}>Yes, remove</button> <button className="btn" onClick={() => setSure(null)}>Keep</button></> : <button className="btn" onClick={() => setSure(a.id!)}>Remove</button>}</td></tr>))}</tbody></table></div>}</section>
+              <td>{sure === a.id ? <><button className="btn primary" onClick={() => remove(a.id!)}>Yes, remove</button> <button className="btn" onClick={() => setSure(null)}>Keep</button></> : <button className="btn" onClick={() => setSure(a.id!)}>Remove</button>}</td></tr>))}</tbody></table>}</section>
         <section className="card"><h3>Add</h3>
           <div className="two"><label>Type<select aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value as AdjKind)}>{(Object.keys(ADJ_LABEL) as AdjKind[]).map((k) => <option key={k} value={k}>{ADJ_LABEL[k]}</option>)}</select></label>
             <label>{kind === 'discount_percent' ? 'Percent (1 to 100)' : 'Amount (naira)'}<input aria-label="Value" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} /></label></div>
           <label>Reason<input aria-label="Reason" maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Sibling discount, staff child, scholarship..." /></label>
-          <div className="row"><button className="btn gold" onClick={add}>Add</button>{kind === 'brought_forward' && <button className="btn" onClick={suggest}>Work out last term's unpaid</button>}</div>
+          <div className="row"><button className="btn primary" onClick={add}>Add</button>{kind === 'brought_forward' && <button className="btn" onClick={suggest}>Work out last term's unpaid</button>}</div>
           {note && <p className="muted small" role="note">{note}</p>}<Err msg={err} />
           <p className="muted small">Discounts never take a pupil below zero. A balance brought forward is added after discounts.</p></section></>)}
     </div>
@@ -79,12 +79,12 @@ export function InstalmentsPage({ data, reload }: { data: FeeData; reload: () =>
     <section className="card"><h3>Instalment plan, this term</h3>
       <p className="muted">Split every pupil's fee into dated parts. Nothing changes what a pupil owes. It shows who is behind on the dates you set.</p>
       <div className="row"><button className="btn" onClick={() => preset([100])}>Pay in full</button><button className="btn" onClick={() => preset([50, 50])}>2 parts</button><button className="btn" onClick={() => preset([50, 30, 20])}>3 parts</button></div>
-      {parts.length > 0 && <div className="table-wrap"><table className="table"><thead><tr><th>Part</th><th>Due date</th><th>Percent</th><th /></tr></thead><tbody>{parts.map((p, i) => (
+      {parts.length > 0 && <table className="table"><thead><tr><th>Part</th><th>Due date</th><th>Percent</th><th /></tr></thead><tbody>{parts.map((p, i) => (
         <tr key={i}><td>{i + 1}</td><td><input type="date" aria-label={`Part ${i + 1} date`} value={p.due_date} onChange={(e) => set(i, { due_date: e.target.value })} /></td>
           <td><input aria-label={`Part ${i + 1} percent`} inputMode="numeric" value={Number.isNaN(p.percent) ? '' : p.percent} onChange={(e) => set(i, { percent: e.target.value === '' ? NaN : Number(e.target.value.replace(/\D/g, '')) })} /></td>
-          <td><button className="btn" onClick={() => setParts(parts.filter((_, j) => j !== i))}>Remove</button></td></tr>))}</tbody></table></div>}
+          <td><button className="btn" onClick={() => setParts(parts.filter((_, j) => j !== i))}>Remove</button></td></tr>))}</tbody></table>}
       {parts.length > 0 && <p><span className={`dot ${total === 100 ? 'ok' : 'warn'}`} />{total} of 100 percent</p>}
-      <div className="row">{parts.length < 6 && <button className="btn" onClick={() => setParts([...parts, { due_date: '', percent: 0 }])}>Add a part</button>}<button className="btn gold" onClick={save}>{parts.length ? 'Save plan' : 'Save: no instalments'}</button></div>
+      <div className="row">{parts.length < 6 && <button className="btn" onClick={() => setParts([...parts, { due_date: '', percent: 0 }])}>Add a part</button>}<button className="btn primary" onClick={save}>{parts.length ? 'Save plan' : 'Save: no instalments'}</button></div>
       <Err msg={err} />{ok && <p role="status">Saved.</p>}
     </section>
   );
@@ -108,25 +108,25 @@ export function Invoices({ data, reload }: { data: FeeData; reload: () => void }
     <div style={{ display: 'grid', gap: 12 }}>
       <TermInvoices data={data} reload={reload} />
       <div className="card no-print"><div className="row"><select aria-label="Pupil" value={kidId} onChange={(e) => setKidId(e.target.value)} style={{ maxWidth: 320 }}><option value="">Choose a pupil</option>{[...data.kids].sort((a, b) => a.full_name.localeCompare(b.full_name)).map((k) => <option key={k.id} value={k.id}>{k.full_name} ({k.class_name ?? 'no class'})</option>)}</select>
-        {doc && <button className="btn gold" onClick={() => window.print()}>Print or save as PDF</button>}</div></div>
+        {doc && <button className="btn primary" onClick={() => window.print()}>Print or save as PDF</button>}</div></div>
       {kid && doc && (
         <article className="receipt card"><h2 style={{ margin: 0 }}>{data.info?.name}</h2>
           <h3>Invoice and statement, {data.info?.current_session}, term {data.info?.current_term}</h3>
           <p><strong>{kid.full_name}</strong> · {doc.snap ? `Class when issued: ${doc.snap.class_name}` : kid.class_name ?? 'No class'}{kid.parents[0] ? ` · Parent: ${kid.parents[0].full_name}` : ''}</p>
           <p className="muted small">{doc.snap ? `Issued ${dateText(lagosDay(doc.snap.issued_at))}.` : 'Not issued yet. This shows today\'s fees.'}</p>
-          <div className="table-wrap"><table className="table"><thead><tr><th>Fee</th><th>Amount</th></tr></thead><tbody>
+          <table className="table"><thead><tr><th>Fee</th><th>Amount</th></tr></thead><tbody>
             {doc.lines.map((l) => <tr key={l.name}><td>{l.name}{l.required ? '' : ' (optional, not charged)'}</td><td>{l.required ? formatNaira(l.amount) : '-'}</td></tr>)}
             {doc.adjs.map((a) => <tr key={a.id}><td>{ADJ_LABEL[a.kind]}: {a.reason}</td><td>{a.kind === 'brought_forward' ? formatNaira(a.value) : `-${a.kind === 'discount_percent' ? `${a.value}%` : formatNaira(a.value)}`}</td></tr>)}
             <tr><td><strong>Total due this term</strong></td><td><strong>{formatNaira(doc.due)}</strong></td></tr>
             <tr><td>Paid this term</td><td>{formatNaira(doc.paid)}</td></tr>
-            <tr><td><strong>Balance</strong></td><td><strong>{formatNaira(doc.balance)}</strong></td></tr></tbody></table></div>
-          {data.parts.length > 0 && <><h4>Payment plan</h4><div className="table-wrap"><table className="table"><thead><tr><th>Part</th><th>Due</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+            <tr><td><strong>Balance</strong></td><td><strong>{formatNaira(doc.balance)}</strong></td></tr></tbody></table>
+          {data.parts.length > 0 && <><h4>Payment plan</h4><table className="table"><thead><tr><th>Part</th><th>Due</th><th>Amount</th><th>Status</th></tr></thead><tbody>
             {data.parts.map((p, i) => { const by = expectedBy(doc.due, data.parts, p.due_date); return (
-              <tr key={p.due_date}><td>{i + 1}</td><td>{dateText(p.due_date)}</td><td>{formatNaira(doc.amounts[i])}</td><td>{doc.paid >= by ? 'Covered' : p.due_date < today ? 'Overdue' : 'Coming up'}</td></tr>); })}</tbody></table></div></>}
+              <tr key={p.due_date}><td>{i + 1}</td><td>{dateText(p.due_date)}</td><td>{formatNaira(doc.amounts[i])}</td><td>{doc.paid >= by ? 'Covered' : p.due_date < today ? 'Overdue' : 'Coming up'}</td></tr>); })}</tbody></table></>}
           <h4>Payments received</h4>
-          <div className="table-wrap"><table className="table"><thead><tr><th>Date</th><th>Receipt</th><th>Method</th><th>Amount</th></tr></thead><tbody>
+          <table className="table"><thead><tr><th>Date</th><th>Receipt</th><th>Method</th><th>Amount</th></tr></thead><tbody>
             {doc.history.map((p) => <tr key={p.id}><td>{dateText(lagosDay(p.created_at))}</td><td>{receiptNo(p.receipt_no)}</td><td>{METHOD[p.method] ?? p.method}</td><td>{formatNaira(p.amount)}</td></tr>)}
-            {doc.history.length === 0 && <tr><td colSpan={4}>No payments yet.</td></tr>}</tbody></table></div>
+            {doc.history.length === 0 && <tr><td colSpan={4}>No payments yet.</td></tr>}</tbody></table>
           {doc.snap && doc.live !== doc.gross && <p className="muted small no-print">Fees or the class have changed since this invoice was issued. Today's fees would make it {formatNaira(doc.live)}. This invoice keeps {formatNaira(doc.gross)} until it is re-issued. Discounts and balances brought forward are always current.</p>}
           <p className="muted small">Only confirmed payments are listed. Printed {dateText(today)}.</p></article>)}
     </div>
@@ -138,13 +138,13 @@ export function DailyCollection({ data }: { data: FeeData }) {
   const [day, setDay] = useState(lagosDay(new Date().toISOString()));
   const r = collectionFor(data.pays, day); const name = (id: string) => data.kids.find((k) => k.id === id)?.full_name ?? 'Unknown pupil';
   return (
-    <div className="card"><div className="row no-print"><label>Day<input type="date" aria-label="Day" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} /></label><button className="btn gold" onClick={() => window.print()}>Print</button></div>
+    <div className="card"><div className="row no-print"><label>Day<input type="date" aria-label="Day" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} /></label><button className="btn primary" onClick={() => window.print()}>Print</button></div>
       <div className="receipt"><h3>{data.info?.name}: money received on {dateText(day)}</h3>
         <p><strong>Total {formatNaira(r.total)}</strong> from {r.rows.length} payment(s)</p>
-        {Object.keys(r.byMethod).length > 0 && <div className="table-wrap"><table className="table"><tbody>{Object.entries(r.byMethod).map(([m, n]) => <tr key={m}><td>{METHOD[m] ?? m}</td><td>{formatNaira(n)}</td></tr>)}</tbody></table></div>}
-        <div className="table-wrap"><table className="table"><thead><tr><th>Receipt</th><th>Pupil</th><th>Method</th><th>Amount</th></tr></thead><tbody>
+        {Object.keys(r.byMethod).length > 0 && <table className="table"><tbody>{Object.entries(r.byMethod).map(([m, n]) => <tr key={m}><td>{METHOD[m] ?? m}</td><td>{formatNaira(n)}</td></tr>)}</tbody></table>}
+        <table className="table"><thead><tr><th>Receipt</th><th>Pupil</th><th>Method</th><th>Amount</th></tr></thead><tbody>
           {r.rows.map((p) => <tr key={p.id}><td>{receiptNo(p.receipt_no)}</td><td>{name(p.student_id)}</td><td>{METHOD[p.method] ?? p.method}</td><td>{formatNaira(p.amount)}</td></tr>)}
-          {r.rows.length === 0 && <tr><td colSpan={4}>No confirmed payments on this day.</td></tr>}</tbody></table></div>
+          {r.rows.length === 0 && <tr><td colSpan={4}>No confirmed payments on this day.</td></tr>}</tbody></table>
         <p className="muted small">Confirmed payments only, by the day they were recorded (Nigerian time).</p></div></div>
   );
 }
@@ -161,7 +161,10 @@ export function TermInvoices({ data, reload }: { data: FeeData; reload: () => vo
     setBusy(false);
     if (error) { setErr(error.message.includes('fee structure') ? 'Set up the fee structure for this term first.' : 'Could not issue the invoices. Only the proprietor or bursar can.'); return; }
     const row = (Array.isArray(r) ? r[0] : r) as { issued: number; skipped: number } | null;
-    setMsg(`${row?.issued ?? 0} invoice(s) issued${row?.skipped ? `, ${row.skipped} skipped because their class has no fees yet` : ''}.`); reload();
+    const sections = new Set(data.items.map((x) => x.section));
+    const names = data.kids.filter((k) => (k as { status?: string }).status !== 'left' && k.section && !sections.has(k.section)).map((k) => k.full_name);
+    const who = names.length ? ` (${names.slice(0, 8).join(', ')}${names.length > 8 ? ` and ${names.length - 8} more` : ''})` : '';
+    setMsg(`${row?.issued ?? 0} invoice(s) issued${row?.skipped ? `. ${row.skipped} skipped${who} because their class has no fees yet. Add fees for that section and issue again. Until then they keep the invoice they had, with their old class.` : '.'}`); reload();
   }
   return (
     <section className="card no-print">
@@ -169,7 +172,7 @@ export function TermInvoices({ data, reload }: { data: FeeData; reload: () => vo
         <div><h3 style={{ margin: 0 }}>Term invoices: {data.info?.current_session}, term {data.info?.current_term}</h3>
           <p className="muted">{st.latest ? `Issued ${dateText(lagosDay(st.latest))} for ${st.issued} of ${st.total} pupils.` : 'Not issued yet. Pupils are invoiced at today\'s fees until you issue.'}</p></div>
         <div className="row">
-          {st.missing > 0 && <button className="btn gold" disabled={busy} onClick={() => issue(false)}>{st.issued === 0 ? `Issue invoices for ${st.missing} pupils` : `Issue for ${st.missing} pupil${st.missing === 1 ? '' : 's'} with none`}</button>}
+          {st.missing > 0 && <button className="btn primary" disabled={busy} onClick={() => issue(false)}>{st.issued === 0 ? `Issue invoices for ${st.missing} pupils` : `Issue for ${st.missing} pupil${st.missing === 1 ? '' : 's'} with none`}</button>}
           {st.issued > 0 && <button className="btn" disabled={busy} onClick={() => issue(true)}>Re-issue all</button>}
         </div>
       </div>
@@ -219,18 +222,18 @@ export function CarryForward({ data, reload }: { data: FeeData; reload: () => vo
       <p className="muted">From {prev.session} term {prev.term} to {session} term {term}.{!anyEstimated && result.rows.length > 0 ? ' Based on the invoices issued for last term.' : ''}</p>
       {anyEstimated && <p className="notice"><strong>Estimated.</strong> Where last term's invoice was never issued, the amount is worked out from today's fees for the pupil's current class. Those rows are not ticked. Check them against your own records first.</p>}
       {result.rows.length === 0 ? <p>Nobody has unpaid fees from last term{result.skipped ? ' that still need carrying forward' : ''}.</p> : (
-        <div className="table-wrap"><table className="table"><thead><tr><th /><th>Pupil</th><th>Class last term</th><th>Invoiced</th><th>Paid</th><th>Unpaid</th></tr></thead><tbody>
+        <table className="table"><thead><tr><th /><th>Pupil</th><th>Class last term</th><th>Invoiced</th><th>Paid</th><th>Unpaid</th></tr></thead><tbody>
           {result.rows.map((r) => (
             <tr key={r.id}><td><input type="checkbox" aria-label={`Carry forward ${r.name}`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} /></td>
               <td><strong>{r.name}</strong>{r.left && <div className="muted small">Left school. Still owes, stays visible.</div>}{r.estimated && <div className="muted small">Estimated</div>}</td>
               <td>{r.className ?? '-'}</td><td>{formatNaira(r.invoiced)}</td><td>{formatNaira(r.paid)}</td><td><strong>{formatNaira(r.unpaid)}</strong></td></tr>
           ))}
-        </tbody></table></div>
+        </tbody></table>
       )}
       {result.skipped > 0 && <p className="muted small">{result.skipped} pupil{result.skipped === 1 ? '' : 's'} already {result.skipped === 1 ? 'has' : 'have'} a balance brought forward this term and {result.skipped === 1 ? 'is' : 'are'} skipped.</p>}
       <Err msg={err} />{msg && <p role="status">{msg}</p>}
       {result.rows.length > 0 && <div className="row"><span><strong>{chosen.length} selected</strong> · {formatNaira(total)} will be added as balance brought forward</span>
-        <button className="btn gold" disabled={busy || chosen.length === 0} onClick={add}>{`Add ${chosen.length} balance${chosen.length === 1 ? '' : 's'}`}</button></div>}
+        <button className="btn primary" disabled={busy || chosen.length === 0} onClick={add}>{`Add ${chosen.length} balance${chosen.length === 1 ? '' : 's'}`}</button></div>}
     </section>
   );
 }

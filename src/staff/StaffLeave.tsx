@@ -66,15 +66,15 @@ export function StaffLeave({ role }: { role: string }) {
         </div>
         <label htmlFor="lr">Reason</label><textarea id="lr" rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
         <Err msg={error} />{msg && <p role="status">{msg}</p>}
-        <p><button className="btn gold" onClick={ask}>Send request</button></p>
+        <p><button className="btn primary" onClick={ask}>Send request</button></p>
         <h3>My requests</h3>
-        <div className="table-wrap"><table className="table"><tbody>
+        <table className="table"><tbody>
           {mine.map((r) => (
             <tr key={r.id}><td>{kindLabel(r.kind)} · {dText(r.from_day)}{r.to_day !== r.from_day ? ` to ${dText(r.to_day)}` : ''}, {leaveDays(r.from_day, r.to_day)} day{leaveDays(r.from_day, r.to_day) === 1 ? '' : 's'}{r.decision_note && <div className="muted small">{r.decision_note}</div>}</td>
               <td><span className={`dot ${DOT[r.status]}`} />{WORD[r.status]}</td><td>{r.status === 'waiting' && <button className="btn" onClick={() => cancel(r.id)} aria-label={`Withdraw request from ${dText(r.from_day)}`}>Withdraw</button>}</td></tr>
           ))}
           {mine.length === 0 && <tr><td>No requests yet.</td></tr>}
-        </tbody></table></div>
+        </tbody></table>
       </section>
       {decider && (
         <section className="card"><h3>Waiting for approval</h3>
@@ -84,7 +84,7 @@ export function StaffLeave({ role }: { role: string }) {
               <div className="muted small">{kindLabel(r.kind)} · {dText(r.from_day)}{r.to_day !== r.from_day ? ` to ${dText(r.to_day)}` : ''}, {leaveDays(r.from_day, r.to_day)} day{leaveDays(r.from_day, r.to_day) === 1 ? '' : 's'}</div>
               {r.reason && <div className="small">{r.reason}</div>}
               <input aria-label={`Note for ${names[r.user_id] ?? 'staff'}`} placeholder="Short note (optional)" maxLength={300} value={notes[r.id] ?? ''} onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} />
-              <div className="row"><button className="btn gold" onClick={() => decide(r.id, true)} aria-label={`Approve leave for ${names[r.user_id] ?? 'staff'}`}>Approve</button><button className="btn" onClick={() => decide(r.id, false)} aria-label={`Decline leave for ${names[r.user_id] ?? 'staff'}`}>Decline</button></div>
+              <div className="row"><button className="btn primary" onClick={() => decide(r.id, true)} aria-label={`Approve leave for ${names[r.user_id] ?? 'staff'}`}>Approve</button><button className="btn" onClick={() => decide(r.id, false)} aria-label={`Decline leave for ${names[r.user_id] ?? 'staff'}`}>Decline</button></div>
             </div>
           ))}
           {waiting.length === 0 && <p>Nothing is waiting.</p>}

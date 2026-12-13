@@ -23,7 +23,7 @@ export function fakeDb(initial: Record<string, Row[]> = {}): Fake {
       return { data: touched.map((r) => ({ ...r })), error: null };
     };
     const b: Record<string, unknown> = {
-      select: () => b, order: () => b,
+      select: () => b, order: () => b, limit: () => b,
       eq: (k: string, v: unknown) => { eqs[k] = v; filters.push((r) => r[k] === v); return b; },
       lt: (k: string, v: unknown) => { filters.push((r) => String(r[k]) < String(v)); return b; },
       lte: (k: string, v: unknown) => { filters.push((r) => String(r[k]) <= String(v)); return b; },

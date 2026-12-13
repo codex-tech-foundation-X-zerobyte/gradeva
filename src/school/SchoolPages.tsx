@@ -52,12 +52,12 @@ export function OwnerOverview() {
   });
   return (
     <div>
-      <section className="hero-banner"><h2>{school?.name}</h2><p>{data.info?.current_session ? `${data.info.current_session}, term ${data.info.current_term}` : 'Finish setup to start your term.'}</p></section>
+      <section className="hero-banner"><h2>{data.info?.current_session ? `Term ${data.info.current_term}` : 'Setup'}</h2><p>{data.info?.current_session ? `${data.info.current_session} session at ${school?.name}` : 'Finish setup to start your term.'}</p></section>
       <div className="kpis">
-        <div className="card kpi-card"><p className="muted small">Pupils</p><p className="kpi">{data.kids.length}</p><p className="muted small">{extra.staff} active staff</p></div>
-        <div className="card kpi-card"><p className="muted small">Fees collected this term</p><p className="kpi">{t.percent}%</p><p className="muted small">{formatNaira(t.collected)} of {formatNaira(t.expected)}</p></div>
-        <div className="card kpi-card"><p className="muted small">Outstanding fees</p><p className="kpi">{formatNaira(t.outstanding)}</p><p className="muted small">{owing} pupils</p></div>
-        <div className="card kpi-card"><p className="muted small">Attendance today</p><p className="kpi">{extra.today === null ? 'None yet' : `${extra.today}%`}</p></div>
+        <div className="card"><p className="muted small">Pupils</p><p className="kpi">{data.kids.length}</p><p className="muted small">{extra.staff} active staff</p></div>
+        <div className="card"><p className="muted small">Fees collected this term</p><p className="kpi">{t.percent}%</p><p className="muted small">{formatNaira(t.collected)} of {formatNaira(t.expected)}</p></div>
+        <div className="card"><p className="muted small">Outstanding fees</p><p className="kpi">{formatNaira(t.outstanding)}</p><p className="muted small">{owing} pupils</p></div>
+        <div className="card"><p className="muted small">Attendance today</p><p className="kpi">{extra.today === null ? 'None yet' : `${extra.today}%`}</p></div>
       </div>
       <div className="two-col">
         <div className="card"><h3>Fee collection by class</h3>{bySection.size === 0 && <p className="muted">No fees set yet.</p>}
@@ -98,16 +98,16 @@ export function StaffAndRoles() {
 
   return (
     <div>
-      <div className="card"><div className="table-wrap"><table className="table"><thead><tr><th>Name</th><th>Role</th><th>Status</th><th /></tr></thead><tbody>
+      <div className="card"><table className="table"><thead><tr><th>Name</th><th>Role</th><th>Status</th><th /></tr></thead><tbody>
         {list.map((m) => { const me = m.user_id === session?.user.id; return (
           <tr key={m.id}><td><span className="avatar" aria-hidden="true">{(m.full_name ?? '?').slice(0, 1).toUpperCase()}</span>{m.full_name ?? 'Unnamed'}</td><td>{ROLE_LABEL[m.role]}</td>
             <td><span className={`dot ${m.active ? 'ok' : 'bad'}`} />{m.active ? 'Active' : 'Disabled'}</td>
-            <td>{m.role !== 'owner' && !me && <><button className="btn" onClick={() => reset(m)}>Reset password</button> <button className="btn" onClick={() => toggle(m)}>{m.active ? 'Disable' : 'Enable'}</button></>}</td></tr>); })}</tbody></table></div></div>
+            <td>{m.role !== 'owner' && !me && <><button className="btn" onClick={() => reset(m)}>Reset password</button> <button className="btn" onClick={() => toggle(m)}>{m.active ? 'Disable' : 'Enable'}</button></>}</td></tr>); })}</tbody></table></div>
       <form className="card" style={{ marginTop: 16 }} onSubmit={add}><h3>Add a person</h3>
         <div className="three"><input aria-label="Name" placeholder="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           <input aria-label="Phone or email" placeholder="Phone or email" value={f.identifier} onChange={(e) => setF({ ...f, identifier: e.target.value })} />
           <select aria-label="Role" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><option value="teacher">Teacher</option><option value="bursar">Bursar</option><option value="principal">Principal</option><option value="registrar">Registrar</option></select></div>
-        <p><button className="btn gold" disabled={!f.name.trim() || !f.identifier.trim()}>Create login</button></p></form>
+        <p><button className="btn primary" disabled={!f.name.trim() || !f.identifier.trim()}>Create login</button></p></form>
       {msg && <p role="alert" className="error">{msg}</p>}
       <CredentialTable title="New login" creds={creds} />
     </div>
@@ -119,8 +119,8 @@ export function SchoolAuditLog() {
   const [rows, setRows] = useState<{ id: number; created_at: string; action: string }[] | null>(null);
   useEffect(() => { if (school) supabase.from('audit_log').select('id,created_at,action').eq('school_id', school.id).order('created_at', { ascending: false }).limit(100).then(({ data }) => setRows(data ?? [])); }, [school]);
   if (!rows) return <p>Loading...</p>;
-  return <div className="card"><div className="table-wrap"><table className="table"><thead><tr><th>When</th><th>What happened</th></tr></thead><tbody>
-    {rows.map((r) => <tr key={r.id}><td>{new Date(r.created_at).toLocaleString('en-GB')}</td><td>{r.action}</td></tr>)}{rows.length === 0 && <tr><td colSpan={2}>Nothing recorded yet.</td></tr>}</tbody></table></div></div>;
+  return <div className="card"><table className="table"><thead><tr><th>When</th><th>What happened</th></tr></thead><tbody>
+    {rows.map((r) => <tr key={r.id}><td>{new Date(r.created_at).toLocaleString('en-GB')}</td><td>{r.action}</td></tr>)}{rows.length === 0 && <tr><td colSpan={2}>Nothing recorded yet.</td></tr>}</tbody></table></div>;
 }
 
 export function PaymentSettings() {
@@ -162,18 +162,18 @@ export function SchoolSettings() {
   const tabs: [typeof tab, string][] = [['profile', 'School profile'], ['term', 'Term and classes'], ['billing', 'Plan and billing'], ['export', 'Export pupils'], ['support', 'Support']];
   return (
     <div>
-      <div className="row">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'btn gold' : 'btn'} onClick={() => setTab(k)}>{l}</button>)}</div>
+      <div className="row">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'btn primary' : 'btn'} onClick={() => setTab(k)}>{l}</button>)}</div>
       <div className="card">
         {tab === 'profile' && <Branding school={row} refresh={reload} next={noop} />}
         {tab === 'term' && <ClassesAndTerms school={row} refresh={reload} next={noop} />}
         {tab === 'billing' && <Billing row={row} reload={reload} />}
-        {tab === 'export' && <><p>Download every pupil with class and a parent phone number as a CSV file that opens in Excel.</p><button className="btn gold" onClick={exportCsv}>Download pupils</button></>}
+        {tab === 'export' && <><p>Download every pupil with class and a parent phone number as a CSV file that opens in Excel.</p><button className="btn primary" onClick={exportCsv}>Download pupils</button></>}
         {tab === 'support' && <>
           <form onSubmit={raise}><label htmlFor="ts">Subject</label><input id="ts" value={subject} onChange={(e) => setSubject(e.target.value)} />
             <label htmlFor="tb">What do you need help with?</label><textarea id="tb" rows={3} value={body} onChange={(e) => setBody(e.target.value)} />
-            <p><button className="btn gold" disabled={subject.trim().length < 3}>Send to Gradeva support</button></p></form>
+            <p><button className="btn primary" disabled={subject.trim().length < 3}>Send to Gradeva support</button></p></form>
           {msg && <p role="status">{msg}</p>}
-          <div className="table-wrap"><table className="table"><tbody>{tickets.map((t) => <tr key={t.id}><td>{t.subject}</td><td><span className={`dot ${t.status === 'open' ? 'warn' : 'ok'}`} />{t.status === 'open' ? 'Open' : 'Solved'}</td></tr>)}</tbody></table></div></>}
+          <table className="table"><tbody>{tickets.map((t) => <tr key={t.id}><td>{t.subject}</td><td><span className={`dot ${t.status === 'open' ? 'warn' : 'ok'}`} />{t.status === 'open' ? 'Open' : 'Solved'}</td></tr>)}</tbody></table></>}
       </div>
     </div>
   );

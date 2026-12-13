@@ -24,7 +24,7 @@ export function FeesOverview({ data }: { data: FeeData }) {
     <div>
       <div className="kpis">
         {([['Expected this term', formatNaira(t.expected)], ['Collected', formatNaira(t.collected)], ['Outstanding', formatNaira(t.outstanding)], ['Collected so far', `${t.percent}%`]] as const)
-          .map(([l, v]) => <div className="card kpi-card" key={l}><p className="muted small">{l}</p><p className="kpi">{v}</p></div>)}
+          .map(([l, v]) => <div className="card" key={l}><p className="muted small">{l}</p><p className="kpi">{v}</p></div>)}
       </div>
       <div className="card" style={{ marginTop: 16 }}><h3>Collection by section</h3>
         {bySection.length === 0 && <p className="muted">No fees or pupils yet.</p>}
@@ -66,18 +66,18 @@ export function Awaiting({ data, reload }: { data: FeeData; reload: () => void }
   return (
     <div className="card">
       <Err msg={error} />{note && <p role="status">{note}</p>}
-      <div className="table-wrap"><table className="table"><thead><tr><th>Pupil</th><th>Amount</th><th>Sent</th><th>Proof</th><th /></tr></thead><tbody>
+      <table className="table"><thead><tr><th>Pupil</th><th>Amount</th><th>Sent</th><th>Proof</th><th /></tr></thead><tbody>
         {queue.map((p) => (
           <tr key={p.id}><td><strong>{kid(p.student_id)?.full_name}</strong><div className="muted small">{kid(p.student_id)?.class_name}</div></td>
             <td>{formatNaira(p.amount)}</td><td>{when(p.created_at)}</td>
             <td>{p.proof_path ? <button className="btn" onClick={() => view(p.proof_path!)}>View proof</button> : '-'}</td>
             <td className="row">{p.method === 'paystack'
-              ? <><span className="muted small">Waiting for Paystack</span><button className="btn gold" onClick={() => check(p.id)}>Check with Paystack</button></>
-              : <button className="btn gold" onClick={() => confirm(p.id)}>Confirm</button>}
+              ? <><span className="muted small">Waiting for Paystack</span><button className="btn primary" onClick={() => check(p.id)}>Check with Paystack</button></>
+              : <button className="btn primary" onClick={() => confirm(p.id)}>Confirm</button>}
               <button className="btn" onClick={() => reject(p.id)}>{p.method === 'paystack' ? 'Cancel' : 'Reject'}</button></td></tr>
         ))}
         {queue.length === 0 && <tr><td colSpan={5}>Nothing is waiting for confirmation.</td></tr>}
-      </tbody></table></div>
+      </tbody></table>
       <p className="muted small">Check each proof against your bank statement before you confirm. Confirming issues the receipt.</p>
     </div>
   );
@@ -120,7 +120,7 @@ export function RecordPayment({ data, reload }: { data: FeeData; reload: () => v
           <div><label htmlFor="method">Method</label><select id="method" value={method} onChange={(e) => setMethod(e.target.value)}><option value="cash">Cash</option><option value="pos">POS</option><option value="transfer">Bank transfer</option></select></div>
         </div>
         <Err msg={error} />
-        <button className="btn gold" disabled={busy} style={{ marginTop: 12 }}>{busy ? 'Saving...' : 'Save and issue receipt'}</button>
+        <button className="btn primary" disabled={busy} style={{ marginTop: 12 }}>{busy ? 'Saving...' : 'Save and issue receipt'}</button>
       </form>
       {last && lastKid && (
         <div style={{ marginTop: 16 }}>
@@ -137,19 +137,19 @@ export function Debtors({ data }: { data: FeeData }) {
   const kid = (id: string) => data.kids.find((k) => k.id === id)!;
   return (
     <div className="card">
-      <div className="table-wrap"><table className="table"><thead><tr><th>Pupil</th><th>Class</th><th>Balance</th>{data.parts.length > 0 && <th>Overdue</th>}<th>Parent</th><th /></tr></thead><tbody>
+      <table className="table"><thead><tr><th>Pupil</th><th>Class</th><th>Balance</th>{data.parts.length > 0 && <th>Overdue</th>}<th>Parent</th><th /></tr></thead><tbody>
         {list.map((r) => {
           const k = kid(r.id); const phone = k.parents[0]?.phone;
           const msg = reminderText(data.info?.name ?? '', k.full_name, r.balance);
           return (
             <tr key={r.id}><td><strong>{k.full_name}</strong></td><td>{k.class_name ?? '-'}</td><td>{formatNaira(r.balance)}</td>{data.parts.length > 0 && <td>{formatNaira(overdueBy(r.due, r.paid, data.parts, lagosDay(new Date().toISOString())))}</td>}<td>{phone ?? 'No phone'}</td>
               <td className="row">
-                {phone && <a className="btn gold" href={whatsappLink(phone, msg)} target="_blank" rel="noopener noreferrer">Remind on WhatsApp</a>}
+                {phone && <a className="btn primary" href={whatsappLink(phone, msg)} target="_blank" rel="noopener noreferrer">Remind on WhatsApp</a>}
                 <button className="btn" onClick={() => navigator.clipboard?.writeText(msg)}>Copy message</button></td></tr>
           );
         })}
         {list.length === 0 && <tr><td colSpan={6}>No one owes anything this term.</td></tr>}
-      </tbody></table></div>
+      </tbody></table>
     </div>
   );
 }
@@ -184,18 +184,18 @@ export function Receipts({ data, reload }: { data: FeeData; reload: () => void }
       {p && k && (
         <div>
           <ReceiptCard school={data.info?.name ?? ''} pupil={k.full_name} className={k.class_name} pay={p} balance={data.rows.find((r) => r.id === k.id)?.balance ?? 0} phone={k.parents[0]?.phone} />
-          {p.status === 'confirmed' && p.method === 'paystack' && <button className="btn gold no-print" style={{ marginTop: 8, marginRight: 8 }} onClick={() => refund(p.id, p.amount)}>Refund on Paystack</button>}
+          {p.status === 'confirmed' && p.method === 'paystack' && <button className="btn primary no-print" style={{ marginTop: 8, marginRight: 8 }} onClick={() => refund(p.id, p.amount)}>Refund on Paystack</button>}
           {p.status === 'confirmed' && <button className="btn no-print" style={{ marginTop: 8 }} onClick={() => reverse(p.id)}>Reverse without refunding</button>}
         </div>
       )}
-      <div className="card no-print"><div className="table-wrap"><table className="table"><thead><tr><th>Receipt</th><th>Pupil</th><th>Amount</th><th>Date</th><th>Status</th><th /></tr></thead><tbody>
+      <div className="card no-print"><table className="table"><thead><tr><th>Receipt</th><th>Pupil</th><th>Amount</th><th>Date</th><th>Status</th><th /></tr></thead><tbody>
         {list.map((x) => (
           <tr key={x.id}><td>{x.receipt_no ? `R-${String(x.receipt_no).padStart(4, '0')}` : '-'}</td><td>{data.kids.find((y) => y.id === x.student_id)?.full_name}</td>
             <td>{formatNaira(x.amount)}</td><td>{when(x.created_at)}</td><td>{x.status === 'reversed' ? 'Reversed' : 'Paid'}</td>
             <td><button className="btn" onClick={() => setOpen(x.id)}>Open</button></td></tr>
         ))}
         {list.length === 0 && <tr><td colSpan={6}>No receipts yet.</td></tr>}
-      </tbody></table></div></div>
+      </tbody></table></div>
     </div>
   );
 }

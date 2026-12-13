@@ -1,0 +1,44 @@
+@layer screens {
+  /* Timetable */
+  .timetable th[scope='row'] { white-space: nowrap; }
+  .tt-break td, .tt-break th { background: var(--panel-2); color: var(--ink-3); }
+  .tt-cell { display: grid; gap: 4px; min-width: 130px; }
+  .tt-cell select { min-height: 36px; padding: 0 28px 0 8px; }
+
+  /* Term strip on the dashboards: one quiet line instead of a hero banner */
+  .hero-banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 0 0 2px; background: none; color: var(--ink); }
+  .hero-banner h2 { font-size: 1.05rem; margin: 0; }
+  .hero-banner p { margin: 0; color: var(--ink-3); font-size: .9375rem; }
+
+  /* ID cards (printed on card stock, so these keep fixed colours in both themes) */
+  .idsheet { display: grid; gap: 16px; margin-top: 16px; }
+  .idpage { display: grid; gap: 10px; }
+  .idrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .idcard { aspect-ratio: 85.6 / 54; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center; overflow: hidden; font-size: 12px; line-height: 1.4; }
+  .idcard.front { background: linear-gradient(135deg, #0B1747, #1E3A8A); color: #fff; }
+  .idcard.back { background: #fff; color: #0F172A; border: 2px solid #F2B705; }
+  .idcard p { margin: 0; }
+  .id-photo { flex: none; width: 30%; aspect-ratio: 3 / 4; border-radius: 10px; background: rgba(255, 255, 255, .14); color: #F2B705; display: grid; place-items: center; font: 700 22px var(--font-display); overflow: hidden; }
+  .id-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .id-school { color: #F2B705; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  .id-school img { height: 20px; background: #fff; border-radius: 4px; padding: 2px; }
+  .id-name { font: 600 15px var(--font-display); margin: 8px 0 4px !important; }
+  .id-line { opacity: .95; }
+  .id-qr { flex: none; width: 34%; aspect-ratio: 1; border-radius: 6px; }
+
+  /* Interactive "try it" demos on the landing page */
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .demo { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 20px 22px; }
+  .demo.wide { grid-column: 1 / -1; }
+  .demo h3 { font-size: 1rem; margin-bottom: 12px; }
+  .demo label { margin-top: 10px; }
+  .demo input[type='range'] { width: 100%; }
+  .demo-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .demo-row > * { flex: 1 1 120px; }
+  .demo-out { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-md); background: var(--primary-soft); border: 1px solid var(--primary-line); font-size: .9375rem; }
+  .demo-out strong { font-variant-numeric: tabular-nums; }
+  .demo-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .demo-tabs button { min-height: 36px; padding: 0 14px; border: 1px solid var(--rule-2); background: var(--panel); border-radius: 999px; font-size: .875rem; font-weight: 600; color: var(--ink-2); }
+  .demo-tabs button.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .demo-banner { background: var(--note-bg); }
+}

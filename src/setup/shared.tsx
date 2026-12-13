@@ -19,7 +19,7 @@ export function Nav({ back, onNext, nextLabel = 'Save and continue', busy, disab
   return (
     <div className="step-nav">
       {back ? <button type="button" className="btn" onClick={back}>Back</button> : <span />}
-      <button type="button" className="btn gold" onClick={onNext} disabled={busy || disabled}>{busy ? 'Saving...' : nextLabel}</button>
+      <button type="button" className="btn primary" onClick={onNext} disabled={busy || disabled}>{busy ? 'Saving...' : nextLabel}</button>
     </div>
   );
 }

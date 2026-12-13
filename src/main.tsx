@@ -4,12 +4,11 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { AuthProvider } from './auth/AuthContext';
 import { SchoolProvider } from './auth/SchoolContext';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/sora';
+import '@fontsource-variable/public-sans';
+import '@fontsource-variable/bricolage-grotesque';
 import './lib/theme';
 import './lib/pwa';
-import './styles.css';
-import './theme.css';
+import './styles/index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -12,7 +12,7 @@ vi.mock('../auth/AuthContext', () => ({ useAuth: () => h.me }));
 vi.mock('../results/api', () => ({ loadClasses: async () => [{ id: 'c3', name: 'Primary 3', section: 'primary' }, { id: 'c4', name: 'Primary 4', section: 'primary' }], loadSubjects: async () => [{ section: 'primary', name: 'Mathematics' }] }));
 import { CbtExams } from './CbtExams';
 
-const exam = (over: Record<string, unknown> = {}) => ({ id: 'e1', school_id: 's1', class_id: 'c3', subject: 'Mathematics', title: '1st term test', minutes: 30, shuffle: true, code: 'K7M2QX', state: 'draft', scheduled_for: null, sent_target: null, sent_at: null, ...over });
+const exam = (over: Record<string, unknown> = {}) => ({ id: 'e1', kind: 'class', school_id: 's1', class_id: 'c3', subject: 'Mathematics', title: '1st term test', minutes: 30, shuffle: true, code: 'K7M2QX', state: 'draft', scheduled_for: null, sent_target: null, sent_at: null, ...over });
 const qrow = (i: number, over: Record<string, unknown> = {}) => ({ id: 'q' + i, exam_id: 'e1', school_id: 's1', position: i, body: `Question ${i}?`, options: ['a', 'b', 'c', 'd'], answer: 0, marks: 1, ...over });
 const sent = (n: string) => h.calls.filter((c) => c.n === n);
 const setup = (exams: unknown[] = [], qs: unknown[] = [], assigns = [{ class_id: 'c3' }]) => { h.db = fakeDb({ cbt_exams: exams as never[], cbt_questions: qs as never[], teacher_assignments: assigns.map((a) => ({ school_id: 's1', user_id: 'u-t', ...a })) as never[] }); };
@@ -37,7 +37,7 @@ it('creating an exam checks every field first, then saves and opens the question
   go(); expect(screen.getByRole('alert').textContent).toMatch(/Give the exam a name/); fireEvent.change(screen.getByLabelText('Name of the exam'), { target: { value: ' 1st term test ' } });
   fireEvent.change(screen.getByLabelText('Minutes allowed'), { target: { value: '3' } }); go(); expect(screen.getByRole('alert').textContent).toMatch(/between 5 and 240/); expect(h.db.calls.some((c) => c.table === 'cbt_exams')).toBe(false);
   fireEvent.change(screen.getByLabelText('Minutes allowed'), { target: { value: '45' } }); go(); await waitFor(() => screen.getByText('New question'));
-  expect(h.db.calls.find((c) => c.table === 'cbt_exams' && c.op === 'insert')!.payload).toMatchObject({ school_id: 's1', class_id: 'c3', subject: 'Mathematics', title: '1st term test', minutes: 45, shuffle: true, scheduled_for: null });
+  expect(h.db.calls.find((c) => c.table === 'cbt_exams' && c.op === 'insert')!.payload).toMatchObject({ school_id: 's1', kind: 'class', class_id: 'c3', subject: 'Mathematics', title: '1st term test', minutes: 45, shuffle: true, scheduled_for: null });
 });
 it('a question is checked before saving, then saved trimmed; the exam cannot be made ready with none, and the message is plain', async () => {
   setup([exam()]); h.handlers.cbt_make_ready = () => ({ error: { message: 'add at least one question first' } }); await open(); fireEvent.click(screen.getByRole('button', { name: 'Open 1st term test' })); await waitFor(() => screen.getByText('New question'));

@@ -8,8 +8,8 @@ import { NotFound, SetupNotice } from './pages/Misc';
 import { LegalPage } from './legal/LegalPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ApplyPage } from './admissions/ApplyPage';
+import { ExamSignIn } from './entrance/ExamSignIn';
 import { SchoolHome } from './pages/SchoolHome';
-import { ThemeToggle } from './components/ThemeToggle';
 import { AppRoot } from './workspace/AppRoot';
 
 export function App() {
@@ -22,11 +22,11 @@ export function App() {
 
   return (
     <>
-    <ThemeToggle />
     <Routes>
       <Route path="/" element={slug ? <SchoolHome /> : <Landing />} />
       <Route path="/find" element={slug ? <SchoolHome /> : <FindSchool />} />
       <Route path="/apply" element={slug ? <ApplyPage /> : <NotFound message="Page not found." />} />
+      <Route path="/exam" element={slug ? <ExamSignIn /> : <NotFound message="Page not found." />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/legal/:doc" element={<LegalPage />} />
       <Route path="/admin/*" element={<AppRoot app="admin" />} />

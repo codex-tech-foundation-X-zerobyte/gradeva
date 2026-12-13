@@ -18,7 +18,7 @@ export function ReceiptCard({ school, pupil, className, pay, balance, phone }: {
       {pay.status === 'reversed' && <p className="error">Reversed: {pay.reverse_reason}</p>}
       <div className="row no-print">
         <button className="btn" onClick={() => window.print()}>Print</button>
-        {phone && <a className="btn gold" href={whatsappLink(phone, text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>}
+        {phone && <a className="btn primary" href={whatsappLink(phone, text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>}
       </div>
     </div>
   );

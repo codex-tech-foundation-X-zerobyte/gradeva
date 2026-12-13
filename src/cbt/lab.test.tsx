@@ -81,3 +81,13 @@ it('flagging a question is shown on the palette and can be removed; the correct 
   render(<CbtLab />); await enter(); fireEvent.click(screen.getByRole('button', { name: 'Flag for review' })); expect(screen.getByRole('button', { name: 'Go to question 1' }).className).toMatch(/flag/);
   fireEvent.click(screen.getByRole('button', { name: 'Remove flag' })); expect(screen.getByRole('button', { name: 'Go to question 1' }).className).not.toMatch(/flag/); expect(document.body.textContent).not.toMatch(/correct/i);
 });
+
+it('a pupil with exactly one waiting or open exam for their class is taken straight into it, with no code typed', async () => {
+  h.handlers.cbt_my_exams = () => ({ data: [{ code: 'ABC123', title: 'Maths test', subject: 'Mathematics', state: 'live' }] }); render(<CbtLab />); await flush(); await flush();
+  expect(sent('cbt_join')[0].a).toEqual({ p_code: 'ABC123' }); expect(screen.getByText('What is 2+2?')).toBeTruthy();
+});
+it('with several exams the pupil chooses one from a list; with none, a plain message says so and the code box still works', async () => {
+  h.handlers.cbt_my_exams = () => ({ data: [{ code: 'AAA111', title: 'Maths test', subject: 'Mathematics', state: 'live' }, { code: 'BBB222', title: 'English test', subject: 'English', state: 'ready' }] }); render(<CbtLab />); await flush();
+  expect(sent('cbt_join')).toHaveLength(0); expect(screen.getByText(/Open now/)).toBeTruthy(); expect(screen.getByText(/Waiting to start/)).toBeTruthy(); fireEvent.click(screen.getByRole('button', { name: /English test/ })); await flush(); expect(sent('cbt_join')[0].a).toEqual({ p_code: 'BBB222' }); cleanup();
+  localStorage.clear(); h.calls.length = 0; h.handlers.cbt_my_exams = () => ({ data: [] }); render(<CbtLab />); await flush(); expect(screen.getByText(/No exam is open for your class right now/)).toBeTruthy(); await enter('typed1'); expect(sent('cbt_join')[0].a).toEqual({ p_code: 'TYPED1' });
+});

@@ -112,7 +112,7 @@ export function StoragePage() {
         </section>
       </div>
       <section className="card" style={{ marginTop: 16 }}><h3>Buy more</h3>
-        <div className="table-wrap"><table className="table"><tbody>
+        <table className="table"><tbody>
           {packs.map((p) => {
             const open = reqs.some((r) => r.pack_id === p.id && r.status === 'requested');
             return (
@@ -122,7 +122,7 @@ export function StoragePage() {
             );
           })}
           {packs.length === 0 && <tr><td>No packs are on sale right now.</td></tr>}
-        </tbody></table></div>
+        </tbody></table>
         <Err msg={error} />
         <p className="muted small">Requesting a pack tells us you want it. The pack is added to your school once we have confirmed your payment.</p>
       </section>

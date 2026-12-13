@@ -18,3 +18,11 @@ create function storage.foldername(name text) returns text[] language sql immuta
 grant execute on all functions in schema auth, storage, extensions to public;
 
 grant select,insert,delete on storage.objects to authenticated;
+
+-- Stand-ins for pgcrypto, which real Supabase has and the throwaway test Postgres does not. TEST ONLY: they are not secure, they just behave the same way
+-- (a salted one-way hash that can be checked again, random bytes, sha256).
+create or replace function public.gen_random_bytes(n int) returns bytea language sql volatile as
+$$ select decode(substr(md5(random()::text || clock_timestamp()::text) || md5(random()::text || n::text) || md5(clock_timestamp()::text || random()::text), 1, n * 2), 'hex') $$;
+create or replace function public.gen_salt(t text, i int default 8) returns text language sql volatile as $$ select 'salt' || substr(md5(random()::text || clock_timestamp()::text), 1, 32) $$;
+create or replace function public.crypt(pw text, salt text) returns text language sql immutable as $$ select substr(salt, 1, 36) || md5(substr(salt, 1, 36) || pw) $$;
+create or replace function public.digest(t text, algo text) returns bytea language sql immutable as $$ select sha256(convert_to(t, 'UTF8')) $$;

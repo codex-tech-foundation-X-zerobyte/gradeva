@@ -27,7 +27,7 @@ export function AppRoot({ app }: { app: AppKey }) {
   if (app !== 'admin' && !slug) {
     return <div className="center"><h1>Open your school's link</h1>
       <p>The {APP_NAME[app].toLowerCase()} app lives at your school's own address. Ask your school for the link, or find it on the home page.</p>
-      <Link className="btn gold" to="/">Find my school</Link></div>;
+      <Link className="btn primary" to="/">Find my school</Link></div>;
   }
   if (!session) return <LoginPage kind={app === 'admin' ? 'super' : app} />;
   if (!ready) return <p className="center">Loading...</p>;
@@ -40,7 +40,7 @@ export function AppRoot({ app }: { app: AppKey }) {
       <div className="center">
         <h1>This is not your app</h1>
         <p>Your account does not have access to the {APP_NAME[app].toLowerCase()} app.</p>
-        {href && <a className="btn gold" href={href}>Open the {APP_NAME[other!].toLowerCase()} app</a>}
+        {href && <a className="btn primary" href={href}>Open the {APP_NAME[other!].toLowerCase()} app</a>}
         <button className="btn" onClick={signOut}>Log out</button>
       </div>
     );

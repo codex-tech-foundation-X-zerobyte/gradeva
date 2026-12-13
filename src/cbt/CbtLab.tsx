@@ -15,6 +15,7 @@ export function CbtLab() {
   const { session } = useAuth(); const me = session?.user.id ?? 'me';
   const [code, setCode] = useState(''); const [error, setError] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   const [join, setJoin] = useState<Join | null>(null);
+  const [mine, setMine] = useState<{ code: string; title: string; subject: string; state: string }[] | null>(null);
 
   const enter = useCallback(async (c: string) => {
     setError(null); setBusy(true);
@@ -25,8 +26,15 @@ export function CbtLab() {
     setJoin(r.data as Join);
   }, [me]);
 
-  // After a refresh or a restart, go straight back into the exam that was open.
-  useEffect(() => { try { const last = localStorage.getItem(LAST(me)); if (last) { setCode(last); enter(last); } } catch { /* ignore */ } }, [me, enter]);
+  // After a refresh or a restart, go straight back into the exam that was open. Otherwise show the exams for this pupil's class, and open the only one by itself.
+  useEffect(() => {
+    let last: string | null = null; try { last = localStorage.getItem(LAST(me)); } catch { /* ignore */ }
+    if (last) { setCode(last); enter(last); return; }
+    Promise.resolve(supabase.rpc('cbt_my_exams')).then((r) => {
+      const list = (Array.isArray(r?.data) ? r.data : []) as { code: string; title: string; subject: string; state: string }[]; setMine(list);
+      if (list.length === 1) { setCode(list[0].code); enter(list[0].code); }
+    }).catch(() => setMine([]));
+  }, [me, enter]);
   // While waiting for the teacher, ask again every few seconds.
   useEffect(() => { if (join?.state !== 'waiting') return; const t = setInterval(() => enter(code), 4000); return () => clearInterval(t); }, [join, code, enter]);
 
@@ -38,17 +46,24 @@ export function CbtLab() {
     <p role="status"><strong>Waiting for your teacher to start.</strong> Stay on this page. It will open by itself.</p></section>;
   return (
     <form className="card" style={{ maxWidth: 440, margin: '24px auto' }} onSubmit={(e) => { e.preventDefault(); if (code.trim()) enter(code); }}>
-      <h3>Enter your exam</h3>
+      <h3>Your exam</h3>
+      {mine && mine.length > 1 && <div style={{ marginBottom: 12 }}>{mine.map((m) => <button type="button" key={m.code} className="btn" style={{ display: 'block', width: '100%', textAlign: 'left', margin: '6px 0' }} onClick={() => { setCode(m.code); enter(m.code); }}><strong>{m.title}</strong> · {m.subject} · {m.state === 'live' ? 'Open now' : 'Waiting to start'}</button>)}</div>}
+      {mine && mine.length === 0 && <p className="muted">No exam is open for your class right now. If your teacher gave you a code, type it below.</p>}
       <label htmlFor="cbt-code">Exam code</label>
       <input id="cbt-code" value={code} autoComplete="off" autoCapitalize="characters" maxLength={10} onChange={(e) => setCode(e.target.value.toUpperCase())} style={{ fontSize: 22, letterSpacing: '.15em' }} />
       <Err msg={error} />
-      <p><button className="btn gold" disabled={busy || !code.trim()}>{busy ? 'Checking...' : 'Go to the exam'}</button></p>
+      <p><button className="btn primary" disabled={busy || !code.trim()}>{busy ? 'Checking...' : 'Go to the exam'}</button></p>
       <p className="muted small">Your teacher writes the code on the board. You are already signed in with your own login.</p>
     </form>
   );
 }
 
-function Runner({ live, me, onEnded }: { live: Live; me: string; onEnded: (submitted: boolean) => void }) {
+export interface RunnerApi { save: (answers: Record<string, number>) => PromiseLike<{ data: unknown; error: unknown }>; submit: (answers: Record<string, number>) => PromiseLike<{ data: unknown; error: unknown }> }
+export type LiveExam = Live;
+/** The exam screen. Class pupils and entrance candidates use the same one; only how answers are sent differs. */
+export function Runner({ live, me, onEnded, api, onSignedOut }: { live: Live; me: string; onEnded: (submitted: boolean) => void; api?: RunnerApi; onSignedOut?: () => void }) {
+  const send: RunnerApi = api ?? { save: (a) => supabase.rpc('cbt_save', { p_exam: live.exam_id, p_answers: a }), submit: (a) => supabase.rpc('cbt_submit', { p_exam: live.exam_id, p_answers: a }) };
+  const sendRef = useRef(send); sendRef.current = send;
   const KEY = storeKey(live.exam_id, me);
   const shown: ShownQ[] = useMemo(() => arrange(live.questions, live.seed, live.shuffle), [live]);
   const ids = useMemo(() => shown.map((q) => q.id), [shown]);
@@ -66,20 +81,23 @@ function Runner({ live, me, onEnded }: { live: Live; me: string; onEnded: (submi
 
   const sync = useCallback(async () => {
     const v = version.current;
-    const r = await supabase.rpc('cbt_save', { p_exam: live.exam_id, p_answers: answersRef.current });
+    const r = await sendRef.current.save(answersRef.current);
     if (r.error) { setOffline(true); return; }
     setOffline(false); savedVersion.current = v; persist(answersRef.current, version.current !== v, false);
     const d = r.data as { state: string; seconds_left?: number; submitted?: boolean };
+    if (d.state === 'signed_out') { onSignedOut?.(); return; }
     if (d.state === 'ended') { finish(d.submitted === true); return; }
     if (typeof d.seconds_left === 'number') { setDeadline(Date.now() + d.seconds_left * 1000); setLeft(d.seconds_left); } // the server's clock is the one that counts
-  }, [live.exam_id, persist, finish]);
+  }, [persist, finish, onSignedOut]);
 
   const hand = useCallback(async () => {
     setConfirming(false); setSubmitting(true); persist(answersRef.current, true, true);
-    const r = await supabase.rpc('cbt_submit', { p_exam: live.exam_id, p_answers: answersRef.current });
+    const r = await sendRef.current.submit(answersRef.current);
     if (r.error) { setOffline(true); return; } // stays "waiting to send"; the loop below tries again
-    setOffline(false); finish((r.data as { submitted?: boolean }).submitted === true);
-  }, [live.exam_id, persist, finish]);
+    const d = r.data as { state?: string; submitted?: boolean };
+    if (d.state === 'signed_out') { onSignedOut?.(); return; }
+    setOffline(false); finish(d.submitted === true);
+  }, [persist, finish, onSignedOut]);
 
   // Save every few seconds when something changed; when handing in could not reach the server, try again.
   useEffect(() => {
@@ -108,19 +126,19 @@ function Runner({ live, me, onEnded }: { live: Live; me: string; onEnded: (submi
           </div>
           <div className="row"><button className="btn" disabled={at === 0} onClick={() => setAt(at - 1)}>Previous</button>
             <button className="btn" aria-pressed={flags.has(q.id)} onClick={() => setFlags((f) => { const n = new Set(f); if (n.has(q.id)) n.delete(q.id); else n.add(q.id); return n; })}>{flags.has(q.id) ? 'Remove flag' : 'Flag for review'}</button>
-            <span style={{ flex: 1 }} />{at < shown.length - 1 ? <button className="btn gold" onClick={() => setAt(at + 1)}>Next</button> : <button className="btn gold" onClick={() => setConfirming(true)}>Finish</button>}</div>
+            <span style={{ flex: 1 }} />{at < shown.length - 1 ? <button className="btn primary" onClick={() => setAt(at + 1)}>Next</button> : <button className="btn primary" onClick={() => setConfirming(true)}>Finish</button>}</div>
         </section>
         <div style={{ display: 'grid', gap: 16 }}>
           <section className="card"><p className="muted small" style={{ textAlign: 'center', margin: 0 }}>TIME LEFT</p><div className="cbt-timer" role="timer" aria-label="Time left">{mmss(left)}</div></section>
           <section className="card"><p className="small" style={{ fontWeight: 600 }}>Questions</p>
             <div className="cbt-pal">{shown.map((x, i) => <button key={x.id} aria-label={`Go to question ${i + 1}`} className={`${Number.isInteger(answers[x.id]) ? 'done' : ''} ${flags.has(x.id) ? 'flag' : ''} ${i === at ? 'here' : ''}`} onClick={() => setAt(i)}>{i + 1}</button>)}</div>
             <p className="muted small">Dark: answered. Gold ring: flagged. Plain: not yet.</p>
-            <button className="btn gold" onClick={() => setConfirming(true)}>Submit exam</button></section>
+            <button className="btn primary" onClick={() => setConfirming(true)}>Submit exam</button></section>
         </div>
       </div>
       {confirming && <section className="card" role="dialog" aria-label="Hand in" style={{ marginTop: 16 }}>
         <p><strong>You answered {count} of {shown.length} questions.</strong>{count < shown.length && ' The rest will be marked wrong.'} Once you hand in, you cannot change anything.</p>
-        <div className="row"><button className="btn gold" onClick={hand}>Yes, hand in</button><button className="btn" onClick={() => setConfirming(false)}>Go back</button></div></section>}
+        <div className="row"><button className="btn primary" onClick={hand}>Yes, hand in</button><button className="btn" onClick={() => setConfirming(false)}>Go back</button></div></section>}
     </div>
   );
 }

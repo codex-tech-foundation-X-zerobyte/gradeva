@@ -40,7 +40,7 @@ Work top to bottom. Do not take real schools until every box is ticked.
 - [ ] Tell each school, during setup, that THEY choose who pays Paystack's fee in their own Paystack dashboard.
 
 ## 6. Switching on AI and Paystack subaccounts (both are built and OFF)
-- [ ] Apply the three new migrations (`npm run db:push`): `20261211100000_ai_assist.sql`, `20261211100100_paystack_subaccount.sql`, `20261212100000_cbt.sql`.
+- [ ] Apply the four new migrations (`npm run db:push`): `20261211100000_ai_assist.sql`, `20261211100100_paystack_subaccount.sql`, `20261212100000_cbt.sql`, `20261213100000_entrance_exam.sql`.
 - [ ] Deploy the functions: `supabase functions deploy ai-assist` and `supabase functions deploy paystack-subaccount` (also redeploy `paystack-pay`, `paystack-verify`, and `paystack-webhook --no-verify-jwt`).
 - [ ] AI: `supabase secrets set ANTHROPIC_API_KEY=...` (optional `AI_MODEL=...`). Then on the admin page, Plans and billing: set the AI price per 1,000 tokens (check your real cost first, then add your margin), tick Switch AI on, save. Test with one teacher: report comment and lesson plan draft. Watch `ai_usage` for the first week.
 - [ ] Subaccounts, only after CAC: `supabase secrets set PLATFORM_PAYSTACK_SECRET=...` (the same key billing uses), set the Paystack webhook of YOUR Paystack account to the `paystack-webhook` address, then tick Open Paystack subaccounts. Make one test payout request with a real school account, approve it, and pay N100 as a parent. Check Paystack shows your share and the school's settlement.
@@ -51,4 +51,16 @@ Work top to bottom. Do not take real schools until every box is ticked.
 - [ ] Refresh the pupil page in the middle: it must go straight back in with the answers kept.
 - [ ] Finish the exam, send the marks to the CA column, and check they appear as DRAFTS under Enter scores.
 - [ ] Do a real lab run with 3 to 5 pupils before the first full class. Check the lab computers have a current browser and can reach the Gradeva address.
+## 8. Testing the entrance exam end to end (about 20 minutes, two browsers or two computers)
+Use a test school, not a real one. You need Computer A (you, as proprietor or registrar) and Computer B (a pretend candidate).
+- [ ] A: log in as proprietor, open **Entrance exam** (if it is missing, Modules page: switch on "Entrance exam"). Press **New entrance exam**: name "Test Entrance", class "JSS 1", 10 minutes, pass mark 50. Leave the number prefix as suggested. Save.
+- [ ] A: on **Questions and run**, upload a few questions with the template (Download template first), or add three by hand. Press **Make exam ready**.
+- [ ] A: on **Candidates**, press **Download template**, fill 3 rows (use real phone numbers of people you can message), upload it. You should see "3 candidates added" and a PINs panel. Press **Print slips** (or just note a number and PIN). Try **Add one candidate** too.
+- [ ] B: open the school link + `/exam` (the school home also has a "Computer exam" button). Type the exam number and a WRONG PIN 5 times: the fifth should lock that number for 10 minutes. Then use another candidate's number and the right PIN. You should see "Waiting for the exam to start".
+- [ ] A: on **Questions and run** press **Start for everyone**, then **Yes, start**. B's screen should open the exam by itself within 4 seconds.
+- [ ] B: answer, then turn off wifi for 30 seconds, keep answering, turn it back on. The warning should show and then clear. Refresh the page mid-exam: it should go straight back in.
+- [ ] A: watch the live list (Writing, Connection lost, Handed in). On B press **Submit exam**. Press **Finish exam** on A.
+- [ ] A: open **Results**: ranking, pass mark, Passed or Below. Choose Admit for one candidate, Waitlist for another, then fill **Into class** and **First admission number** and **Review and admit**. Check the parent login appears once. Open Admissions: the child is admitted.
+- [ ] A: in **Tell the parents** press **WhatsApp** for a candidate (it opens WhatsApp with the message) and **Print result letters**.
+- [ ] Pupils: with a class exam made as in section 7, sign in at `/exam` with an admission number and PIN. The exam for that class should open by itself, with no code typed.
 

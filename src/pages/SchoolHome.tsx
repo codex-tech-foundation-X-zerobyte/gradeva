@@ -9,16 +9,14 @@ export function SchoolHome() {
   const { school } = useSchool();
   if (school?.is_demo) return <DemoHome name={school.name} />;
   return (
-    <AuthShell title={school?.name ?? 'Welcome'} subtitle="Choose how you want to log in to Gradeva.">
+    <AuthShell title={school?.name ?? 'Welcome'} subtitle="Choose how you want to log in.">
       <div className="choose">
         <Link to="/staff"><strong>Staff</strong><span>Proprietor, principal, bursar, registrar, teachers</span></Link>
         <Link to="/parent"><strong>Parent</strong><span>Fees, results, attendance and notices</span></Link>
         <Link to="/student"><strong>Student</strong><span>Results, attendance and notices</span></Link>
+        <Link to="/exam"><strong>Computer exam</strong><span>Pupils and entrance exam candidates: sign in with your number and PIN</span></Link>
         {school?.admissions_open && <Link to="/apply"><strong>Apply for admission</strong><span>New pupils: send an application online</span></Link>}
       </div>
-      {!school?.admissions_open && (
-        <p className="muted small">New to the school and want to apply? Admissions are not open online right now — please ask the school office.</p>
-      )}
       <p className="small links"><Link to="/legal/terms-of-service">Terms</Link><Link to="/legal/privacy-policy">Privacy</Link></p>
     </AuthShell>
   );
@@ -39,7 +37,7 @@ function DemoHome({ name }: { name: string }) {
           <button key={a.role} type="button" className="demo-pick" disabled={busy !== null} onClick={() => enter(a.role, a.app)}>
             <strong>{busy === a.role ? 'Opening...' : `Enter as ${a.label}`}</strong><span>{a.about}</span></button>))}
       </div>
-      {err && <p className="error" role="alert" aria-live="assertive">{err}</p>}
+      {err && <p className="error" role="alert">{err}</p>}
     </AuthShell>
   );
 }

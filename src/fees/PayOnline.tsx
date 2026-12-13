@@ -56,7 +56,7 @@ export function PayOnline({ studentId, due, paid, parts, onPaid }: { studentId: 
       {choice === 'other' && <input aria-label="Amount to pay" inputMode="numeric" value={other} onChange={(e) => setOther(e.target.value)} placeholder="Amount in naira" />}
       <p className="muted small">You cannot pay more than your balance of {formatNaira(balance)}. Your receipt is issued as soon as Paystack confirms.</p>
       {error && <p role="alert" className="error">{error}</p>}
-      <p><button className="btn gold" disabled={busy || !amount}>{busy ? 'Opening Paystack...' : amount ? `Pay ${formatNaira(amount)} with Paystack` : 'Pay with Paystack'}</button></p>
+      <p><button className="btn primary" disabled={busy || !amount}>{busy ? 'Opening Paystack...' : amount ? `Pay ${formatNaira(amount)} with Paystack` : 'Pay with Paystack'}</button></p>
     </form>
   );
 }

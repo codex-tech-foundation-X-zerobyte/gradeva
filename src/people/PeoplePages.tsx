@@ -52,7 +52,7 @@ function LeaveCard({ s, classes, onChanged }: { s: StudentRowData; classes: Cls[
         <div className="two"><label>Reason<select aria-label="Reason" value={why} onChange={(e) => setWhy(e.target.value)}><option value="withdrawn">Withdrawn</option><option value="transferred">Transferred to another school</option></select></label>
           <label>Note (optional)<input aria-label="Note" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} /></label></div>
         {!sure ? <button className="btn" onClick={() => setSure(true)}>Mark as {why}</button>
-          : <div className="row"><span>Mark {s.full_name} as {why}?</span><button className="btn gold" onClick={leave}>Yes, confirm</button><button className="btn" onClick={() => setSure(false)}>Cancel</button></div>}
+          : <div className="row"><span>Mark {s.full_name} as {why}?</span><button className="btn primary" onClick={leave}>Yes, confirm</button><button className="btn" onClick={() => setSure(false)}>Cancel</button></div>}
       </>) : (<div className="row">
         <select aria-label="Class to return to" value={back} onChange={(e) => setBack(e.target.value)} style={{ maxWidth: 240 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <button className="btn" onClick={reinstate}>Bring back to school</button></div>)}
@@ -97,7 +97,7 @@ function StudentProfile({ s, classes, schoolId, onBack, onChanged }: { s: Studen
           <Field id="pclass" label="Class"><select id="pclass" value={classId} onChange={(e) => setClassId(e.target.value)}><option value="">No class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
           <Field id="pdob" label="Date of birth"><input id="pdob" type="date" min="1990-01-01" max={new Date().toISOString().slice(0, 10)} value={dob} onChange={(e) => setDob(e.target.value)} /></Field>
         </div>
-        <div className="row"><button className="btn gold" onClick={save}>Save changes</button>
+        <div className="row"><button className="btn primary" onClick={save}>Save changes</button>
           <button className="btn" onClick={() => login('student', s.id, Boolean(s.user_id))}>{s.user_id ? 'Reset PIN' : 'Create student PIN'}</button></div>
         {msg && <p role="status">{msg}</p>}
       </div>
@@ -106,12 +106,12 @@ function StudentProfile({ s, classes, schoolId, onBack, onChanged }: { s: Studen
       <div className="card" style={{ marginTop: 12 }}>
         <h3>Parents</h3>
         {parentsOf(s).length === 0 && <p className="muted">No parent added yet.</p>}
-        <div className="table-wrap"><table className="table"><tbody>
+        <table className="table"><tbody>
           {parentsOf(s).map((p) => (
             <tr key={p.id}><td>{p.full_name}</td><td>{p.phone}</td><td>{p.user_id ? 'Has a login' : 'No login yet'}</td>
               <td><button className="btn" onClick={() => login('parent', p.id, Boolean(p.user_id))}>{p.user_id ? 'Reset password' : 'Create login'}</button></td></tr>
           ))}
-        </tbody></table></div>
+        </tbody></table>
         <form onSubmit={addParent} className="three">
           <input aria-label="Parent name" placeholder="Parent name" value={pn} onChange={(e) => setPn(e.target.value)} />
           <input aria-label="Parent phone" placeholder="Parent phone" inputMode="tel" value={pp} onChange={(e) => setPp(e.target.value)} />
@@ -143,13 +143,13 @@ export function StudentsPage() {
         <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} style={{ maxWidth: 180 }}><option value="active">In school</option><option value="graduated">Graduated</option><option value="withdrawn">Withdrawn</option><option value="transferred">Transferred</option><option value="all">Everyone</option></select>
       </div>
       <p className="muted small">{shown.length} pupils shown, {students.filter((x) => (x.status ?? 'active') === 'active').length} in school</p>
-      <div className="table-wrap"><table className="table"><thead><tr><th>Pupil</th><th>Class</th><th>Admission no.</th><th>Parent access</th><th /></tr></thead><tbody>
+      <table className="table"><thead><tr><th>Pupil</th><th>Class</th><th>Admission no.</th><th>Parent access</th><th /></tr></thead><tbody>
         {shown.map((s) => (
           <tr key={s.id}><td><strong>{s.full_name}</strong></td><td>{s.classes?.name ?? '-'}</td><td>{s.admission_no}</td><td>{accessLabel(s)}</td>
             <td><button className="btn" onClick={() => setOpen(s.id)}>Open</button></td></tr>
         ))}
         {shown.length === 0 && <tr><td colSpan={5}>No pupils found. Add one or import a list.</td></tr>}
-      </tbody></table></div>
+      </tbody></table>
     </div>
   );
 }
@@ -190,7 +190,7 @@ export function AddStudentPage() {
       </div>
       <Err msg={error} />
       {saved && <p role="status">{saved}</p>}
-      <button className="btn gold" disabled={busy} style={{ marginTop: 12 }}>{busy ? 'Saving...' : 'Save pupil'}</button>
+      <button className="btn primary" disabled={busy} style={{ marginTop: 12 }}>{busy ? 'Saving...' : 'Save pupil'}</button>
     </form>
   );
 }
@@ -226,13 +226,13 @@ export function ParentsPage() {
     <div className="card">
       <div className="row">
         <input aria-label="Search parents" placeholder="Search by name or phone" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 320 }} />
-        <button className="btn gold" disabled={busy || without.length === 0} onClick={() => run('create', without.slice(0, 200).map((p) => p.id))}>
+        <button className="btn primary" disabled={busy || without.length === 0} onClick={() => run('create', without.slice(0, 200).map((p) => p.id))}>
           Create logins for {Math.min(without.length, 200)} parents without one
         </button>
       </div>
       <Err msg={error} />
       <CredentialTable title="New logins" creds={creds} />
-      <div className="table-wrap"><table className="table"><thead><tr><th>Parent</th><th>Phone</th><th>Children</th><th>Login</th><th /></tr></thead><tbody>
+      <table className="table"><thead><tr><th>Parent</th><th>Phone</th><th>Children</th><th>Login</th><th /></tr></thead><tbody>
         {shown.map((p) => (
           <tr key={p.id}><td><strong>{p.full_name}</strong></td><td>{p.phone}</td>
             <td>{p.student_parents.map((x) => x.students?.full_name).filter(Boolean).join(', ') || '-'}</td>
@@ -240,7 +240,7 @@ export function ParentsPage() {
             <td><button className="btn" disabled={busy} onClick={() => run(p.user_id ? 'reset' : 'create', [p.id])}>{p.user_id ? 'Reset password' : 'Create login'}</button></td></tr>
         ))}
         {shown.length === 0 && <tr><td colSpan={5}>No parents found.</td></tr>}
-      </tbody></table></div>
+      </tbody></table>
     </div>
   );
 }
@@ -287,19 +287,19 @@ export function ClassesPage() {
     <div>
       <Err msg={error} />
       <div className="card"><h3>Classes</h3>
-        <div className="table-wrap"><table className="table"><thead><tr><th>Class</th><th>Section</th><th>Pupils</th></tr></thead><tbody>
+        <table className="table"><thead><tr><th>Class</th><th>Section</th><th>Pupils</th></tr></thead><tbody>
           {classes.map((c) => <tr key={c.id}><td><strong>{c.name}</strong></td><td>{SECTIONS.find((s) => s.key === c.section)?.label}</td><td>{count(c.id)}</td></tr>)}
-        </tbody></table></div>
+        </tbody></table>
         <form onSubmit={addClass} className="three"><input aria-label="Class name" placeholder="Class name" value={nc.name} onChange={(e) => setNc({ ...nc, name: e.target.value })} />
           <select aria-label="Section" value={nc.section} onChange={(e) => setNc({ ...nc, section: e.target.value })}>{SECTIONS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</select>
           <button className="btn">Add class</button></form>
       </div>
       <div className="card" style={{ marginTop: 12 }}><h3>Teachers and their classes</h3>
         <p className="muted small">A teacher can only see the classes and subjects assigned here.</p>
-        <div className="table-wrap"><table className="table"><tbody>
+        <table className="table"><tbody>
           {assign.map((a) => <tr key={a.id}><td>{tname(a.user_id)}</td><td>{cname(a.class_id)}</td><td>{a.subject ?? 'All subjects'}</td><td><button className="btn" onClick={() => removeAssign(a.id)}>Remove</button></td></tr>)}
           {assign.length === 0 && <tr><td>No assignments yet.</td></tr>}
-        </tbody></table></div>
+        </tbody></table>
         <form onSubmit={addAssign} className="three">
           <select aria-label="Teacher" value={na.user_id} onChange={(e) => setNa({ ...na, user_id: e.target.value })}><option value="">Teacher</option>{teachers.map((t) => <option key={t.user_id} value={t.user_id}>{t.full_name ?? 'Teacher'}</option>)}</select>
           <select aria-label="Class" value={na.class_id} onChange={(e) => setNa({ ...na, class_id: e.target.value })}><option value="">Class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>

@@ -1,6 +1,6 @@
 import { useTheme } from '../lib/theme';
 
-/** Round floating button. The sun turns into the moon with a smooth spin and fade. */
+/** Icon button for the top bar and sign-in pages. The sun turns into the moon with a smooth spin and fade. */
 export function ThemeToggle() {
   const { theme, toggle } = useTheme();
   const dark = theme === 'dark';

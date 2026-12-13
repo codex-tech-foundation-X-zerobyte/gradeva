@@ -86,7 +86,7 @@ export function Staff({ school, next, back }: StepProps) {
         </div>
       ))}
       <div className="row"><button type="button" className="btn" onClick={() => setRows([...rows, { name: '', identifier: '', role: 'teacher' }])}>+ Add another person</button>
-        <button type="button" className="btn gold" onClick={invite} disabled={busy}>{busy ? 'Adding...' : 'Create logins'}</button></div>
+        <button type="button" className="btn primary" onClick={invite} disabled={busy}>{busy ? 'Adding...' : 'Create logins'}</button></div>
       <Err msg={error} />
       <CredentialTable title="Staff logins" creds={creds} />
       <Nav back={back} onNext={next} nextLabel="Continue" />

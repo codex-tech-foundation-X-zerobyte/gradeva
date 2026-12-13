@@ -56,7 +56,7 @@ export function PayoutCard() {
           </div>
           <label htmlFor="po-name">Name on the account</label><input id="po-name" value={f.name} maxLength={120} onChange={(e) => setF({ ...f, name: e.target.value })} />
           {error && <p role="alert" className="error">{error}</p>}{msg && <p role="status">{msg}</p>}
-          <p><button className="btn gold" disabled={busy}>{acct?.status === 'requested' ? 'Send again with new details' : 'Send request'}</button></p>
+          <p><button className="btn primary" disabled={busy}>{acct?.status === 'requested' ? 'Send again with new details' : 'Send request'}</button></p>
         </form>
       )}
     </section>

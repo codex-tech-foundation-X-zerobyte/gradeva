@@ -75,35 +75,35 @@ export function BankReconcile({ data, reload }: { data: FeeData; reload: () => v
             <div className="card kpi-card"><div><p className="muted small">No match</p><p className="kpi">{unmatched.length}</p></div></div>
           </div>
           <section className="card"><h3>Matched</h3>
-            <div className="table-wrap"><table className="table"><thead><tr><th /><th>On the statement</th><th>Amount</th><th>Matched to</th></tr></thead><tbody>
+            <table className="table"><thead><tr><th /><th>On the statement</th><th>Amount</th><th>Matched to</th></tr></thead><tbody>
               {verdicts.filter((v) => v.kind === 'matched').map((v) => v.kind === 'matched' && (
                 <tr key={v.credit.row}><td><input type="checkbox" aria-label={`Confirm ${label(v.payId)}`} checked={!off.has(v.credit.row)} onChange={(e) => setOff((s) => { const n = new Set(s); if (e.target.checked) n.delete(v.credit.row); else n.add(v.credit.row); return n; })} /></td>
                   <td>{dayText(v.credit.day)}<div className="muted small">{v.credit.text || '-'}</div></td><td>{formatNaira(v.credit.kobo / 100)}</td>
                   <td><strong>{byId.get(v.payId)?.pupil}</strong><div className="muted small">{v.byName ? 'Same amount, and the name is on the narration' : 'Same amount, within 3 days'}</div></td></tr>
               ))}
               {verdicts.every((v) => v.kind !== 'matched') && <tr><td colSpan={4}>No sure matches.</td></tr>}
-            </tbody></table></div>
+            </tbody></table>
           </section>
           {ambiguous.length > 0 && (
             <section className="card" style={{ marginTop: 16 }}><h3>Could be more than one pupil</h3>
-              <div className="table-wrap"><table className="table"><tbody>
+              <table className="table"><tbody>
                 {ambiguous.map((v) => v.kind === 'ambiguous' && (
                   <tr key={v.credit.row}><td>{dayText(v.credit.day)}<div className="muted small">{v.credit.text || '-'}</div></td><td>{formatNaira(v.credit.kobo / 100)}</td>
                     <td><select aria-label={`Which payment is ${formatNaira(v.credit.kobo / 100)} on ${dayText(v.credit.day)}`} value={choice[v.credit.row] ?? ''} onChange={(e) => setChoice((c) => ({ ...c, [v.credit.row]: e.target.value }))}>
                       <option value="">Leave for now</option>{v.payIds.map((id) => <option key={id} value={id}>{label(id)}</option>)}</select></td></tr>
                 ))}
-              </tbody></table></div>
+              </tbody></table>
             </section>
           )}
           <div className="row" style={{ margin: '16px 0' }}>
-            <button className="btn gold" disabled={busy || unique.length === 0} onClick={confirmAll}>{`Confirm ${unique.length} payment${unique.length === 1 ? '' : 's'}`}</button>
+            <button className="btn primary" disabled={busy || unique.length === 0} onClick={confirmAll}>{`Confirm ${unique.length} payment${unique.length === 1 ? '' : 's'}`}</button>
             <span className="muted small">Confirming issues each receipt. Un-tick any line you are not sure about.</span>
           </div>
           <section className="card"><h3>Money in with no matching payment</h3>
-            <div className="table-wrap"><table className="table"><tbody>
+            <table className="table"><tbody>
               {unmatched.map((v) => <tr key={v.credit.row}><td>{dayText(v.credit.day)}<div className="muted small">{v.credit.text || '-'}</div></td><td>{formatNaira(v.credit.kobo / 100)}</td></tr>)}
               {unmatched.length === 0 && <tr><td>Every credit has a match or a choice.</td></tr>}
-            </tbody></table></div>
+            </tbody></table>
             <p className="muted small">These are not forced onto a pupil. If one is a school fee, use Record payment. {skipped > 0 && `${skipped} line${skipped === 1 ? '' : 's'} without a readable date were skipped.`}</p>
           </section>
         </>

@@ -13,13 +13,14 @@ function read(): Theme {
 
 /** Sets the theme on <html>. With animate, colours fade for half a second. */
 export function applyTheme(theme: Theme, animate = false) {
+  if (typeof document === 'undefined') return; // imported outside a browser (tests, tooling)
   const root = document.documentElement;
   if (animate) {
     root.classList.add('theme-anim');
     window.setTimeout(() => root.classList.remove('theme-anim'), 650);
   }
   root.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A0F1E' : '#5B5BF0');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#090E1E' : '#F2F4F8');
 }
 
 applyTheme(read()); // runs at start-up so the page never flashes the wrong theme

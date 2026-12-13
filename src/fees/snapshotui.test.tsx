@@ -27,7 +27,7 @@ it('issuing: before any issue the bursar can issue for everyone, and the result 
   fireEvent.click(screen.getByRole('button', { name: 'Issue invoices for 2 pupils' }));
   await waitFor(() => screen.getByRole('status'));
   expect(h.rpc).toHaveBeenCalledWith('issue_invoices', { p_school: 's1', p_replace: false });
-  expect(screen.getByRole('status').textContent).toMatch(/2 invoice\(s\) issued, 1 skipped because their class has no fees/); expect(reload).toHaveBeenCalled();
+  expect(screen.getByRole('status').textContent).toMatch(/2 invoice\(s\) issued\. 1 skipped because their class has no fees yet\. Add fees for that section/); expect(reload).toHaveBeenCalled();
 });
 it('issuing: some issued, one missing: add the missing one, and re-issue all only after asking', async () => {
   const { TermInvoices } = await import('./MoneyPages');
@@ -105,4 +105,12 @@ it('carry forward: pupils who already have a balance this term are skipped and t
 it('carry forward: nobody owing says so instead of showing an empty table', async () => {
   const { CarryForward } = await import('./MoneyPages');
   render(<CarryForward data={data()} reload={() => {}} />); await waitFor(() => screen.getByText(/Nobody has unpaid fees from last term/)); expect(screen.queryByRole('table')).toBeNull();
+});
+
+it('issuing: pupils skipped because their section has no fees are named, with what it means; a pupil who left is not named', async () => {
+  const { TermInvoices } = await import('./MoneyPages'); const sec = (id: string, name: string, status = 'active') => ({ ...kid(id, name, 'JSS 1', status), section: 'secondary' });
+  h.rpcResult = { data: [{ issued: 2, skipped: 2 }], error: null };
+  render(<TermInvoices data={data({ kids: [kid('a', 'Amaka Eze'), sec('c', 'Chidi Obi'), sec('d', 'Dayo Bello'), sec('e', 'Ebuka Left', 'left')] })} reload={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: /^Issue invoices for/ })); await waitFor(() => screen.getByRole('status'));
+  const t = screen.getByRole('status').textContent!; expect(t).toMatch(/2 skipped \(Chidi Obi, Dayo Bello\) because/); expect(t).not.toMatch(/Ebuka/); expect(t).toMatch(/keep the invoice they had, with their old class/);
 });

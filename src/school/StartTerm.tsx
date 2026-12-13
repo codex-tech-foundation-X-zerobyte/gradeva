@@ -92,7 +92,7 @@ export function StartTerm() {
           <li>Parents will see term {next.term} fees once you issue invoices.</li>
         </ul>
         <Err msg={error} />{note && <p role="status">{note}</p>}
-        <button className="btn gold" onClick={start} disabled={busy}>{busy ? 'Starting...' : `Start term ${next.term}`}</button>
+        <button className="btn primary" onClick={start} disabled={busy}>{busy ? 'Starting...' : `Start term ${next.term}`}</button>
       </section>
       {next.term === 1 && <p className="notice"><strong>Starting a new session (term 3 to term 1)?</strong> Promote the pupils first under Promotion, so each pupil is in the right class when the new fees are issued.</p>}
 
@@ -100,7 +100,7 @@ export function StartTerm() {
         <Step n={1} done title={`Term ${term} is the current term`} sub={`${session}, term ${term}`} />
         <Step n={2} done={feesDone} title={`Copy the fee structure from term ${previousTerm(session, term).term}`}
           sub={feesDone ? `${data.items.length} fee items are set for this term.` : prevFees ? `This term has no fees yet, so every pupil owes ₦0. ${prevFees} fee item${prevFees === 1 ? '' : 's'} can be copied.` : 'This term has no fees yet, so every pupil owes ₦0, and last term has none to copy. Set them by hand.'}>
-          {!feesDone && prevFees ? <button className="btn gold" onClick={copyFees}>Copy {prevFees} fee item{prevFees === 1 ? '' : 's'}</button> : null}
+          {!feesDone && prevFees ? <button className="btn primary" onClick={copyFees}>Copy {prevFees} fee item{prevFees === 1 ? '' : 's'}</button> : null}
           <button className="btn" aria-expanded={panel === 'fees'} onClick={() => toggle('fees')}>{panel === 'fees' ? 'Close' : feesDone ? 'Review fees' : 'Set fees by hand'}</button>
         </Step>
         {panel === 'fees' && <div style={{ padding: '12px 0' }}><FeeEditor schoolId={school!.id} session={session} term={term} onSaved={() => { reload(); }} /></div>}

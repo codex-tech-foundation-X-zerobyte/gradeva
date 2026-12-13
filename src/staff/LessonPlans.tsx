@@ -99,27 +99,27 @@ export function LessonPlans({ role }: { role: string }) {
             <label htmlFor="lp-mat">Materials</label><input id="lp-mat" maxLength={500} value={f.materials} onChange={(e) => set('materials', e.target.value)} />
             <label htmlFor="lp-ass">How I will check learning</label><input id="lp-ass" maxLength={500} value={f.assessment} onChange={(e) => set('assessment', e.target.value)} />
             <Err msg={error} />{msg && <p role="status">{msg}</p>}
-            <div className="row"><button className="btn" onClick={() => save(false)}>Save draft</button><button className="btn gold" onClick={() => save(true)}>Send to principal</button>{editing && <button className="btn" onClick={() => { setEditing(null); setF(blank); }}>Cancel</button>}</div>
+            <div className="row"><button className="btn" onClick={() => save(false)}>Save draft</button><button className="btn primary" onClick={() => save(true)}>Send to principal</button>{editing && <button className="btn" onClick={() => { setEditing(null); setF(blank); }}>Cancel</button>}</div>
             <h3>My plans this week</h3>
-            <div className="table-wrap"><table className="table"><tbody>{mine.map((p) => (
+            <table className="table"><tbody>{mine.map((p) => (
               <tr key={p.id}><td><strong>{p.topic}</strong><div className="muted small">{cls(p.class_id)?.name} · {p.subject}{p.principal_note && ` · Principal: ${p.principal_note}`}</div></td><td><span className={`dot ${DOT[p.status]}`} />{WORD[p.status]}</td>
                 <td className="row">{p.status !== 'seen' && <button className="btn" onClick={() => edit(p)} aria-label={`Change ${p.topic}`}>Change</button>}{p.status === 'draft' && <button className="btn" onClick={() => remove(p)} aria-label={`Delete ${p.topic}`}>Delete</button>}</td></tr>
-            ))}{mine.length === 0 && <tr><td>No plans yet this week.</td></tr>}</tbody></table></div>
+            ))}{mine.length === 0 && <tr><td>No plans yet this week.</td></tr>}</tbody></table>
           </section>
         )}
         {reviewer && (
           <section className="card"><h3>Lesson plans this week</h3>
-            <div className="table-wrap"><table className="table"><tbody>
+            <table className="table"><tbody>
               {plans.filter((p) => p.status !== 'draft').map((p) => (
                 <tr key={p.id}><td><strong>{names[p.user_id] ?? 'Unnamed'}</strong><div className="muted small">{cls(p.class_id)?.name} · {p.subject} · {p.topic}</div>
                   {open === p.id && <div className="small" style={{ marginTop: 8 }}><p><strong>Learn:</strong> {p.objectives || '-'}</p><p><strong>Do:</strong> {p.activities || '-'}</p><p><strong>Materials:</strong> {p.materials || '-'}</p><p><strong>Check:</strong> {p.assessment || '-'}</p>
-                    {p.status === 'sent' && <><input aria-label={`Comment on ${p.topic}`} placeholder="Short comment (optional)" maxLength={300} value={notes[p.id] ?? ''} onChange={(e) => setNotes({ ...notes, [p.id]: e.target.value })} /><button className="btn gold" onClick={() => seen(p)}>Mark seen</button></>}
+                    {p.status === 'sent' && <><input aria-label={`Comment on ${p.topic}`} placeholder="Short comment (optional)" maxLength={300} value={notes[p.id] ?? ''} onChange={(e) => setNotes({ ...notes, [p.id]: e.target.value })} /><button className="btn primary" onClick={() => seen(p)}>Mark seen</button></>}
                     {p.status === 'seen' && p.principal_note && <p className="muted">Comment: {p.principal_note}</p>}</div>}</td>
                   <td><span className={`dot ${DOT[p.status]}`} />{WORD[p.status]}</td><td><button className="btn" aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)} aria-label={`${open === p.id ? 'Close' : 'Open'} ${p.topic}`}>{open === p.id ? 'Close' : 'Open'}</button></td></tr>
               ))}
               {missing.map((m) => <tr key={m.user_id + m.class_id}><td><strong>{names[m.user_id] ?? 'Unnamed'}</strong><div className="muted small">{cls(m.class_id)?.name} · no plan sent</div></td><td><span className="dot bad" />Missing</td><td /></tr>)}
               {plans.every((p) => p.status === 'draft') && missing.length === 0 && <tr><td>No plans this week.</td></tr>}
-            </tbody></table></div>
+            </tbody></table>
             {error && !myClasses.length && <p role="alert" className="error">{error}</p>}{msg && !myClasses.length && <p role="status">{msg}</p>}
           </section>
         )}

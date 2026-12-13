@@ -54,7 +54,7 @@ export function ModulesPage() {
       </section>
       <Err msg={error} />
       {msg && <p role="status">{msg}</p>}
-      <p><button className="btn gold" onClick={save} disabled={busy || changed.length === 0}>{busy ? 'Saving...' : 'Save changes'}</button></p>
+      <p><button className="btn primary" onClick={save} disabled={busy || changed.length === 0}>{busy ? 'Saving...' : 'Save changes'}</button></p>
     </div>
   );
 }

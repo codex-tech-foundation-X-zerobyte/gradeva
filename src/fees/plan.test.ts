@@ -75,3 +75,12 @@ describe('the amount check the payment function uses', () => {
   });
   it('nothing owed or a balance under ₦100 cannot be paid online, and says why', () => { expect(checkAmount(500, 0)).toMatch(/Nothing is owed/); expect(checkAmount(500, 60)).toMatch(/bursar office/); expect(checkAmount(500, -300)).toMatch(/Nothing is owed/); });
 });
+
+import { checkAmountWithPending } from '../../supabase/functions/_shared/limits';
+it('online payments already started and not finished count against the balance, so two cannot pass what is owed', () => {
+  expect(checkAmountWithPending(40000, 100000, 0)).toBeNull(); expect(checkAmountWithPending(60000, 100000, 40000)).toBeNull(); // exactly the room left
+  expect(checkAmountWithPending(60001, 100000, 40000)).toMatch(/already waiting.*up to ₦60,000 more/);
+  expect(checkAmountWithPending(5000, 100000, 99950)).toMatch(/try again in 30 minutes/); // under ₦100 of room: wait for the first to finish
+  expect(checkAmountWithPending(50, 100000, 0)).toMatch(/at least ₦100/); expect(checkAmountWithPending(500, 0, 0)).toMatch(/Nothing is owed/); expect(checkAmountWithPending(500, 80, 0)).toMatch(/below ₦100/);
+  expect(checkAmountWithPending(60000, 100000, -5)).toBeNull(); // a bad pending figure never makes room negative
+});

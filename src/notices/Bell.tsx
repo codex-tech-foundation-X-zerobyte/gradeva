@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Bell } from 'lucide-react';
+import { useDismiss } from '../components/useDismiss';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { supabase } from '../lib/supabase';
@@ -11,6 +13,8 @@ export function NotificationBell() {
   const navigate = useNavigate();
   const [items, setItems] = useState<N[]>([]);
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(ref, open, () => setOpen(false));
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('notifications').select('id,title,body,link,created_at,read_at').order('created_at', { ascending: false }).limit(20);
@@ -37,17 +41,19 @@ export function NotificationBell() {
   }
 
   return (
-    <div className="bell">
-      <button className="icon-btn" aria-label={`Notifications, ${unread} unread`} aria-expanded={open} onClick={() => setOpen(!open)}>Notifications{unread > 0 && <strong className="badge"> {unread}</strong>}</button>
+    <div className="pop-wrap" ref={ref}>
+      <button className="icon-btn" aria-label={`Notifications, ${unread} unread`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Bell aria-hidden="true" />{unread > 0 && <span className="badge" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
+      </button>
       {open && (
         <div className="bell-panel" role="dialog" aria-label="Notifications">
-          <div className="row" style={{ justifyContent: 'space-between', margin: 0 }}><strong>Notifications</strong>{unread > 0 && <button className="btn" onClick={readAll}>Mark all as read</button>}</div>
+          <header><strong>Notifications</strong>{unread > 0 && <button className="btn ghost" onClick={readAll}>Mark all as read</button>}</header>
           {items.map((n) => (
-            <button key={n.id} className="bell-item" onClick={() => openItem(n)} style={{ fontWeight: n.read_at ? 400 : 600 }}>
+            <button key={n.id} className={n.read_at ? 'bell-item' : 'bell-item unread'} onClick={() => openItem(n)} style={{ fontWeight: n.read_at ? 400 : 600 }}>
               {n.title}<span className="muted small" style={{ display: 'block', fontWeight: 400 }}>{n.body}</span>
             </button>
           ))}
-          {items.length === 0 && <p className="muted">Nothing yet.</p>}
+          {items.length === 0 && <p className="muted" style={{ padding: '8px 8px 12px' }}>Nothing yet.</p>}
         </div>
       )}
     </div>

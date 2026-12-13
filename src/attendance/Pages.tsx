@@ -64,16 +64,16 @@ export function Register() {
         <div className="card">
           <div className="row"><button className="btn" onClick={() => setMarks(Object.fromEntries(pupils.map((p) => [p.id, 'present' as Mark])))}>Mark everyone present</button>
             <span className="muted small">{s.present} present, {s.late} late, {s.absent} absent</span></div>
-          <div className="table-wrap"><table className="table"><tbody>
+          <table className="table"><tbody>
             {pupils.map((p) => (
               <tr key={p.id}><td><strong>{p.full_name}</strong></td>
                 <td className="row">{(['present', 'late', 'absent'] as Mark[]).map((m) => (
-                  <button key={m} type="button" aria-pressed={marks[p.id] === m} className={marks[p.id] === m ? 'btn gold' : 'btn'} onClick={() => setMarks({ ...marks, [p.id]: m })}>{LABEL[m]}</button>))}</td></tr>
+                  <button key={m} type="button" aria-pressed={marks[p.id] === m} className={marks[p.id] === m ? 'btn primary' : 'btn'} onClick={() => setMarks({ ...marks, [p.id]: m })}>{LABEL[m]}</button>))}</td></tr>
             ))}
             {pupils.length === 0 && <tr><td>No pupils in this class yet.</td></tr>}
-          </tbody></table></div>
+          </tbody></table>
           <Err msg={error} />{note && <p role="status">{note}</p>}
-          <button className="btn gold" onClick={save}>Save register</button>
+          <button className="btn primary" onClick={save}>Save register</button>
         </div>
       )}
     </div>
@@ -93,14 +93,14 @@ export function Overview() {
   const often = d.pupils.map((p) => ({ p, n: d.rows.filter((r) => r.student_id === p.id && r.status === 'absent').length })).filter((x) => x.n >= 3).sort((a, b) => b.n - a.n);
   return (
     <div style={{ display: 'grid', gap: 16 }}>
-      <div className="card"><h3>Last 30 days, by class</h3><div className="table-wrap"><table className="table"><tbody>
+      <div className="card"><h3>Last 30 days, by class</h3><table className="table"><tbody>
         {d.classes.map((c) => { const s = summarise(d.rows.filter((r) => r.class_id === c.id).map((r) => r.status));
           return <tr key={c.id}><td><strong>{c.name}</strong></td><td style={{ width: '50%' }}>{s.percent === null ? <span className="muted">No register yet</span> : <div className="bar"><i style={{ width: `${s.percent}%` }} /></div>}</td><td>{s.percent === null ? '' : `${s.percent}%`}</td></tr>; })}
-      </tbody></table></div></div>
-      <div className="card"><h3>Often absent (3 or more days)</h3><div className="table-wrap"><table className="table"><tbody>
+      </tbody></table></div>
+      <div className="card"><h3>Often absent (3 or more days)</h3><table className="table"><tbody>
         {often.map((x) => <tr key={x.p.id}><td>{x.p.full_name}</td><td>{d.classes.find((c) => c.id === x.p.class_id)?.name}</td><td>{x.n} days</td></tr>)}
         {often.length === 0 && <tr><td>No one yet.</td></tr>}
-      </tbody></table></div></div>
+      </tbody></table></div>
     </div>
   );
 }
@@ -117,13 +117,13 @@ export function MyAttendance() {
     })();
   }, [school]);
   if (!kids) return <p>Loading...</p>;
-  if (kids.length === 0) return <div className="card"><p>No pupil is linked to your account yet. Please ask the school.</p></div>;
+  if (kids.length === 0) return <div className="card"><p>No pupil is linked to your account yet.</p></div>;
   return (
     <div style={{ display: 'grid', gap: 12 }}>
       {kids.map((k) => { const mine = rows.filter((r) => r.student_id === k.id); const s = summarise(mine.map((r) => r.status)); return (
         <div className="card" key={k.id}><strong>{k.full_name}</strong><div className="muted small">Last 90 days</div>
           <p className="kpi">{s.percent === null ? '-' : `${s.percent}%`}</p><p className="small">{s.present} present, {s.late} late, {s.absent} absent</p>
-          <div className="table-wrap"><table className="table"><tbody>{mine.slice(0, 15).map((r) => <tr key={r.day}><td>{new Date(r.day).toLocaleDateString('en-GB')}</td><td>{LABEL[r.status]}</td></tr>)}</tbody></table></div></div>); })}
+          <table className="table"><tbody>{mine.slice(0, 15).map((r) => <tr key={r.day}><td>{new Date(r.day).toLocaleDateString('en-GB')}</td><td>{LABEL[r.status]}</td></tr>)}</tbody></table></div>); })}
     </div>
   );
 }

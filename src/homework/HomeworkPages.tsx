@@ -45,10 +45,10 @@ export function TeacherHomework() {
             <label>Due on<input type="date" value={f.due} min={todayText()} onChange={(e) => setF({ ...f, due: e.target.value })} /></label></div>
           <label>What to do<input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} maxLength={120} placeholder="Page 40, questions 1 to 10" /></label>
           <label>More details (optional)<textarea rows={2} value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} maxLength={1000} /></label>
-          <div className="row"><button className="btn gold">Set homework</button></div><Err msg={err} />{msg && <p role="status">{msg}</p>}</form>
+          <div className="row"><button className="btn primary">Set homework</button></div><Err msg={err} />{msg && <p role="status">{msg}</p>}</form>
         <section className="card"><h3>Set so far</h3>{rows.length === 0 ? <p className="muted">Nothing yet.</p> : (
-          <div className="table-wrap"><table className="table"><tbody>{rows.map((r) => (<tr key={r.id}><td><strong>{r.subject}</strong>: {r.title}{r.details && <div className="muted small">{r.details}</div>}</td><td>{dueWord(r.due_date, todayText())}</td><td>{done[r.id] ?? 0} of {size} done</td>
-            <td>{sure === r.id ? <><button className="btn gold" onClick={() => remove(r.id)}>Yes, remove</button> <button className="btn" onClick={() => setSure(null)}>Keep</button></> : <button className="btn" onClick={() => setSure(r.id)}>Remove</button>}</td></tr>))}</tbody></table></div>)}</section></>)}
+          <table className="table"><tbody>{rows.map((r) => (<tr key={r.id}><td><strong>{r.subject}</strong>: {r.title}{r.details && <div className="muted small">{r.details}</div>}</td><td>{dueWord(r.due_date, todayText())}</td><td>{done[r.id] ?? 0} of {size} done</td>
+            <td>{sure === r.id ? <><button className="btn primary" onClick={() => remove(r.id)}>Yes, remove</button> <button className="btn" onClick={() => setSure(null)}>Keep</button></> : <button className="btn" onClick={() => setSure(r.id)}>Remove</button>}</td></tr>))}</tbody></table>)}</section></>)}
     </div>
   );
 }
@@ -74,8 +74,8 @@ export function FamilyHomework() {
   return (
     <div style={{ display: 'grid', gap: 16 }}>{d.kids.map((k) => { const mine = d.rows.filter((r) => r.class_id === k.class_id); return (
       <section className="card" key={k.id}><h3>{k.full_name}</h3>{mine.length === 0 ? <p className="muted">No homework for this class.</p> : (
-        <div className="table-wrap"><table className="table"><tbody>{mine.map((r) => { const isDone = d.done.has(`${r.id}:${k.id}`); return (
+        <table className="table"><tbody>{mine.map((r) => { const isDone = d.done.has(`${r.id}:${k.id}`); return (
           <tr key={r.id}><td><strong>{r.subject}</strong>: {r.title}{r.details && <div className="muted small">{r.details}</div>}</td><td>{dueWord(r.due_date, todayText())}</td>
-            <td><button className={isDone ? 'btn' : 'btn gold'} aria-label={`${isDone ? 'Undo done' : 'Mark done'}: ${k.full_name}, ${r.title}`} onClick={() => toggle(r.id, k.id, isDone)}>{isDone ? 'Done. Undo' : 'Mark done'}</button></td></tr>); })}</tbody></table></div>)}</section>); })}<Err msg={err} /></div>
+            <td><button className={isDone ? 'btn' : 'btn primary'} aria-label={`${isDone ? 'Undo done' : 'Mark done'}: ${k.full_name}, ${r.title}`} onClick={() => toggle(r.id, k.id, isDone)}>{isDone ? 'Done. Undo' : 'Mark done'}</button></td></tr>); })}</tbody></table>)}</section>); })}<Err msg={err} /></div>
   );
 }

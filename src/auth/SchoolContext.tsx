@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ROOT_DOMAIN, supabase } from '../lib/supabase';
 import { resolveSlug, SCHOOL_APPS } from '../lib/tenant';
+import { onColor } from '../lib/brand';
 
 export interface School {
   id: string; name: string; slug: string; logo_url: string | null; brand_primary: string; brand_accent: string; status: string; is_demo?: boolean; admissions_open?: boolean;
@@ -45,7 +46,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
       setSchool(row); setNotFound(!row); setLoading(false);
       if (row) {
         const root = document.documentElement.style;
-        root.setProperty('--brand', row.brand_primary); root.setProperty('--accent', row.brand_accent);
+        root.setProperty('--school-brand', row.brand_primary); root.setProperty('--school-accent', row.brand_accent); root.setProperty('--school-on', onColor(row.brand_primary));
         document.title = row.name;
       }
     });

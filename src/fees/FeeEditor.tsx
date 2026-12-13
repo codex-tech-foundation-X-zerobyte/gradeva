@@ -48,14 +48,14 @@ export function FeeEditor({ schoolId, session, term, saveLabel = 'Save changes',
   return (
     <div className="step">
       <p className="muted">Amounts in naira for {session}, term {term}. Leave a box empty if a section does not pay that fee.</p>
-      <div className="table-wrap"><table className="table"><thead><tr><th>Fee item</th>{SECTIONS.map((s) => <th key={s.key}>{s.label}</th>)}</tr></thead><tbody>
+      <table className="table"><thead><tr><th>Fee item</th>{SECTIONS.map((s) => <th key={s.key}>{s.label}</th>)}</tr></thead><tbody>
         {rows.map((r, i) => (
           <tr key={i}>
             <td><input aria-label="Fee item" value={r.name} onChange={(e) => set(i, { name: e.target.value })} /></td>
             {SECTIONS.map((s) => <td key={s.key}><input aria-label={`${r.name || 'Fee'} for ${s.label}`} type="number" min={0} value={r[s.key]} onChange={(e) => set(i, { [s.key]: e.target.value })} /></td>)}
           </tr>
         ))}
-      </tbody></table></div>
+      </tbody></table>
       <button type="button" className="btn" onClick={() => setRows([...rows, blank()])}>+ Add fee item</button>
       <Err msg={error} />
       {saved && <p role="status">Saved.</p>}

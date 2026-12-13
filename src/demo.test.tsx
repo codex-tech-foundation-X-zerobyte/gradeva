@@ -9,7 +9,7 @@ const signIn = vi.fn();
 vi.mock('./lib/supabase', () => ({ ROOT_DOMAIN: 'gradeva.example', supabase: { auth: { signInWithPassword: (a: unknown) => signIn(a) }, rpc: vi.fn() } }));
 let SCHOOL: { school: { id: string; name: string; is_demo?: boolean } } = { school: { id: 's1', name: 'Greenfield (Demo)', is_demo: true } };
 vi.mock('./auth/SchoolContext', () => ({ useSchool: () => SCHOOL }));
-vi.mock('./pages/Brand', () => ({ AuthShell: ({ title, subtitle, children }: { title: string; subtitle?: string; children: unknown }) => <div><h1>{title}</h1><p>{subtitle}</p>{children as never}</div> }));
+vi.mock('./pages/Brand', () => ({ Wordmark: () => <span>Gradeva</span>, AuthShell: ({ title, subtitle, children }: { title: string; subtitle?: string; children: unknown }) => <div><h1>{title}</h1><p>{subtitle}</p>{children as never}</div> }));
 beforeEach(() => { signIn.mockReset(); vi.unstubAllEnvs(); }); afterEach(cleanup);
 
 describe('demo logins', () => {

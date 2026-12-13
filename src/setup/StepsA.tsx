@@ -161,7 +161,7 @@ export function GradingStep({ school, refresh, next, back }: StepProps) {
         <Field id="exam" label="Exam (out of)"><input id="exam" type="number" value={g.exam} onChange={(e) => setG({ ...g, exam: Number(e.target.value) })} /></Field>
         <Field id="pass" label="Pass mark"><input id="pass" type="number" value={g.pass} onChange={(e) => setG({ ...g, pass: Number(e.target.value) })} /></Field>
       </div>
-      <div className="table-wrap"><table className="table"><thead><tr><th>Grade</th><th>From score</th><th>Remark</th></tr></thead><tbody>
+      <table className="table"><thead><tr><th>Grade</th><th>From score</th><th>Remark</th></tr></thead><tbody>
         {g.bands.map((b, i) => (
           <tr key={i}>
             <td><input aria-label={`Grade ${i + 1}`} value={b.grade} onChange={(e) => setBand(i, { grade: e.target.value })} /></td>
@@ -169,7 +169,7 @@ export function GradingStep({ school, refresh, next, back }: StepProps) {
             <td><input aria-label={`Remark ${b.grade}`} value={b.remark} onChange={(e) => setBand(i, { remark: e.target.value })} /></td>
           </tr>
         ))}
-      </tbody></table></div>
+      </tbody></table>
       <Err msg={error} />
       <Nav back={back} onNext={save} busy={busy} />
     </div>

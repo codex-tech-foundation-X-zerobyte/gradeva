@@ -34,14 +34,14 @@ export function SupportTickets() {
     <div className="two-col wide-left">
       <div className="card"><h3>Tickets</h3>
         {tickets.length === 0 && <p className="muted">No support tickets yet.</p>}
-        <div className="table-wrap"><table className="table"><tbody>{tickets.map((x) => (
+        <table className="table"><tbody>{tickets.map((x) => (
           <tr key={x.id}><td><button className="linkish" onClick={() => setOpen(x.id)}>{x.subject}</button><br /><span className="muted small">{school(x.school_id)}</span></td>
-            <td><span className={`dot ${x.status === 'open' ? 'warn' : 'ok'}`} />{x.status === 'open' ? 'Open' : 'Solved'}</td></tr>))}</tbody></table></div></div>
+            <td><span className={`dot ${x.status === 'open' ? 'warn' : 'ok'}`} />{x.status === 'open' ? 'Open' : 'Solved'}</td></tr>))}</tbody></table></div>
       <div className="card">{!t ? <p className="muted">Choose a ticket to read and reply.</p> : (
         <><h3>{t.subject}</h3><p className="muted small">{school(t.school_id)}</p>
           {msgs.map((m) => <p key={m.id} className={m.from_platform ? 'bubble me' : 'bubble'}>{m.body}</p>)}
           <form onSubmit={send}><label htmlFor="rep">Reply</label><textarea id="rep" rows={3} value={reply} onChange={(e) => setReply(e.target.value)} />
-            <div className="row"><button className="btn gold" disabled={!reply.trim()}>Send reply</button>
+            <div className="row"><button className="btn primary" disabled={!reply.trim()}>Send reply</button>
               <button type="button" className="btn" onClick={() => setStatus(t.status === 'open' ? 'solved' : 'open')}>{t.status === 'open' ? 'Mark solved' : 'Reopen'}</button></div></form>
           <Msg text={note} /></>)}</div>
     </div>
@@ -74,10 +74,10 @@ export function Analytics() {
   return (
     <div>
       <div className="kpis">
-        <div className="card kpi-card"><p className="muted small">Schools in total</p><p className="kpi">{list.length}</p></div>
-        <div className="card kpi-card"><p className="muted small">Pupils on the platform</p><p className="kpi">{s.students}</p><p className="muted small">About {avg} per school</p></div>
-        <div className="card kpi-card"><p className="muted small">Trial to paid</p><p className="kpi">{conv}%</p><p className="muted small">Active out of active plus ended</p></div>
-        <div className="card kpi-card"><p className="muted small">Paid to Gradeva</p><p className="kpi">{formatNaira(total)}</p><p className="muted small">All time, through Paystack</p></div>
+        <div className="card"><p className="muted small">Schools in total</p><p className="kpi">{list.length}</p></div>
+        <div className="card"><p className="muted small">Pupils on the platform</p><p className="kpi">{s.students}</p><p className="muted small">About {avg} per school</p></div>
+        <div className="card"><p className="muted small">Trial to paid</p><p className="kpi">{conv}%</p><p className="muted small">Active out of active plus ended</p></div>
+        <div className="card"><p className="muted small">Paid to Gradeva</p><p className="kpi">{formatNaira(total)}</p><p className="muted small">All time, through Paystack</p></div>
       </div>
       <div className="two-col">
         <div className="card"><h3>New schools per month</h3><BarChart data={months} /></div>
@@ -85,10 +85,10 @@ export function Analytics() {
       </div>
       <div className="two-col">
         <div className="card"><h3>Schools by status</h3><Donut parts={parts} /></div>
-        <div className="card"><h3>Active schools by plan</h3><div className="table-wrap"><table className="table"><tbody>{[...plans.entries()].map(([k, n]) => <tr key={k}><td>{k}</td><td>{n}</td></tr>)}
-          {plans.size === 0 && <tr><td className="muted">No active schools yet.</td></tr>}</tbody></table></div></div>
+        <div className="card"><h3>Active schools by plan</h3><table className="table"><tbody>{[...plans.entries()].map(([k, n]) => <tr key={k}><td>{k}</td><td>{n}</td></tr>)}
+          {plans.size === 0 && <tr><td className="muted">No active schools yet.</td></tr>}</tbody></table></div>
       </div>
-      <div className="card" style={{ marginTop: 16 }}><h3>Schools by state</h3><div className="table-wrap"><table className="table"><tbody>{states.map(([k, n]) => <tr key={k}><td>{k}</td><td>{n}</td></tr>)}</tbody></table></div></div>
+      <div className="card" style={{ marginTop: 16 }}><h3>Schools by state</h3><table className="table"><tbody>{states.map(([k, n]) => <tr key={k}><td>{k}</td><td>{n}</td></tr>)}</tbody></table></div>
     </div>
   );
 }
@@ -112,9 +112,9 @@ export function Announcements() {
         <label htmlFor="ab">Message</label><textarea id="ab" rows={4} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} />
         <label htmlFor="aa">Send to</label><select id="aa" value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>
           <option value="all">All school owners</option><option value="trial">Schools on trial</option><option value="active">Active schools</option></select>
-        <p><button className="btn gold" disabled={!f.title.trim() || !f.body.trim()}>Send announcement</button></p><Msg text={note} /></form>
+        <p><button className="btn primary" disabled={!f.title.trim() || !f.body.trim()}>Send announcement</button></p><Msg text={note} /></form>
       <div className="card"><h3>Sent so far</h3>{rows.length === 0 && <p className="muted">Nothing sent yet.</p>}
-        <div className="table-wrap"><table className="table"><tbody>{rows.map((r) => <tr key={r.id}><td>{r.title}</td><td>{r.audience}</td><td>{new Date(r.created_at).toLocaleDateString('en-GB')}</td></tr>)}</tbody></table></div></div>
+        <table className="table"><tbody>{rows.map((r) => <tr key={r.id}><td>{r.title}</td><td>{r.audience}</td><td>{new Date(r.created_at).toLocaleDateString('en-GB')}</td></tr>)}</tbody></table></div>
     </div>
   );
 }
@@ -144,9 +144,9 @@ export function PlatformSettings() {
   return (
     <div className="two-col">
       <div className="card"><h3>Free trial</h3><label htmlFor="td">Trial length in days</label><input id="td" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
-        <p><button className="btn gold" onClick={saveDays}>Save</button></p><Msg text={note} /></div>
+        <p><button className="btn primary" onClick={saveDays}>Save</button></p><Msg text={note} /></div>
       <div className="card"><h3>Platform team</h3>
-        <div className="table-wrap"><table className="table"><tbody>{team.map((m) => <tr key={m.user_id}><td>{m.email}</td><td>{m.role}</td><td><button className="btn" onClick={() => remove(m.user_id)}>Remove</button></td></tr>)}</tbody></table></div>
+        <table className="table"><tbody>{team.map((m) => <tr key={m.user_id}><td>{m.email}</td><td>{m.role}</td><td><button className="btn" onClick={() => remove(m.user_id)}>Remove</button></td></tr>)}</tbody></table>
         <form onSubmit={addMember} className="two"><input aria-label="Email" type="email" placeholder="Email" value={add.email} onChange={(e) => setAdd({ ...add, email: e.target.value })} />
           <select aria-label="Role" value={add.role} onChange={(e) => setAdd({ ...add, role: e.target.value })}><option value="support">Support</option><option value="billing">Billing</option></select>
           <button className="btn" disabled={!add.email.trim()}>Add person</button></form></div>
@@ -167,12 +167,12 @@ export function BillingPayments() {
   }
   return (
     <div className="card"><Msg text={note} />
-      <div className="table-wrap"><table className="table"><thead><tr><th>School</th><th>Period</th><th>Amount</th><th>When</th><th>Status</th><th /></tr></thead><tbody>
+      <table className="table"><thead><tr><th>School</th><th>Period</th><th>Amount</th><th>When</th><th>Status</th><th /></tr></thead><tbody>
         {rows.map((r) => (
           <tr key={r.id}><td>{name(r.school_id)}</td><td>{r.period === 'year' ? 'Year' : 'Term'}</td><td>{formatNaira(r.amount)}</td><td>{new Date(r.created_at).toLocaleDateString('en-GB')}</td>
             <td>{r.status === 'paid' ? <><span className="dot ok" />Paid</> : <><span className="dot warn" />Waiting</>}</td>
             <td>{r.status !== 'paid' && <button className="btn" onClick={() => check(r.id)}>Check with Paystack</button>}</td></tr>))}
-        {rows.length === 0 && <tr><td colSpan={6}>No payments yet.</td></tr>}</tbody></table></div>
+        {rows.length === 0 && <tr><td colSpan={6}>No payments yet.</td></tr>}</tbody></table>
       <p className="muted small">A payment that stays Waiting for more than a few minutes usually means the parent did not finish paying. Check with Paystack to be sure.</p></div>
   );
 }

@@ -24,6 +24,7 @@ import { LessonPlans } from '../staff/LessonPlans';
 import { StaffLeave } from '../staff/StaffLeave';
 import { CbtExams } from '../cbt/CbtExams';
 import { CbtLab } from '../cbt/CbtLab';
+import { EntranceExams } from '../entrance/EntranceExams';
 import { StartTerm } from '../school/StartTerm';
 import { StoragePage } from '../storage/StoragePage';
 import { StaffAttendance } from '../staff/StaffAttendance';
@@ -74,6 +75,7 @@ export function renderSection(key: WorkspaceKey, section: string): ReactNode | n
   if (section === 'Staff leave' && ['owner', 'principal', 'bursar', 'registrar', 'teacher'].includes(key)) return <StaffLeave role={key} />;
   if (section === 'Lesson plans' && ['owner', 'principal', 'teacher'].includes(key)) return <LessonPlans role={key} />;
   if (section === 'CBT exams' && ['owner', 'principal', 'teacher'].includes(key)) return <CbtExams role={key} />;
+  if (section === 'Entrance exam' && ['owner', 'principal', 'registrar'].includes(key)) return <EntranceExams role={key} />;
   if (section === 'Exam' && key === 'student') return <CbtLab />;
   if (section === 'Start a new term' && key === 'owner') return <StartTerm />;
   if (section === 'Storage and AI' && key === 'owner') return <StoragePage />;

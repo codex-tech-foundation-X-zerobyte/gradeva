@@ -55,13 +55,13 @@ export function PupilDocuments({ schoolId, studentId, pupilName }: { schoolId: s
           <p className="muted small">JPG or PNG, up to 2 MB. Shown on the ID card.</p>
         </div>
         <div style={{ flex: 1, minWidth: 260 }}>
-          <div className="table-wrap"><table className="table"><tbody>
+          <table className="table"><tbody>
             {others.map((d) => (
               <tr key={d.id}><td><strong>{kindLabel(d.kind)}</strong><div className="muted small">{d.file_name} · {formatBytes(d.size_bytes)} · added {new Date(d.created_at).toLocaleDateString('en-GB')}</div></td>
                 <td className="row" style={{ justifyContent: 'flex-end' }}><button className="btn" onClick={() => open(d)} aria-label={`Download ${d.file_name}`}>Download</button><button className="btn" onClick={() => remove(d)} aria-label={`Delete ${d.file_name}`}>Delete</button></td></tr>
             ))}
             {others.length === 0 && <tr><td>No documents yet.</td></tr>}
-          </tbody></table></div>
+          </tbody></table>
           <div className="row" style={{ alignItems: 'flex-end' }}>
             <label>Type<select aria-label="Document type" value={kind} onChange={(e) => setKind(e.target.value as DocKind)}>{DOC_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}</select></label>
             <label>File<input type="file" aria-label="Document file" accept="application/pdf,image/jpeg,image/png" disabled={busy || full} onChange={(e) => send(e.target.files?.[0], kind, e.target)} /></label>

@@ -1,0 +1,90 @@
+@layer components {
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: var(--r-md);
+    border: 1px solid var(--rule-2); background: var(--panel); color: var(--ink); font-size: .9375rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+    transition: background-color .12s, border-color .12s, transform .06s;
+  }
+  .btn:hover:not(:disabled) { background: var(--panel-2); border-color: var(--ink-3); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn svg { width: 18px; height: 18px; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .btn.primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, #000); border-color: color-mix(in oklab, var(--primary) 88%, #000); }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--primary-ink); }
+  .btn.ghost:hover:not(:disabled) { background: var(--primary-soft); border-color: transparent; }
+  .btn.ghost-dark { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .45); }
+  .btn.ghost-dark:hover:not(:disabled) { background: rgba(255, 255, 255, .12); border-color: #fff; }
+  .btn.danger { color: var(--bad); border-color: color-mix(in oklab, var(--bad) 45%, var(--rule-2)); }
+  .btn.danger:hover:not(:disabled) { background: var(--bad-soft); border-color: var(--bad); }
+  .btn.lg { min-height: 48px; padding: 0 22px; font-size: 1rem; }
+  form .btn.primary:only-of-type { margin-top: 6px; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 18px; }
+
+  /* ---------- Panels ---------- */
+  .card { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 20px 22px; min-width: 0; }
+  .card > h2:first-child, .card > h3:first-child { font-size: 1.0625rem; margin-bottom: 14px; }
+  .card > :last-child { margin-bottom: 0; }
+  .card:has(> .table) { overflow-x: auto; }
+  .card.item { padding: 16px 22px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .two-col.wide-left { grid-template-columns: 1.3fr 1fr; }
+  @media (max-width: 900px) { .two-col, .two-col.wide-left { grid-template-columns: 1fr; } }
+
+  /* Totals band: the figures sit in one ruled strip, like the foot of a ledger page */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: var(--r-lg); overflow: hidden; }
+  .kpis > .card { border: 0; border-radius: 0; background: var(--panel); padding: 18px 22px 20px; }
+  .kpis > .card p:first-child { font-size: .875rem; font-weight: 600; color: var(--ink-3); margin: 0; }
+  .kpi { font: 700 clamp(1.7rem, 1.3rem + 1.2vw, 2.15rem)/1.1 var(--font-display); letter-spacing: -.02em; margin: 8px 0 6px; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .kpis > .card .small { margin: 0; }
+  .kpi-card { display: flex; gap: 14px; align-items: center; }
+  .kpi-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); background: var(--primary-soft); color: var(--primary-ink); flex: none; }
+
+  /* ---------- Tables ---------- */
+  .table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+  .table th { text-align: left; font-size: .8125rem; font-weight: 650; color: var(--ink-3); padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--rule-2); white-space: nowrap; }
+  .table th:first-child { border-top-left-radius: var(--r-md); } .table th:last-child { border-top-right-radius: var(--r-md); }
+  .table td { padding: 12px 14px; border-bottom: 1px solid var(--rule); vertical-align: middle; font-variant-numeric: tabular-nums; }
+  .table td:first-child { font-weight: 600; color: var(--ink); }
+  .table tbody tr:hover td { background: var(--panel-2); }
+  .table tbody tr:last-child td { border-bottom: 0; }
+  .table .btn { min-height: 32px; padding: 0 12px; font-size: .8125rem; }
+  .table input, .table select { min-height: 36px; padding: 6px 10px; }
+  .table td.num, .table th.num { text-align: right; }
+
+  /* ---------- Bars and charts ---------- */
+  .bar-row { display: grid; grid-template-columns: minmax(84px, 128px) 1fr 52px; gap: 12px; align-items: center; margin: 12px 0; font-size: .9375rem; }
+  .bar-row > :last-child { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .bar { height: 10px; background: var(--panel-2); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--primary); border-radius: 0 5px 5px 0; }
+  .chart { width: 100%; max-width: 440px; }
+  .donut-row { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+  .legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+
+  /* ---------- Misc small parts ---------- */
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: .875rem; font-weight: 650; color: var(--primary-ink); margin: 0 0 10px; }
+  .eyebrow::before { content: ''; width: 22px; height: 3px; border-radius: 2px; background: var(--marker); }
+  .eyebrow.dark { color: #fff; }
+  .choose { display: grid; gap: 10px; margin: 18px 0; }
+  .choose a, .choose .demo-pick {
+    display: grid; gap: 2px; width: 100%; text-align: left; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: var(--r-lg);
+    background: var(--panel); color: var(--ink); text-decoration: none; font: inherit; transition: border-color .12s, background-color .12s;
+  }
+  .choose a:hover, .choose .demo-pick:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+  .choose .demo-pick:disabled { opacity: .6; cursor: wait; }
+  .choose span { color: var(--ink-3); font-size: .875rem; font-weight: 400; }
+  .choose strong { font-weight: 650; }
+  .bubble { background: var(--panel-2); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 10px 14px; max-width: 85%; }
+  .bubble.me { background: var(--primary-soft); border-color: var(--primary-line); margin-left: auto; }
+  .stepper { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stepper button { min-height: 38px; padding: 0 14px; border: 1px solid var(--rule-2); background: var(--panel); border-radius: 999px; font-size: .875rem; font-weight: 600; color: var(--ink-2); }
+  .stepper button.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .stepper button:disabled { opacity: .5; cursor: not-allowed; }
+  .step-nav { display: flex; justify-content: space-between; margin-top: 24px; }
+  .receipt { max-width: 560px; }
+  .receipt-head { display: flex; justify-content: space-between; gap: 12px; border-bottom: 3px double var(--ink); padding-bottom: 12px; margin-bottom: 14px; }
+  .receipt dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 14px; margin: 0 0 14px; }
+  .receipt dt { color: var(--ink-3); } .receipt dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .install { display: grid; gap: 8px; margin-top: 12px; }
+  .install .btn { width: 100%; }
+}

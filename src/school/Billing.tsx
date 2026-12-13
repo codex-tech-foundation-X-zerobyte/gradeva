@@ -35,7 +35,7 @@ export function Billing({ row, reload }: { row: SchoolRow; reload: () => void })
       {returning && <p role="status">Checking your payment. This page updates by itself.</p>}
       <div className="kpis">{plans.map((p) => (
         <div className="card" key={p.id}><h3>{p.name}{row.plan_id === p.id ? ' (your plan)' : ''}</h3><p className="muted small">Up to {p.student_limit} pupils</p>
-          <p><button className="btn gold" disabled={busy} onClick={() => pay(p, 'term')}>Pay {formatNaira(p.price_term)} for a term</button></p>
+          <p><button className="btn primary" disabled={busy} onClick={() => pay(p, 'term')}>Pay {formatNaira(p.price_term)} for a term</button></p>
           <p><button className="btn" disabled={busy} onClick={() => pay(p, 'year')}>Pay {formatNaira(p.price_year)} for a year</button></p></div>))}</div>
       {msg && <p role="alert" className="error">{msg}</p>}
     </div>

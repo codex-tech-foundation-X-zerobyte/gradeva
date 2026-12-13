@@ -106,7 +106,7 @@ export function EnterScores() {
         <div className="card">
           <p><strong>{STATUS_LABEL[status]}</strong> | CA out of {grading.ca}, exam out of {grading.exam}</p>
           {returned && <p className="notice">The principal sent this back: {returned.review_note}</p>}
-          <div className="table-wrap"><table className="table"><thead><tr><th>Pupil</th><th>CA ({grading.ca})</th><th>Exam ({grading.exam})</th><th>Total</th><th>Grade</th><th>Position</th></tr></thead><tbody>
+          <table className="table"><thead><tr><th>Pupil</th><th>CA ({grading.ca})</th><th>Exam ({grading.exam})</th><th>Total</th><th>Grade</th><th>Position</th></tr></thead><tbody>
             {parsed.map((r) => (
               <tr key={r.p.id}>
                 <td><strong>{r.p.full_name}</strong></td>
@@ -116,10 +116,10 @@ export function EnterScores() {
               </tr>
             ))}
             {parsed.length === 0 && <tr><td colSpan={6}>No pupils in this class yet.</td></tr>}
-          </tbody></table></div>
+          </tbody></table>
           <Err msg={error} />{note && <p role="status">{note}</p>}
           {allLocked ? <p className="muted">These scores are approved and locked. Ask the principal if a correction is needed.</p> : (
-            <div className="row"><button className="btn" disabled={busy} onClick={() => save(false)}>Save draft</button><button className="btn gold" disabled={busy} onClick={() => save(true)}>Submit for approval</button></div>)}
+            <div className="row"><button className="btn" disabled={busy} onClick={() => save(false)}>Save draft</button><button className="btn primary" disabled={busy} onClick={() => save(true)}>Submit for approval</button></div>)}
         </div>
       )}
     </div>
@@ -193,7 +193,6 @@ export function Comments({ mode }: { mode: 'teacher' | 'principal' }) {
     <div>
       <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} style={{ maxWidth: 260, marginBottom: 12 }}>
         <option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-      {classId && pupils.length === 0 && <p className="muted">No pupils in this class yet.</p>}
       {classId && (
         <div style={{ display: 'grid', gap: 12 }}>
           {pupils.map((p) => (
@@ -205,7 +204,7 @@ export function Comments({ mode }: { mode: 'teacher' | 'principal' }) {
             </div>
           ))}
           <Err msg={error} />{note && <p role="status">{note}</p>}
-          <div><button className="btn gold" onClick={saveAll}>Save comments</button></div>
+          <div><button className="btn primary" onClick={saveAll}>Save comments</button></div>
         </div>
       )}
     </div>

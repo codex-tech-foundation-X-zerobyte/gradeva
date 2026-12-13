@@ -32,7 +32,7 @@ export function PrintReportCards() {
     <div style={{ display: 'grid', gap: 12 }}>
       <div className="card no-print"><div className="row">
         <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} style={{ maxWidth: 260 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        {cards && cards.length > 0 && <button className="btn gold" onClick={() => window.print()}>Print {cards.length} report card(s)</button>}</div>
+        {cards && cards.length > 0 && <button className="btn primary" onClick={() => window.print()}>Print {cards.length} report card(s)</button>}</div>
         <p className="muted small">{term.session}, term {term.term}. Only pupils with approved scores are included. In the print window choose "Save as PDF" to keep a file.</p>
         {busy && <p>Loading report cards...</p>}{cards && skipped > 0 && <p className="muted small">{skipped} pupil(s) left out because they have no approved scores yet.</p>}
         {cards && cards.length === 0 && !busy && <p>No report cards to print for this class yet.</p>}<Err msg={err} /></div>
@@ -59,9 +59,9 @@ export function BroadsheetPage() {
   return (
     <div className="card">
       <div className="row no-print"><select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} style={{ maxWidth: 260 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        {data && <><button className="btn gold" onClick={() => window.print()}>Print</button><button className="btn" onClick={download}>Download for Excel</button></>}</div>
+        {data && <><button className="btn primary" onClick={() => window.print()}>Print</button><button className="btn" onClick={download}>Download for Excel</button></>}</div>
       {data && (<div className="sheet"><h3>{className}: {term.session}, term {term.term}</h3>
-        <div className="table-wrap"><table className="table"><thead><tr><th>Pos</th><th>Pupil</th>{data.subjects.map((s) => <th key={s}>{s}</th>)}<th>Total</th><th>Avg</th></tr></thead><tbody>
+        <div style={{ overflowX: 'auto' }}><table className="table"><thead><tr><th>Pos</th><th>Pupil</th>{data.subjects.map((s) => <th key={s}>{s}</th>)}<th>Total</th><th>Avg</th></tr></thead><tbody>
           {data.rows.map((r) => <tr key={r.id}><td>{r.position ?? '-'}</td><td>{r.name}</td>{data.subjects.map((s) => <td key={s}>{r.totals[s] ?? '-'}</td>)}<td><strong>{r.total}</strong></td><td>{r.average}</td></tr>)}
           {data.rows.length === 0 && <tr><td colSpan={4}>No pupils in this class.</td></tr>}</tbody></table></div>
         <p className="muted small">Approved scores only. Pupils without scores are listed last.</p></div>)}

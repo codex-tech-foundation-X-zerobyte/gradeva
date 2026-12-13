@@ -41,12 +41,12 @@ export function Behaviour() {
       <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} style={{ maxWidth: 260 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       {pupils.length > 0 && (<>
         <p className="muted small">1 is poor and 5 is excellent. Leave blank to skip.</p>
-        <div style={{ overflowX: 'auto' }}><div className="table-wrap"><table className="table"><thead><tr><th>Pupil</th>{RATING_ITEMS.map((i) => <th key={i}>{i}</th>)}</tr></thead><tbody>
+        <div style={{ overflowX: 'auto' }}><table className="table"><thead><tr><th>Pupil</th>{RATING_ITEMS.map((i) => <th key={i}>{i}</th>)}</tr></thead><tbody>
           {pupils.map((p) => <tr key={p.id}><td>{p.full_name}</td>{RATING_ITEMS.map((i) => (
             <td key={i}><select aria-label={`${p.full_name} ${i}`} value={r[p.id]?.[i] ?? ''} onChange={(e) => setR({ ...r, [p.id]: { ...(r[p.id] ?? {}), ...(e.target.value ? { [i]: Number(e.target.value) } : {}) } })}>
               <option value="">-</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} {RATING_WORDS[n]}</option>)}</select></td>))}</tr>)}
-        </tbody></table></div></div>
-        <div className="row"><button className="btn gold" onClick={save}>Save ratings</button></div></>)}
+        </tbody></table></div>
+        <div className="row"><button className="btn primary" onClick={save}>Save ratings</button></div></>)}
       <Err msg={err} />{msg && <p role="status">{msg}</p>}
     </div>
   );
@@ -95,14 +95,14 @@ export function Promotion() {
         <select aria-label="Class to review" value={from} onChange={(e) => { setFrom(e.target.value); setTo(''); }} style={{ maxWidth: 260 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         {from && rows.length === 0 && <p className="muted">No active pupils in this class.</p>}
         {rows.length > 0 && (<>
-          <div className="table-wrap"><table className="table"><thead><tr><th /><th>Pupil</th><th>Average</th><th>Result</th></tr></thead><tbody>
+          <table className="table"><thead><tr><th /><th>Pupil</th><th>Average</th><th>Result</th></tr></thead><tbody>
             {rows.map((x) => <tr key={x.p.id}><td><input type="checkbox" aria-label={`Select ${x.p.full_name}`} checked={picked.has(x.p.id)} onChange={(e) => { const n = new Set(picked); if (e.target.checked) n.add(x.p.id); else n.delete(x.p.id); setPicked(n); }} /></td>
               <td>{x.p.full_name}</td><td>{x.average}</td><td><span className={`dot ${DOT[x.decision]}`} />{WORD[x.decision]}</td></tr>)}
-          </tbody></table></div>
+          </tbody></table>
           <label>Move the selected pupils to
             <select aria-label="Move to" value={to} onChange={(e) => setTo(e.target.value)}><option value="">Choose</option>{next && <option value={next.id}>{next.name} (next class)</option>}
               {classes.filter((c) => c.id !== from && c.id !== next?.id).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}<option value="graduate">Graduate (leave the school)</option></select></label>
-          <div className="row"><button className="btn gold" onClick={run}>Promote {picked.size} pupil(s)</button></div></>)}
+          <div className="row"><button className="btn primary" onClick={run}>Promote {picked.size} pupil(s)</button></div></>)}
         <Err msg={err} />{msg && <p role="status">{msg}</p>}</section>
     </div>
   );

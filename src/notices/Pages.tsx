@@ -37,7 +37,7 @@ export function NoticesPage({ canWrite }: { canWrite: boolean }) {
           <label htmlFor="nb">Message</label><textarea id="nb" rows={4} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} />
           <label htmlFor="na">Send to</label><select id="na" value={f.classId} onChange={(e) => setF({ ...f, classId: e.target.value })}><option value="">All parents and pupils</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name} only</option>)}</select>
           <Err msg={error} />{note && <p role="status">{note}</p>}
-          <button className="btn gold" style={{ marginTop: 12 }}>Send notice</button></form>
+          <button className="btn primary" style={{ marginTop: 12 }}>Send notice</button></form>
       )}
       <div className="card"><h3>Notices</h3>
         {list.map((n) => <div key={n.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--line)' }}><strong>{n.title}</strong><div className="muted small">{new Date(n.created_at).toLocaleDateString('en-GB')}</div><p style={{ margin: '6px 0 0' }}>{n.body}</p></div>)}

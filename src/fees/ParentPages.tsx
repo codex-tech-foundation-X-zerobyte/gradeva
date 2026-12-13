@@ -28,7 +28,7 @@ function Home({ data }: { data: FeeData }) {
           <div className="card" key={k.id}><strong>{k.full_name}</strong><div className="muted small">{k.class_name}</div>
             <p className="muted small" style={{ marginBottom: 0 }}>Fee balance this term</p><p className="kpi">{formatNaira(Math.max(r.balance, 0))}</p>
             {waiting > 0 && <p className="small">{waiting} payment(s) waiting for the school to confirm.</p>}
-            <Link className="btn gold" to="/parent/fees">View and pay</Link></div>
+            <Link className="btn primary" to="/parent/fees">View and pay</Link></div>
         );
       })}
     </div>
@@ -68,15 +68,15 @@ function Fees({ data, reload, schoolId }: { data: FeeData; reload: () => void; s
     <div style={{ display: 'grid', gap: 12 }}>
       <ChildPicker data={data} value={kidId} onChange={setKidId} />
       <div className="card"><h3>{kid.full_name}: fees this term</h3>
-        <div className="table-wrap"><table className="table"><tbody>
+        <table className="table"><tbody>
           {items.map((i) => <tr key={i.name}><td>{i.name}</td><td>{formatNaira(i.amount)}</td></tr>)}
           {data.adjs.filter((a) => a.student_id === kid.id).map((a) => <tr key={a.id}><td>{ADJ_LABEL[a.kind]}: {a.reason}</td><td>{a.kind === 'brought_forward' ? formatNaira(a.value) : `-${a.kind === 'discount_percent' ? `${a.value}%` : formatNaira(a.value)}`}</td></tr>)}
           <tr><td><strong>Total</strong></td><td><strong>{formatNaira(row.due)}</strong></td></tr>
           <tr><td>Paid so far</td><td>{formatNaira(row.paid)}</td></tr>
           <tr><td><strong>Balance</strong></td><td><strong>{formatNaira(Math.max(row.balance, 0))}</strong></td></tr>
-        </tbody></table></div></div>
-      {data.parts.length > 0 && <div className="card"><h3>Payment plan</h3><div className="table-wrap"><table className="table"><tbody>
-        {data.parts.map((p, i) => { const st = partStatuses(row.due, row.paid, data.parts, lagosDay(new Date().toISOString()))[i]; return <tr key={p.due_date}><td><span className={`dot ${st.status === 'covered' ? 'ok' : st.status === 'overdue' ? 'bad' : 'warn'}`} />Part {i + 1}: by {new Date(`${p.due_date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>{formatNaira(splitParts(row.due, data.parts)[i])}<div className="muted small">{st.status === 'covered' ? 'Covered' : st.status === 'overdue' ? `Overdue ${formatNaira(st.short)}` : 'Coming up'}</div></td></tr>; })}</tbody></table></div></div>}
+        </tbody></table></div>
+      {data.parts.length > 0 && <div className="card"><h3>Payment plan</h3><table className="table"><tbody>
+        {data.parts.map((p, i) => { const st = partStatuses(row.due, row.paid, data.parts, lagosDay(new Date().toISOString()))[i]; return <tr key={p.due_date}><td><span className={`dot ${st.status === 'covered' ? 'ok' : st.status === 'overdue' ? 'bad' : 'warn'}`} />Part {i + 1}: by {new Date(`${p.due_date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>{formatNaira(splitParts(row.due, data.parts)[i])}<div className="muted small">{st.status === 'covered' ? 'Covered' : st.status === 'overdue' ? `Overdue ${formatNaira(st.short)}` : 'Coming up'}</div></td></tr>; })}</tbody></table></div>}
       {data.info?.paystack_enabled && <PayOnline studentId={kid.id} due={row.due} paid={row.paid} parts={data.parts} onPaid={reload} />}
       <div className="card"><h3>How to pay</h3>
         {pm?.transfer.enabled && pm.transfer.accounts.map((a, i) => <p key={i}><strong>Bank transfer:</strong> {a.bank}, {a.name}, {a.number}</p>)}
@@ -90,14 +90,14 @@ function Fees({ data, reload, schoolId }: { data: FeeData; reload: () => void; s
           <label htmlFor="amt">Amount paid (₦)</label><input id="amt" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
           <label htmlFor="proof">Photo or PDF of the receipt</label><input id="proof" type="file" accept={ALLOWED.join(',')} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           <Err msg={error} />{ok && <p role="status">Sent. The school will confirm it and your receipt will appear here.</p>}
-          <button className="btn gold" disabled={busy} style={{ marginTop: 12 }}>{busy ? 'Sending...' : 'Send proof of payment'}</button></form>
+          <button className="btn primary" disabled={busy} style={{ marginTop: 12 }}>{busy ? 'Sending...' : 'Send proof of payment'}</button></form>
       )}
       <div className="card"><h3>Your payments</h3>
-        <div className="table-wrap"><table className="table"><tbody>
+        <table className="table"><tbody>
           {mine.map((p) => <tr key={p.id}><td>{new Date(p.created_at).toLocaleDateString('en-GB')}</td><td>{formatNaira(p.amount)}</td>
             <td>{p.status === 'awaiting' ? 'Waiting for the school to confirm' : p.status === 'confirmed' ? 'Confirmed' : `Rejected: ${p.reverse_reason ?? ''}`}</td></tr>)}
           {mine.length === 0 && <tr><td>No payments yet.</td></tr>}
-        </tbody></table></div></div>
+        </tbody></table></div>
     </div>
   );
 }

@@ -24,32 +24,32 @@ export function ReportCardView({ c, hidePrint = false }: { c: Full; hidePrint?: 
       </div>
       <p><strong>{c.student.name}</strong> | {c.student.class} | Admission number {c.student.admission_no}</p>
       {c.template === 'compact' ? (
-        <div className="table-wrap"><table className="table"><thead><tr><th>Subject</th><th>Total</th><th>Grade</th></tr></thead><tbody>
+        <table className="table"><thead><tr><th>Subject</th><th>Total</th><th>Grade</th></tr></thead><tbody>
           {lines.map((l) => <tr key={l.subject}><td>{l.subject}</td><td><strong>{l.total}</strong></td><td>{l.grade}</td></tr>)}
           {lines.length === 0 && <tr><td colSpan={3}>No approved scores yet.</td></tr>}
-        </tbody></table></div>
+        </tbody></table>
       ) : c.template === 'cumulative' ? (
-        <div className="table-wrap"><table className="table"><thead><tr><th>Subject</th><th>Term 1</th><th>Term 2</th><th>Term 3</th><th>Average</th></tr></thead><tbody>
+        <table className="table"><thead><tr><th>Subject</th><th>Term 1</th><th>Term 2</th><th>Term 3</th><th>Average</th></tr></thead><tbody>
           {cumulativeLines(c.cumulative ?? []).map((l) => <tr key={l.subject}><td>{l.subject}</td><td>{l.t1 ?? '-'}</td><td>{l.t2 ?? '-'}</td><td>{l.t3 ?? '-'}</td><td><strong>{l.average}</strong></td></tr>)}
           {(c.cumulative ?? []).length === 0 && <tr><td colSpan={5}>No approved scores yet.</td></tr>}
-        </tbody></table></div>
+        </tbody></table>
       ) : (
-        <div className="table-wrap"><table className="table"><thead><tr><th>Subject</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th><th>Remark</th></tr></thead><tbody>
+        <table className="table"><thead><tr><th>Subject</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th><th>Remark</th></tr></thead><tbody>
           {lines.map((l) => <tr key={l.subject}><td>{l.subject}</td><td>{l.ca}</td><td>{l.exam}</td><td><strong>{l.total}</strong></td><td>{l.grade}</td><td>{l.remark}</td></tr>)}
           {lines.length === 0 && <tr><td colSpan={6}>No approved scores yet.</td></tr>}
-        </tbody></table></div>
+        </tbody></table>
       )}
       <p>Average: <strong>{average(lines)}</strong>{c.position ? <> | Position: <strong>{ordinal(Number(c.position))}</strong> of {c.class_size}</> : null}</p>
       {c.attendance && c.attendance.present + c.attendance.late + c.attendance.absent > 0 && (
         <p>Attendance: <strong>{attendanceSummary([...Array(c.attendance.present).fill('present'), ...Array(c.attendance.late).fill('late'), ...Array(c.attendance.absent).fill('absent')]).percent}%</strong> ({c.attendance.absent} day(s) absent)</p>
       )}
       {c.ratings && Object.keys(c.ratings).length > 0 && (
-        <div className="table-wrap"><table className="table" aria-label="Behaviour and skills"><thead><tr><th>Behaviour and skills</th><th>Rating</th></tr></thead><tbody>
+        <table className="table" aria-label="Behaviour and skills"><thead><tr><th>Behaviour and skills</th><th>Rating</th></tr></thead><tbody>
           {RATING_ITEMS.filter((i) => c.ratings![i]).map((i) => <tr key={i}><td>{i}</td><td>{c.ratings![i]} of 5, {RATING_WORDS[c.ratings![i]]}</td></tr>)}
-        </tbody></table></div>)}
+        </tbody></table>)}
       {c.teacher_comment && <p><strong>Teacher's comment:</strong> {c.teacher_comment}</p>}
       {c.principal_comment && <p><strong>Principal's comment:</strong> {c.principal_comment}</p>}
-      {!hidePrint && <div className="row no-print"><button className="btn gold" onClick={() => window.print()}>Print or save as PDF</button></div>}
+      {!hidePrint && <div className="row no-print"><button className="btn primary" onClick={() => window.print()}>Print or save as PDF</button></div>}
     </div>
   );
 }

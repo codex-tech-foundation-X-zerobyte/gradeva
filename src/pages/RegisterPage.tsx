@@ -16,7 +16,6 @@ export function RegisterPage() {
   const [link, setLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [agree, setAgree] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
   useEffect(() => {
@@ -51,69 +50,39 @@ export function RegisterPage() {
 
   if (message) return <AuthShell title="Thank you" subtitle={message}><>
     {link && <p>Your school link (staff log in here):<br /><strong>{link}</strong></p>}
-    <p className="muted small">Keep this link safe — it is how your staff will reach your school on Gradeva.</p>
-    <Link className="btn gold" to="/">Back to home</Link></></AuthShell>;
+    <Link className="btn primary" to="/">Back to home</Link></></AuthShell>;
 
+  const [agree, setAgree] = useState(false);
   const ready = f.school && f.owner && f.email && !passwordProblem(f.password) && slugState === 'ok' && agree;
   return (
     <AuthShell title="Create your school's account" subtitle="Takes about 3 minutes. Your 30-day free trial starts when setup is complete.">
-      <p className="muted small">Three short sections: your school, your school link, then you.</p>
       <form onSubmit={submit} noValidate>
-        <fieldset>
-          <legend>1. Your school</legend>
-          <div className="field">
-            <label htmlFor="school">School name</label>
-            <input id="school" value={f.school} onChange={set('school')} required />
-            <p className="small muted">The full name of your school, as parents know it.</p>
-          </div>
-          <div className="field">
-            <label htmlFor="type">School type</label>
-            <select id="type" value={f.type} onChange={set('type')}>
-              <option value="nursery_primary">Nursery and primary</option><option value="secondary">Secondary</option><option value="all">Nursery, primary and secondary</option>
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="state">State</label>
-            <input id="state" value={f.state} onChange={set('state')} required />
-            <p className="small muted">The state where your school is located.</p>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>2. Your school link</legend>
-          <div className="field">
-            <label htmlFor="slug">Your school link</label>
-            <input id="slug" value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value.toLowerCase() })} placeholder="yourschool" required aria-describedby="slug-help" />
-            <p id="slug-help" className="small" aria-live="polite">
-              {slugState === 'checking' && 'Checking...'}
-              {slugState === 'ok' && 'This link is available.'}
-              {slugState === 'taken' && 'This link is not available. Try another one.'}
-              {slugState === 'idle' && 'Use 3 to 30 letters, numbers or hyphens. This becomes your school’s web address, so pick one parents can remember.'}
-            </p>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>3. About you</legend>
-          <div className="field">
-            <label htmlFor="owner">Owner's full name</label>
-            <input id="owner" value={f.owner} onChange={set('owner')} required />
-          </div>
-          <div className="field">
-            <label htmlFor="email">Email</label>
-            <input id="email" type="email" autoComplete="email" value={f.email} onChange={set('email')} required aria-describedby="email-help" />
-            <p id="email-help" className="small muted">This is the email you will sign in with. We only use it for your account.</p>
-          </div>
-          <div className="field">
-            <label htmlFor="password">Password (8 or more characters, letters and numbers)</label>
-            <input id="password" type="password" autoComplete="new-password" value={f.password} onChange={set('password')} required aria-describedby="password-help" />
-            <p id="password-help" className="small muted">Use 8 or more characters, with letters and numbers. Do not share it with anyone.</p>
-            {f.password && passwordProblem(f.password) && <p className="small muted">{passwordProblem(f.password)}</p>}
-          </div>
-        </fieldset>
-        {error && <p role="alert" aria-live="assertive" className="error">{error}</p>}
+        <label htmlFor="school">School name</label>
+        <input id="school" value={f.school} onChange={set('school')} required />
+        <label htmlFor="slug">Your school link</label>
+        <input id="slug" value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value.toLowerCase() })} placeholder="yourschool" required aria-describedby="slug-help" />
+        <p id="slug-help" className="small" aria-live="polite">
+          {slugState === 'checking' && 'Checking...'}{slugState === 'ok' && 'This link is available.'}
+          {slugState === 'taken' && 'This link is not available.'}
+          {slugState === 'idle' && 'Use 3 to 30 letters, numbers or hyphens.'}
+        </p>
+        <label htmlFor="type">School type</label>
+        <select id="type" value={f.type} onChange={set('type')}>
+          <option value="nursery_primary">Nursery and primary</option><option value="secondary">Secondary</option><option value="all">Nursery, primary and secondary</option>
+        </select>
+        <label htmlFor="state">State</label>
+        <input id="state" value={f.state} onChange={set('state')} required />
+        <label htmlFor="owner">Owner's full name</label>
+        <input id="owner" value={f.owner} onChange={set('owner')} required />
+        <label htmlFor="email">Email</label>
+        <input id="email" type="email" autoComplete="email" value={f.email} onChange={set('email')} required />
+        <label htmlFor="password">Password (8 or more characters, letters and numbers)</label>
+        <input id="password" type="password" autoComplete="new-password" value={f.password} onChange={set('password')} required />
+        {f.password && passwordProblem(f.password) && <p className="small muted">{passwordProblem(f.password)}</p>}
+        {error && <p role="alert" className="error">{error}</p>}
         <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> I agree to the <Link to="/legal/terms-of-service" target="_blank">Terms of Service</Link>, <Link to="/legal/privacy-policy" target="_blank">Privacy Policy</Link> and <Link to="/legal/billing-and-refunds" target="_blank">Billing and refunds</Link>.</label>
-        <button className="btn gold" disabled={!ready || busy}>{busy ? 'Creating...' : 'Create account and continue'}</button>
+        <button className="btn primary" disabled={!ready || busy}>{busy ? 'Creating...' : 'Create account and continue'}</button>
       </form>
-      <p className="small links"><Link to="/">Back to home</Link><Link to="/find">Find your school to log in</Link></p>
     </AuthShell>
   );
 }

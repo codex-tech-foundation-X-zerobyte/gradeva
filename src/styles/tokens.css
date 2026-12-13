@@ -1,0 +1,73 @@
+/*
+  Tokens. The look is a school register: calm paper, navy ink, one blue for actions.
+  Each school's own colours arrive as --school-brand / --school-accent (set in SchoolContext) and only
+  ever tint the action colour and the active marker, so every school looks like itself.
+*/
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --font-ui: 'Public Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-display: 'Bricolage Grotesque Variable', 'Public Sans Variable', system-ui, sans-serif;
+
+    --paper: #F2F4F8;
+    --panel: #FFFFFF;
+    --panel-2: #F6F8FB;
+    --rule: #DDE2EB;
+    --rule-2: #C4CCD9;
+
+    --ink: #0C1330;
+    --ink-2: #38425F;
+    --ink-3: #596481;
+
+    --primary: var(--school-brand, #1553E8);
+    --on-primary: var(--school-on, #FFFFFF);
+    --primary-ink: color-mix(in oklab, var(--primary) 78%, #000);
+    --primary-soft: color-mix(in oklab, var(--primary) 9%, var(--panel));
+    --primary-line: color-mix(in oklab, var(--primary) 30%, var(--panel));
+    --marker: var(--school-accent, #F2B705);
+
+    --ok: #0E7A45;   --ok-soft: #E2F4EA;
+    --warn: #8A5700; --warn-soft: #FFF3CF;
+    --bad: #C0261C;  --bad-soft: #FCE7E5;
+    --note-bg: #FFF7D6; --note-line: #EBCB57;
+
+    --ruled-line: color-mix(in oklab, var(--primary) 16%, var(--panel));
+    --margin-line: color-mix(in oklab, #E0453A 55%, var(--panel));
+
+    --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-xl: 16px;
+    --rail-w: 272px; --rail-w-collapsed: 76px; --bar-h: 60px;
+    --page-max: 1240px;
+    --shadow-pop: 0 14px 36px -10px rgba(12, 19, 48, .30), 0 2px 8px rgba(12, 19, 48, .08);
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2338425F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --paper: #090E1E;
+    --panel: #111832;
+    --panel-2: #172041;
+    --rule: #232E54;
+    --rule-2: #36447A;
+
+    --ink: #EEF1FA;
+    --ink-2: #BDC6DC;
+    --ink-3: #94A0BF;
+
+    --primary: color-mix(in oklab, var(--school-brand, #1553E8) 72%, #fff);
+    --on-primary: #071033;
+    --primary-ink: color-mix(in oklab, var(--school-brand, #1553E8) 38%, #fff);
+    --primary-soft: color-mix(in oklab, var(--primary) 14%, var(--panel));
+    --primary-line: color-mix(in oklab, var(--primary) 34%, var(--panel));
+
+    --ok: #4CD08A;   --ok-soft: #12301F;
+    --warn: #F2BE55; --warn-soft: #33270B;
+    --bad: #FF8A80;  --bad-soft: #3A1714;
+    --note-bg: #2A2410; --note-line: #7A6420;
+
+    --ruled-line: color-mix(in oklab, var(--primary) 12%, var(--panel));
+    --margin-line: color-mix(in oklab, #E0453A 45%, var(--panel));
+    --shadow-pop: 0 14px 40px -8px rgba(0, 0, 0, .65), 0 2px 8px rgba(0, 0, 0, .4);
+    --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23BDC6DC' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}

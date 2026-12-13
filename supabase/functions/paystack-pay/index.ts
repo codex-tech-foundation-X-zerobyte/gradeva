@@ -1,7 +1,7 @@
 // A parent starts a Paystack payment for one child. We record it as waiting, then Paystack's webhook confirms it.
 // Deploy: supabase functions deploy paystack-pay      Secret: LOGIN_DOMAIN (used for Paystack's required email)
 import { clients, cors, json, newRef, paystack } from '../_shared/paystack.ts';
-import { checkAmount } from '../_shared/limits.ts';
+import { checkAmount, checkAmountWithPending, PENDING_WINDOW_MINUTES } from '../_shared/limits.ts';
 import { commissionKobo, SUB_PREFIX } from '../_shared/subaccount.ts';
 
 Deno.serve(async (req) => {
@@ -33,7 +33,11 @@ Deno.serve(async (req) => {
     // never take more than the pupil owes this term (the same formula the apps use: issued invoice, discounts, balance brought forward, confirmed payments)
     const { data: owed, error: owedErr } = await admin.rpc('student_balance', { p_student: st.id, p_session: school.current_session, p_term: school.current_term });
     if (owedErr || typeof owed !== 'number') return json({ error: 'Could not check the balance. Please try again.' }, 500);
-    const tooMuch = checkAmount(amount, owed);
+    // online payments the parent started but has not finished also count, so two of them cannot together go past the balance
+    const since = new Date(Date.now() - PENDING_WINDOW_MINUTES * 60_000).toISOString();
+    const { data: waiting } = await admin.from('payments').select('amount').eq('student_id', st.id).eq('method', 'paystack').eq('status', 'awaiting').eq('session', school.current_session).eq('term', school.current_term).gte('created_at', since);
+    const pending = ((waiting ?? []) as { amount: number }[]).reduce((t, x) => t + Number(x.amount), 0);
+    const tooMuch = checkAmountWithPending(amount, owed, pending);
     if (tooMuch) return json({ error: tooMuch }, 400);
 
     const reference = newRef(subCode ? SUB_PREFIX : 'GF');

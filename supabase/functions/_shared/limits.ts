@@ -9,3 +9,16 @@ export function checkAmount(amount: unknown, balance: number): string | null {
   if (amount > balance) return `You cannot pay more than the balance of ₦${balance.toLocaleString('en-NG')}.`;
   return null;
 }
+
+/** How long an unfinished online payment (the parent opened Paystack but has not finished) is counted against the balance. After this the parent can start again. */
+export const PENDING_WINDOW_MINUTES = 30;
+
+/** Like checkAmount, but also counts online payments that are started and not finished yet, so two of them cannot together go past what is owed. `pending` is the sum of those. */
+export function checkAmountWithPending(amount: unknown, balance: number, pending: number): string | null {
+  const base = checkAmount(amount, Math.max(0, balance));
+  if (base) return base;
+  const room = balance - Math.max(0, pending);
+  if ((amount as number) <= room) return null;
+  if (room < MIN_ONLINE) return `A payment of ₦${pending.toLocaleString('en-NG')} is already waiting to finish. If it did not go through, try again in ${PENDING_WINDOW_MINUTES} minutes.`;
+  return `A payment of ₦${pending.toLocaleString('en-NG')} is already waiting to finish, so you can pay up to ₦${room.toLocaleString('en-NG')} more now.`;
+}

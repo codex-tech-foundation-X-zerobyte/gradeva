@@ -72,7 +72,7 @@ export function Messages() {
     <div>
       <div className="row" role="group" aria-label="Who to remind" style={{ gap: 0, marginBottom: 12 }}>
         {AUDIENCES.map((a, i) => (
-          <button key={a.key} className={audience === a.key ? 'btn gold' : 'btn'} aria-pressed={audience === a.key} onClick={() => pick(a.key)}
+          <button key={a.key} className={audience === a.key ? 'btn primary' : 'btn'} aria-pressed={audience === a.key} onClick={() => pick(a.key)}
             style={{ borderRadius: i === 0 ? '12px 0 0 12px' : i === AUDIENCES.length - 1 ? '0 12px 12px 0' : 0, marginLeft: i === 0 ? 0 : -1 }}>{a.label} ({lists[a.key].length})</button>
         ))}
       </div>
@@ -82,7 +82,7 @@ export function Messages() {
           <label htmlFor="rm">Message</label><textarea id="rm" rows={4} maxLength={500} value={text} onChange={(e) => { setText(e.target.value); setEdited(true); }} />
           <p className="muted small">{'{amount}'}, {'{child}'} and {'{date}'} are filled in for each parent.</p>
           <p className="muted small"><strong>Preview{rows[0] ? ` for ${nameOf(rows[0].id)}` : ''}:</strong> {preview}</p>
-          <p><button className="btn gold" disabled={busy || rows.length === 0 || text.trim().length < 5} onClick={sendApp}>Send {rows.length} reminder{rows.length === 1 ? '' : 's'} in the app</button></p>
+          <p><button className="btn primary" disabled={busy || rows.length === 0 || text.trim().length < 5} onClick={sendApp}>Send {rows.length} reminder{rows.length === 1 ? '' : 's'} in the app</button></p>
           {error && <p role="alert" className="error">{error}</p>}{note && <p role="status">{note}</p>}</div>
         <div className="card"><h3>Channels</h3>
           <p><span className="dot ok" />In the app: free</p>
@@ -91,17 +91,17 @@ export function Messages() {
           <p><span className="dot warn" />WhatsApp sent automatically: coming later. Meta charges for each message.</p></div>
       </div>
       <div className="card" style={{ marginTop: 16 }}><h3>Remind on WhatsApp</h3>
-        <div className="table-wrap"><table className="table"><thead><tr><th>Pupil</th><th>Overdue now</th><th>Next part due</th><th>Balance</th><th /></tr></thead><tbody>
+        <table className="table"><thead><tr><th>Pupil</th><th>Overdue now</th><th>Next part due</th><th>Balance</th><th /></tr></thead><tbody>
           {rows.map((r) => { const kid = kidOf(r.id); if (!kid) return null; const phone = kid.parents[0]?.phone; const msg = messageFor(r); return (
             <tr key={r.id}><td>{kid.full_name}<div className="muted small">{kid.class_name}</div></td>
               <td>{hasPlan ? (r.overdue > 0 ? formatNaira(r.overdue) : '-') : 'Whole balance'}</td><td>{hasPlan ? (r.nextDue ? dateText(r.nextDue) : '-') : 'No plan'}</td><td>{formatNaira(r.balance)}</td>
-              <td>{phone ? <a className="btn gold" href={whatsappLink(phone, msg)} target="_blank" rel="noopener noreferrer" onClick={() => opened(kid.id, msg)}>Open WhatsApp</a> : <span className="muted small">No phone number</span>}</td></tr>); })}
-          {rows.length === 0 && <tr><td colSpan={5}>{audience === 'soon' ? 'Nobody has a part due in the next 7 days.' : audience === 'overdue' ? 'Nobody is overdue.' : 'Nobody owes fees.'}</td></tr>}</tbody></table></div>
+              <td>{phone ? <a className="btn primary" href={whatsappLink(phone, msg)} target="_blank" rel="noopener noreferrer" onClick={() => opened(kid.id, msg)}>Open WhatsApp</a> : <span className="muted small">No phone number</span>}</td></tr>); })}
+          {rows.length === 0 && <tr><td colSpan={5}>{audience === 'soon' ? 'Nobody has a part due in the next 7 days.' : audience === 'overdue' ? 'Nobody is overdue.' : 'Nobody owes fees.'}</td></tr>}</tbody></table>
         <p className="muted small">Pupils who left are included, so unpaid fees stay in view.</p></div>
       <div className="card" style={{ marginTop: 16 }}><h3>Sent so far</h3>
-        <div className="table-wrap"><table className="table"><thead><tr><th>When</th><th>Pupil</th><th>Channel</th></tr></thead><tbody>
+        <table className="table"><thead><tr><th>When</th><th>Pupil</th><th>Channel</th></tr></thead><tbody>
           {log.map((l) => <tr key={l.id}><td>{new Date(l.created_at).toLocaleString('en-GB')}</td><td>{nameOf(l.student_id)}</td><td>{l.channel === 'app' ? 'In the app' : 'WhatsApp link opened'}</td></tr>)}
-          {log.length === 0 && <tr><td colSpan={3}>Nothing sent yet.</td></tr>}</tbody></table></div>
+          {log.length === 0 && <tr><td colSpan={3}>Nothing sent yet.</td></tr>}</tbody></table>
         <p className="muted small">Page {page + 1} of {Math.max(1, Math.ceil(total / PAGE))}{' '}
           <button className="btn" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>{' '}
           <button className="btn" disabled={(page + 1) * PAGE >= total} onClick={() => setPage(page + 1)}>Next</button></p></div>

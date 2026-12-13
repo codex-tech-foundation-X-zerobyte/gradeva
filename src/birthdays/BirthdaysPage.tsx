@@ -41,11 +41,11 @@ export function BirthdaysPage() {
       </div>
       <div className="two-col" style={{ marginTop: 0 }}>
         <section className="card"><h3>Today, {dayText(today)}</h3>
-          <div className="table-wrap"><table className="table"><tbody>{b.today.map((x) => row(x, true))}{b.today.length === 0 && <tr><td>No birthdays today.</td></tr>}</tbody></table></div>
-          {b.today.length > 0 && <button className="btn gold" disabled={busy} onClick={() => greet()}>{`Send greetings to ${b.today.length} parent${b.today.length === 1 ? '' : 's'}`}</button>}
+          <table className="table"><tbody>{b.today.map((x) => row(x, true))}{b.today.length === 0 && <tr><td>No birthdays today.</td></tr>}</tbody></table>
+          {b.today.length > 0 && <button className="btn primary" disabled={busy} onClick={() => greet()}>{`Send greetings to ${b.today.length} parent${b.today.length === 1 ? '' : 's'}`}</button>}
           <Err msg={error} />{note && <p role="status">{note}</p>}</section>
         <section className="card"><h3>Next 7 days</h3>
-          <div className="table-wrap"><table className="table"><tbody>{b.soon.map((x) => row(x, false))}{b.soon.length === 0 && <tr><td>No birthdays in the next 7 days.</td></tr>}</tbody></table></div></section>
+          <table className="table"><tbody>{b.soon.map((x) => row(x, false))}{b.soon.length === 0 && <tr><td>No birthdays in the next 7 days.</td></tr>}</tbody></table></section>
       </div>
       <p className="muted small">A greeting goes to the parent in the app, from the school, once a year for each pupil. Pupils without a date of birth are not listed. Add it on the pupil's page, or in the import file.</p>
     </div>

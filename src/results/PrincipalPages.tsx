@@ -56,8 +56,8 @@ export function Approvals() {
           <div className="two"><div><label htmlFor="fca">CA (max {term.grading.ca})</label><input id="fca" inputMode="numeric" value={fix.ca} onChange={(e) => setFix({ ...fix, ca: e.target.value })} /></div>
             <div><label htmlFor="fex">Exam (max {term.grading.exam})</label><input id="fex" inputMode="numeric" value={fix.exam} onChange={(e) => setFix({ ...fix, exam: e.target.value })} /></div></div>
           <label htmlFor="frs">Reason (required)</label><input id="frs" value={fix.reason} onChange={(e) => setFix({ ...fix, reason: e.target.value })} placeholder="For example: exam paper added up wrongly" />
-          <p><button className="btn gold" onClick={saveFix}>Save correction</button> <button className="btn" onClick={() => setFix(null)}>Cancel</button></p></div>)}
-      <div className="table-wrap"><table className="table"><thead><tr><th>Class</th><th>Subject</th><th>Pupils</th><th>Status</th><th /></tr></thead><tbody>
+          <p><button className="btn primary" onClick={saveFix}>Save correction</button> <button className="btn" onClick={() => setFix(null)}>Cancel</button></p></div>)}
+      <table className="table"><thead><tr><th>Class</th><th>Subject</th><th>Pupils</th><th>Status</th><th /></tr></thead><tbody>
         {list.map(([k, g]) => {
           const n = d.pupils.filter((p) => p.class_id === g.classId).length;
           const st = groupStatus(g.rows.map((r) => r.status), n);
@@ -65,17 +65,17 @@ export function Approvals() {
             <Fragment key={k}>
               <tr><td><strong>{cls(g.classId)?.name}</strong></td><td>{g.subject}</td><td>{g.rows.length} of {n}</td><td>{STATUS_LABEL[st]}</td>
                 <td className="row"><button className="btn" onClick={() => setOpen(open === k ? null : k)}>{open === k ? 'Hide' : 'Review'}</button>
-                  {st === 'submitted' && <><button className="btn gold" onClick={() => review(g, 'approve')}>Approve</button><button className="btn" onClick={() => review(g, 'return')}>Send back</button></>}</td></tr>
+                  {st === 'submitted' && <><button className="btn primary" onClick={() => review(g, 'approve')}>Approve</button><button className="btn" onClick={() => review(g, 'return')}>Send back</button></>}</td></tr>
               {open === k && (
-                <tr><td colSpan={5}><div className="table-wrap"><table className="table"><thead><tr><th>Pupil</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th><th /></tr></thead><tbody>
+                <tr><td colSpan={5}><table className="table"><thead><tr><th>Pupil</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th><th /></tr></thead><tbody>
                   {g.rows.map((r) => <tr key={r.id}><td>{d.pupils.find((p) => p.id === r.student_id)?.full_name}</td><td>{r.ca}</td><td>{r.exam}</td><td>{r.ca + r.exam}</td><td>{gradeFor(r.ca + r.exam, d.term!.grading.bands).grade}</td><td>{r.status === 'approved' && <button className="btn" onClick={() => setFix({ id: r.id, ca: String(r.ca), exam: String(r.exam), reason: '' })}>Correct</button>}</td></tr>)}
-                </tbody></table></div></td></tr>
+                </tbody></table></td></tr>
               )}
             </Fragment>
           );
         })}
         {list.length === 0 && <tr><td colSpan={5}>No scores have been entered this term yet.</td></tr>}
-      </tbody></table></div>
+      </tbody></table>
       <p className="muted small">Approving locks the scores. A later correction needs a recorded reason.</p>
     </div>
   );
@@ -103,7 +103,7 @@ export function ReleasePanel() {
   return (
     <div style={{ display: 'grid', gap: 16 }}>
       <Err msg={error} />
-      <div className="card"><div className="table-wrap"><table className="table"><thead><tr><th>Class</th><th>Pupils</th><th>Subjects approved</th><th>Parents can see</th><th /></tr></thead><tbody>
+      <div className="card"><table className="table"><thead><tr><th>Class</th><th>Pupils</th><th>Subjects approved</th><th>Parents can see</th><th /></tr></thead><tbody>
         {d.classes.map((c) => {
           const rows = d.scores.filter((r) => r.class_id === c.id);
           const approved = rows.filter((r) => r.status === 'approved');
@@ -111,10 +111,10 @@ export function ReleasePanel() {
           const released = approved.length > 0 && approved.every((r) => r.released);
           return (
             <tr key={c.id}><td><strong>{c.name}</strong></td><td>{d.pupils.filter((p) => p.class_id === c.id).length}</td><td>{subjects}</td><td>{released ? 'Yes' : 'No'}</td>
-              <td>{approved.length > 0 && <button className={released ? 'btn' : 'btn gold'} onClick={() => release(c.id, !released)}>{released ? 'Withdraw' : 'Release to parents'}</button>}</td></tr>
+              <td>{approved.length > 0 && <button className={released ? 'btn' : 'btn primary'} onClick={() => release(c.id, !released)}>{released ? 'Withdraw' : 'Release to parents'}</button>}</td></tr>
           );
         })}
-      </tbody></table></div></div>
+      </tbody></table></div>
       <label className="card check" style={{ margin: 0 }}>
         <input type="checkbox" checked={Boolean(hold)} onChange={(e) => toggleHold(e.target.checked)} />
         <span><strong>Hold results for unpaid fees.</strong> Parents with a balance this term will not see the report card until they pay. Off by default.</span>

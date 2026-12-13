@@ -1,0 +1,33 @@
+@layer print {
+  @media print {
+    body { background: #fff; color: #000; }
+    .rail, .topbar, .tabbar, .no-print, .policy-notice, .sync, .notice, .theme-toggle { display: none !important; }
+    .app { display: block; }
+    .page { padding: 0; max-width: none; }
+
+    /* Single receipt */
+    body * { visibility: hidden; }
+    .receipt, .receipt * { visibility: visible; }
+    .receipt { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+
+    /* Batch of receipts, one per page */
+    @page { size: A4; margin: 12mm; }
+    .batch { position: absolute; left: 0; top: 0; width: 100%; }
+    .batch, .batch * { visibility: visible; }
+    .batch .receipt { position: static; break-after: page; max-width: none !important; box-shadow: none; margin: 0; }
+    .batch .receipt:last-child { break-after: auto; }
+
+    /* Broadsheets and wide sheets */
+    .sheet { position: absolute; left: 0; top: 0; width: 100%; }
+    .sheet, .sheet * { visibility: visible; }
+    .sheet table { font-size: 11px; }
+
+    /* ID cards: CR80, ten to a page */
+    .idsheet { position: absolute; left: 0; top: 0; width: 100%; gap: 0; margin: 0; }
+    .idsheet, .idsheet * { visibility: visible; }
+    .idpage { grid-template-rows: repeat(5, 54mm); gap: 0; break-after: page; justify-content: start; }
+    .idpage:last-child { break-after: auto; }
+    .idrow { grid-template-columns: repeat(2, 85.6mm); gap: 4mm; }
+    .idcard { width: 85.6mm; height: 54mm; aspect-ratio: auto; border-radius: 3mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+}

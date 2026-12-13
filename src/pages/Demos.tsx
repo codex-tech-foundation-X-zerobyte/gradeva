@@ -24,9 +24,9 @@ export function Demos({ plans }: { plans: Plan[] }) {
   const plan = plans.find((p) => p.student_limit >= pupils) ?? plans[plans.length - 1];
 
   return (
-    <section className="l-sec alt" id="demos">
-      <p className="eyebrow dark">Try it now</p><h2>See how Gradeva works before you sign up</h2>
-      <p className="muted">Sample data only. Nothing you type here is saved.</p>
+    <section className="l-sec alt" id="demos"><div className="l-wrap">
+      <p className="eyebrow">Try it now</p><h2>See how Gradeva works before you sign up</h2>
+      <p className="sub">Sample data only. Type, tap or slide.</p>
       <div className="demo-grid">
         <article className="demo"><h3>1. Type scores</h3>
           <div className="demo-row"><label>CA (40)<input inputMode="numeric" value={ca} onChange={(e) => setCa(e.target.value)} /></label><label>Exam (60)<input inputMode="numeric" value={exam} onChange={(e) => setExam(e.target.value)} /></label></div>
@@ -46,6 +46,6 @@ export function Demos({ plans }: { plans: Plan[] }) {
           <label>{pupils} pupils<input type="range" min={20} max={1000} step={10} value={pupils} onChange={(e) => setPupils(Number(e.target.value))} /></label>
           <p className="demo-out" aria-live="polite">{plan ? <>Plan <b>{plan.name}</b> · <b>{formatNaira(plan.price_term)}</b> a term</> : 'Plans load from the platform.'}</p></article>
       </div>
-    </section>
+    </div></section>
   );
 }

@@ -8,7 +8,7 @@ export function CredentialTable({ title, creds }: { title: string; creds: Cred[]
     <div className="notice">
       <strong>{title}</strong>
       <p className="small">Passwords are shown once. Share each with its owner privately, then ask them to keep it safe.</p>
-      <div className="table-wrap"><table className="table"><tbody>{creds.map((c) => <tr key={c.id}><td>{c.login}</td><td><code>{c.secret}</code></td></tr>)}</tbody></table></div>
+      <table className="table"><tbody>{creds.map((c) => <tr key={c.id}><td>{c.login}</td><td><code>{c.secret}</code></td></tr>)}</tbody></table>
       <a className="btn" download="logins.csv" href={`data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`}>Download list</a>
     </div>
   );

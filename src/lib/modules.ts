@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSchool } from '../auth/SchoolContext';
 import { supabase } from './supabase';
 
-export type ModuleKey = 'admissions' | 'timetable' | 'homework' | 'staff_attendance' | 'birthdays' | 'staff_leave' | 'lesson_plans' | 'cbt' | 'ai';
+export type ModuleKey = 'admissions' | 'timetable' | 'homework' | 'staff_attendance' | 'birthdays' | 'staff_leave' | 'lesson_plans' | 'cbt' | 'entrance' | 'ai';
 
 /** Features a school can switch off. `sections` are the menu items that disappear. Missing rows mean "on". */
 export const MODULES: { key: ModuleKey; label: string; note: string; sections: string[] }[] = [
@@ -14,6 +14,7 @@ export const MODULES: { key: ModuleKey; label: string; note: string; sections: s
   { key: 'staff_leave', label: 'Staff leave', note: 'Leave requests and approval', sections: ['Staff leave'] },
   { key: 'lesson_plans', label: 'Lesson plans', note: 'Weekly plans sent to the principal', sections: ['Lesson plans'] },
   { key: 'cbt', label: 'Computer exams (CBT)', note: 'Tests that pupils sit on lab computers', sections: ['CBT exams', 'Exam'] },
+  { key: 'entrance', label: 'Entrance exam', note: 'Computer entrance exams for applicants, with exam numbers and PINs', sections: ['Entrance exam'] },
   { key: 'ai', label: 'AI helper', note: 'Suggested report card comments and lesson plan drafts, when AI is switched on', sections: [] },
 ];
 

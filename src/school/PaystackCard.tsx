@@ -35,7 +35,7 @@ export function PaystackCard({ row, reload }: { row: SchoolRow; reload: () => vo
       <p className="muted small">In Paystack, under Settings, API Keys and Webhooks, paste this as your webhook address:</p>
       <input readOnly aria-label="Webhook address" value={webhook} onFocus={(e) => e.currentTarget.select()} />
       {msg && <p role="status">{msg}</p>}
-      <p><button className="btn gold" disabled={busy || !pub || !sec}>Save Paystack settings</button>{' '}
+      <p><button className="btn primary" disabled={busy || !pub || !sec}>Save Paystack settings</button>{' '}
         {row.paystack_enabled && <button type="button" className="btn" disabled={busy} onClick={() => call({ action: 'disable' }, 'Online payment is off. Your keys are kept.')}>Turn off</button>}</p>
     </form>
   );

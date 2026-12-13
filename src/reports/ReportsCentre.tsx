@@ -110,18 +110,18 @@ export function ReportsCentre({ role }: { role: string }) {
             {item.ruleFilter && <><label>Pass mark<input aria-label="Pass mark" inputMode="numeric" value={f.passMark} onChange={(e) => setF({ ...f, passMark: e.target.value.replace(/\D/g, '').slice(0, 3) })} style={{ maxWidth: 90 }} /></label><label className="check"><input type="checkbox" checked={f.core} onChange={(e) => setF({ ...f, core: e.target.checked })} />Must also pass English and Maths</label></>}
             {item.dayFilter && <input aria-label="Day" type="date" value={f.day} max={localDate()} onChange={(e) => e.target.value && setF({ ...f, day: e.target.value })} style={{ maxWidth: 190 }} />}
             {item.rangeFilter && <><input aria-label="From" type="date" value={f.from} max={f.to} onChange={(e) => e.target.value && setF({ ...f, from: e.target.value })} style={{ maxWidth: 190 }} /><input aria-label="To" type="date" value={f.to} min={f.from} max={localDate()} onChange={(e) => e.target.value && setF({ ...f, to: e.target.value })} style={{ maxWidth: 190 }} /></>}
-            {typeof report === 'object' && report && <><button className="btn gold" onClick={() => window.print()}>Print</button><button className="btn" onClick={() => download(report)}>Download CSV</button></>}
+            {typeof report === 'object' && report && <><button className="btn primary" onClick={() => window.print()}>Print</button><button className="btn" onClick={() => download(report)}>Download CSV</button></>}
           </div>
           {error && <p role="alert" className="error">{error}</p>}
           {report === null && !error && <p>Loading...</p>}
           {typeof report === 'string' && <p className="notice">{report}</p>}
           {report && typeof report === 'object' && (
             <section className="card sheet"><h3>{school?.name}: {report.title}</h3>
-              <div className="table-wrap"><table className="table"><thead><tr>{report.head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>
+              <table className="table"><thead><tr>{report.head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>
                 {report.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}
                 {report.rows.length === 0 && <tr><td colSpan={report.head.length}>Nothing to show for this report.</td></tr>}
                 {report.foot && <tr>{report.foot.map((c, j) => <td key={j}><strong>{c}</strong></td>)}</tr>}
-              </tbody></table></div>
+              </tbody></table>
               <p className="muted small">Printed {new Date().toLocaleDateString('en-GB')}. Pupils who have left stay in money reports so unpaid fees never disappear.</p>
             </section>
           )}

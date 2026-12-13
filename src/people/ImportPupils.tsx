@@ -93,7 +93,7 @@ export function ImportPupils({ school }: { school: Pick<SchoolRow, 'id'> }) {
         </div>
       )}
       <div className="row">
-        <button type="button" className="btn gold" onClick={importAll} disabled={busy || !parsed.rows.length || parsed.problems.length > 0 || dups.length > 0 || Boolean(imported)}>
+        <button type="button" className="btn primary" onClick={importAll} disabled={busy || !parsed.rows.length || parsed.problems.length > 0 || dups.length > 0 || Boolean(imported)}>
           {busy ? 'Working...' : `Import ${parsed.rows.length} pupils`}
         </button>
         {imported && <button type="button" className="btn" onClick={() => logins('parent', imported.parents)} disabled={busy}>Create parent logins</button>}
