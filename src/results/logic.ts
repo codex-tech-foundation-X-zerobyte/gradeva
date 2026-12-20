@@ -11,7 +11,10 @@ export function parseScore(input: string, max: number): { value: number | null; 
 
 /** Competition ranking: equal scores share a position, the next position is skipped (1, 2, 2, 4). */
 export function ranks(totals: number[]): number[] {
-  return totals.map((t) => 1 + totals.filter((o) => o > t).length);
+  // Position = 1 + how many totals are higher, so equal totals share a position. Sorted once instead of compared against everyone (a class of 300 is 90 thousand comparisons otherwise).
+  const first = new Map<number, number>();
+  [...totals].sort((a, b) => b - a).forEach((t, i) => { if (!first.has(t)) first.set(t, i + 1); });
+  return totals.map((t) => first.get(t) as number);
 }
 
 export function ordinal(n: number): string {

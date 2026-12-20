@@ -8,7 +8,7 @@ import { Adjustments, DailyCollection, InstalmentsPage, Invoices } from './Money
 import { FeeEditor } from './FeeEditor';
 import { BankReconcile } from './BankReconcile';
 import { ReceiptCard } from './Receipt';
-import { debtorsList, lagosDay, overdueBy, parseAmount, reminderText, totals, whatsappLink } from './logic';
+import { debtorsList, filterDebtors, lagosDay, overdueBy, parseAmount, reminderText, totals, whatsappLink } from './logic';
 import { useFeeData, type FeeData } from './useFeeData';
 
 const NoTerm = () => <div className="card"><p>Set the current session and term first (Setup, step 2).</p></div>;
@@ -26,10 +26,10 @@ export function FeesOverview({ data }: { data: FeeData }) {
         {([['Expected this term', formatNaira(t.expected)], ['Collected', formatNaira(t.collected)], ['Outstanding', formatNaira(t.outstanding)], ['Collected so far', `${t.percent}%`]] as const)
           .map(([l, v]) => <div className="card" key={l}><p className="muted small">{l}</p><p className="kpi">{v}</p></div>)}
       </div>
-      <div className="card" style={{ marginTop: 16 }}><h3>Collection by section</h3>
+      <div className="card mt-16"><h3>Collection by section</h3>
         {bySection.length === 0 && <p className="muted">No fees or pupils yet.</p>}
         {bySection.map((s) => (
-          <div key={s.label} style={{ marginBottom: 12 }}><span className="small">{s.label}: {s.percent}% of {formatNaira(s.expected)}</span>
+          <div key={s.label} className="mb-12"><span className="small">{s.label}: {s.percent}% of {formatNaira(s.expected)}</span>
             <div className="bar"><i style={{ width: `${s.percent}%` }} /></div></div>
         ))}
       </div>
@@ -111,19 +111,19 @@ export function RecordPayment({ data, reload }: { data: FeeData; reload: () => v
   const lastKid = last && data.kids.find((k) => k.id === last.student_id);
   return (
     <div>
-      <form className="card" onSubmit={submit} noValidate style={{ maxWidth: 640 }}>
+      <form className="card w-640" onSubmit={submit} noValidate>
         <label htmlFor="pupil">Pupil</label>
         <input id="pupil" placeholder="Start typing a name" value={kid ? kid.full_name : q} onChange={(e) => { setPick(null); setQ(e.target.value); }} />
-        {!kid && matches.map((k) => <button type="button" className="btn" key={k.id} style={{ margin: '6px 6px 0 0' }} onClick={() => setPick(k.id)}>{k.full_name} ({k.class_name ?? 'no class'})</button>)}
+        {!kid && matches.map((k) => <button type="button" className="btn pick-btn" key={k.id} onClick={() => setPick(k.id)}>{k.full_name} ({k.class_name ?? 'no class'})</button>)}
         <div className="two">
           <div><label htmlFor="amount">Amount (₦)</label><input id="amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
           <div><label htmlFor="method">Method</label><select id="method" value={method} onChange={(e) => setMethod(e.target.value)}><option value="cash">Cash</option><option value="pos">POS</option><option value="transfer">Bank transfer</option></select></div>
         </div>
         <Err msg={error} />
-        <button className="btn primary" disabled={busy} style={{ marginTop: 12 }}>{busy ? 'Saving...' : 'Save and issue receipt'}</button>
+        <button className="btn primary mt-12" disabled={busy}>{busy ? 'Saving...' : 'Save and issue receipt'}</button>
       </form>
       {last && lastKid && (
-        <div style={{ marginTop: 16 }}>
+        <div className="mt-16">
           <ReceiptCard school={data.info?.name ?? ''} pupil={lastKid.full_name} className={lastKid.class_name} pay={last}
             balance={data.rows.find((r) => r.id === lastKid.id)?.balance ?? 0} phone={lastKid.parents[0]?.phone} />
         </div>
@@ -133,10 +133,24 @@ export function RecordPayment({ data, reload }: { data: FeeData; reload: () => v
 }
 
 export function Debtors({ data }: { data: FeeData }) {
-  const list = debtorsList(data.rows);
+  const [q, setQ] = useState('');
+  const [cls, setCls] = useState('');
+  const all = debtorsList(data.rows);
   const kid = (id: string) => data.kids.find((k) => k.id === id)!;
+  const classes = [...new Set(all.map((r) => kid(r.id).class_name).filter((c): c is string => Boolean(c)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const list = filterDebtors(all, data.kids, q, cls);
+  const owed = (rows: typeof all) => rows.reduce((sum, r) => sum + r.balance, 0);
   return (
     <div className="card">
+      {all.length > 0 && (
+        <>
+          <div className="row">
+            <input aria-label="Search debtors" placeholder="Search pupil, parent or phone" value={q} onChange={(e) => setQ(e.target.value)} className="w-380" />
+            <select aria-label="Class" value={cls} onChange={(e) => setCls(e.target.value)} className="w-200"><option value="">All classes</option>{classes.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+          </div>
+          <p className="muted small">{list.length === all.length ? `${all.length} pupil${all.length === 1 ? '' : 's'} owe ${formatNaira(owed(all))} in total` : `${list.length} of ${all.length} pupils shown, owing ${formatNaira(owed(list))}`}</p>
+        </>
+      )}
       <table className="table"><thead><tr><th>Pupil</th><th>Class</th><th>Balance</th>{data.parts.length > 0 && <th>Overdue</th>}<th>Parent</th><th /></tr></thead><tbody>
         {list.map((r) => {
           const k = kid(r.id); const phone = k.parents[0]?.phone;
@@ -148,7 +162,7 @@ export function Debtors({ data }: { data: FeeData }) {
                 <button className="btn" onClick={() => navigator.clipboard?.writeText(msg)}>Copy message</button></td></tr>
           );
         })}
-        {list.length === 0 && <tr><td colSpan={6}>No one owes anything this term.</td></tr>}
+        {list.length === 0 && <tr><td colSpan={6}>{all.length === 0 ? 'No one owes anything this term.' : 'No debtor matches that search.'}</td></tr>}
       </tbody></table>
     </div>
   );
@@ -179,13 +193,13 @@ export function Receipts({ data, reload }: { data: FeeData; reload: () => void }
     setError(r.error ? 'Could not reverse the payment.' : null); reload();
   }
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-16">
       <Err msg={error} />
       {p && k && (
         <div>
           <ReceiptCard school={data.info?.name ?? ''} pupil={k.full_name} className={k.class_name} pay={p} balance={data.rows.find((r) => r.id === k.id)?.balance ?? 0} phone={k.parents[0]?.phone} />
-          {p.status === 'confirmed' && p.method === 'paystack' && <button className="btn primary no-print" style={{ marginTop: 8, marginRight: 8 }} onClick={() => refund(p.id, p.amount)}>Refund on Paystack</button>}
-          {p.status === 'confirmed' && <button className="btn no-print" style={{ marginTop: 8 }} onClick={() => reverse(p.id)}>Reverse without refunding</button>}
+          {p.status === 'confirmed' && p.method === 'paystack' && <button className="btn primary no-print mt-8 mr-8" onClick={() => refund(p.id, p.amount)}>Refund on Paystack</button>}
+          {p.status === 'confirmed' && <button className="btn no-print mt-8" onClick={() => reverse(p.id)}>Reverse without refunding</button>}
         </div>
       )}
       <div className="card no-print"><table className="table"><thead><tr><th>Receipt</th><th>Pupil</th><th>Amount</th><th>Date</th><th>Status</th><th /></tr></thead><tbody>

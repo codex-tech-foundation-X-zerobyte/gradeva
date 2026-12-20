@@ -4,7 +4,9 @@ import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-vi.mock('./lib/supabase', () => ({ supabase: { from: (t: string) => ({ select: () => ({ eq: () => Promise.resolve({ data: t === 'classes' ? [{ id: 'c4', name: 'Primary 4' }, { id: 'c5', name: 'Primary 5' }, { id: 'j1', name: 'JSS 1' }] : [{ admission_no: 'ADM/2026/001' }] }) }) }) } }));
+import { fakeDb } from './testing/fakeDb';
+const db = fakeDb({ classes: [{ school_id: 's1', id: 'c4', name: 'Primary 4' }, { school_id: 's1', id: 'c5', name: 'Primary 5' }, { school_id: 's1', id: 'j1', name: 'JSS 1' }], students: [{ school_id: 's1', admission_no: 'ADM/2026/001' }] });
+vi.mock('./lib/supabase', () => ({ supabase: { from: (t: string) => (db.client.from as (t: string) => unknown)(t) } }));
 vi.mock('./people/api', () => ({ makeLogins: vi.fn() }));
 afterEach(cleanup);
 

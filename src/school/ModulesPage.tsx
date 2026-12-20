@@ -38,15 +38,15 @@ export function ModulesPage() {
       <section className="card">
         <p className="muted">Turn on only what your school uses. Turning one off hides it from the menus. Nothing is deleted, and you can turn it back on any time.</p>
         {MODULES.map((m) => (
-          <div key={m.key} className="item" style={{ borderBottom: '1px solid var(--line)', paddingBottom: 10 }}>
+          <div key={m.key} className="item">
             <div><strong>{m.label}</strong><p className="muted small">{m.note}</p></div>
-            <label className="check" style={{ margin: 0 }}>
+            <label className="check m-0">
               <input type="checkbox" checked={on[m.key]} onChange={(e) => setOn({ ...on, [m.key]: e.target.checked })} aria-label={m.label} />{on[m.key] ? 'On' : 'Off'}
             </label>
           </div>
         ))}
         {COMING_SOON.map((m) => (
-          <div key={m.label} className="item" style={{ borderBottom: '1px solid var(--line)', paddingBottom: 10, opacity: 0.7 }}>
+          <div key={m.label} className="item dim">
             <div><strong>{m.label}</strong><p className="muted small">{m.note}</p></div>
             <span className="muted small">Coming soon</span>
           </div>

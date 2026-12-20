@@ -35,7 +35,7 @@ export function Branding({ school, refresh, next }: StepProps) {
       <Field id="logo" label="School logo (PNG, JPG or WebP, under 1 MB)">
         <input id="logo" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => upload(e.target.files?.[0])} />
       </Field>
-      {school.logo_url && <img src={school.logo_url} alt="Your logo" style={{ height: 56 }} />}
+      {school.logo_url && <img src={school.logo_url} alt="Your logo" className="h-56" />}
       <div className="two">
         <Field id="primary" label="Main colour"><input id="primary" type="color" value={primary} onChange={(e) => setPrimary(e.target.value)} /></Field>
         <Field id="accent" label="Accent colour"><input id="accent" type="color" value={accent} onChange={(e) => setAccent(e.target.value)} /></Field>

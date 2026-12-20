@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { clearOffline } from '../lib/offline';
+import { clearOffline, isNetworkError } from '../lib/offline';
+import { readStoredSession, readWorkspaces, sameSession, sameWorkspaces, saveWorkspaces } from './sessionKeep';
 import { LOGIN_DOMAIN, supabase } from '../lib/supabase';
 import { toAuthEmail, type LoginKind } from '../lib/identity';
 import type { StaffRole, WorkspaceKey } from '../lib/roles';
@@ -32,34 +33,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    // Offline with an expired token the SDK keeps retrying for about 30 seconds. Wait a few seconds, then open from the session stored on the phone.
+    const storageKey = (supabase.auth as unknown as { storageKey?: string }).storageKey ?? '';
+    const patience = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
+    Promise.race([supabase.auth.getSession(), patience]).then((res) => {
+      setSession((prev) => { const next = res?.data.session ?? (storageKey ? readStoredSession(storageKey) : null); return sameSession(prev, next) ? prev : next; });
+      setLoading(false);
+    });
+    // The SDK repeats the session on every tab focus and token refresh. Keep the same object when nothing changed, or every screen restarts.
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession((prev) => (sameSession(prev, s) ? prev : s)));
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Which workspaces this person has. Keyed on who and where, not on the session object, so a refreshed token does not send the whole app back to "Loading...".
+  const uid = session?.user.id;
+  const schoolId = school?.id ?? null;
   useEffect(() => {
-    const uid = session?.user.id;
     if (!uid) { setWorkspaces([]); setReady(true); return; }
-    setReady(false);
+    // Open straight away from what this phone knew last time, then confirm with the server in the background (the server's rules decide what data is returned either way).
+    const known = readWorkspaces(uid, schoolId);
+    if (known) { setWorkspaces(known); setReady(true); } else setReady(false);
     let cancelled = false;
     (async () => {
       const found: WorkspaceKey[] = [];
+      let down = false; // the network, not the server, said no
+      const seen = (e: { message: string } | null) => { if (e && isNetworkError(e.message)) down = true; };
       const admin = await supabase.from('platform_admins').select('role').eq('user_id', uid).maybeSingle();
+      seen(admin.error);
       if (admin.data) found.push('super');
-      if (school) {
+      if (schoolId) {
         const [m, p, s] = await Promise.all([
-          supabase.from('members').select('role').eq('school_id', school.id).eq('user_id', uid).eq('active', true),
-          supabase.from('parents').select('id').eq('school_id', school.id).eq('user_id', uid).limit(1),
-          supabase.from('students').select('id').eq('school_id', school.id).eq('user_id', uid).limit(1),
+          supabase.from('members').select('role').eq('school_id', schoolId).eq('user_id', uid).eq('active', true),
+          supabase.from('parents').select('id').eq('school_id', schoolId).eq('user_id', uid).limit(1),
+          supabase.from('students').select('id').eq('school_id', schoolId).eq('user_id', uid).limit(1),
         ]);
+        [m.error, p.error, s.error].forEach(seen);
         (m.data ?? []).forEach((r: { role: string }) => found.push(r.role as StaffRole));
         if (p.data?.length) found.push('parent');
         if (s.data?.length) found.push('student');
       }
-      if (!cancelled) { setWorkspaces(found); setReady(true); }
+      if (cancelled) return;
+      if (down) { if (!known) setWorkspaces([]); } // no signal: keep what this phone knew the last time it was online
+      else { saveWorkspaces(uid, schoolId, found); if (!sameWorkspaces(known, found)) setWorkspaces(found); }
+      setReady(true);
     })();
     return () => { cancelled = true; };
-  }, [session, school]);
+  }, [uid, schoolId]);
 
   const signIn = useCallback(async (kind: LoginKind, identifier: string, password: string) => {
     const email = toAuthEmail(kind, slug, identifier, LOGIN_DOMAIN);

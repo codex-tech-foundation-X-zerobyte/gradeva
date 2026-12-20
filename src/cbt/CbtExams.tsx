@@ -9,7 +9,6 @@ import { loadClasses, loadSubjects, type ClassLite } from '../results/api';
 import { Err } from '../setup/shared';
 import { checkQuestion, MAX_QUESTIONS, parseQuestionSheet, TEMPLATE, type Q } from './logic';
 import { CbtLive } from './CbtLive';
-import './cbt.css';
 
 export interface Exam { id: string; kind?: 'class' | 'entrance'; class_id: string | null; subject: string; title: string; minutes: number; shuffle: boolean; code: string; state: 'draft' | 'ready' | 'live' | 'finished'; scheduled_for: string | null; sent_target: string | null; sent_at: string | null }
 const WORD = { draft: 'Draft', ready: 'Ready', live: 'Live now', finished: 'Finished' } as const; const DOT = { draft: 'warn', ready: 'ok', live: 'ok', finished: '' } as const;
@@ -51,7 +50,7 @@ export function CbtExams({ role }: { role: string }) {
   const choices = [...new Set(subjects.filter((s) => s.section === section).map((s) => s.name))];
   return (
     <div>
-      <section className="card"><div className="row" style={{ justifyContent: 'space-between' }}><h3 style={{ margin: 0 }}>Your exams</h3><button className="btn primary" onClick={() => setCreating(!creating)}>New exam</button></div>
+      <section className="card"><div className="row between"><h3 className="m-0">Your exams</h3><button className="btn primary" onClick={() => setCreating(!creating)}>New exam</button></div>
         <table className="table"><thead><tr><th>Exam</th><th>Class</th><th>Questions</th><th>When</th><th>Status</th><th /></tr></thead><tbody>
           {exams.map((x) => <tr key={x.id}><td><strong>{x.title}</strong><div className="muted small">{x.subject}</div></td><td>{classes.find((c) => c.id === x.class_id)?.name}</td><td>{counts[x.id] ?? 0}</td><td>{when(x.scheduled_for)}</td>
             <td><span className={`dot ${DOT[x.state]}`} />{WORD[x.state]}</td><td><button className="btn" onClick={() => setOpen(x.id)} aria-label={`Open ${x.title}`}>Open</button></td></tr>)}
@@ -59,7 +58,7 @@ export function CbtExams({ role }: { role: string }) {
         </tbody></table>
         <p className="muted small">{reviewer ? 'You see every exam in the school.' : 'You see your own classes and subjects.'}</p>
       </section>
-      {creating && <section className="card" style={{ marginTop: 16 }}><h3>New exam</h3>
+      {creating && <section className="card mt-16"><h3>New exam</h3>
         <div className="two"><div><label htmlFor="cx-class">Class</label><select id="cx-class" value={f.class_id} onChange={(e) => setF({ ...f, class_id: e.target.value, subject: '' })}><option value="">Choose</option>{myClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
           <div><label htmlFor="cx-subject">Subject</label><input id="cx-subject" list="cx-subjects" value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /><datalist id="cx-subjects">{choices.map((s) => <option key={s} value={s} />)}</datalist></div></div>
         <label htmlFor="cx-title">Name of the exam</label><input id="cx-title" value={f.title} maxLength={100} onChange={(e) => setF({ ...f, title: e.target.value })} />
@@ -139,27 +138,27 @@ export function ExamScreen({ exam, className, back, reload }: { exam: Exam; clas
   const total = qs.reduce((a, q) => a + q.marks, 0);
   return (
     <div>
-      <div className="row"><button className="btn" onClick={back}>All exams</button><h3 style={{ margin: 0 }}>{exam.title}</h3><span className="muted">{exam.subject} · {className} · {exam.minutes} minutes</span></div>
+      <div className="row"><button className="btn" onClick={back}>All exams</button><h3 className="m-0">{exam.title}</h3><span className="muted">{exam.subject} · {className} · {exam.minutes} minutes</span></div>
       {(state === 'ready' || state === 'live' || state === 'finished') && <CbtLive entrance={exam.kind === 'entrance'} exam={{ ...exam, state }} onChange={() => { loadQs(); reload(); }} />}
       {!locked && (
-        <div className="cbt-wrap" style={{ marginTop: 16, gridTemplateColumns: '330px minmax(0,1fr)' }}>
-          <section className="card"><div className="row"><label className="btn" style={{ cursor: 'pointer' }}>Upload Excel<input aria-label="Upload questions" type="file" accept=".csv,.xlsx,text/csv" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} /></label><button className="btn" onClick={template}>Download template</button>{ai.enabled && <button className="btn" onClick={() => { setAiOpen(!aiOpen); setAiDrafts(null); }}>Draft with AI</button>}</div>
-            {aiOpen && <div className="card" style={{ margin: '8px 0' }}>{!aiDrafts ? <><label htmlFor="ai-topic">Topic</label><input id="ai-topic" value={aiTopic} maxLength={120} onChange={(e) => setAiTopic(e.target.value)} /><label htmlFor="ai-count">How many questions</label><input id="ai-count" inputMode="numeric" style={{ width: 70 }} value={aiCount} onChange={(e) => setAiCount(e.target.value.replace(/\D/g, '').slice(0, 2))} /><p><button className="btn primary" disabled={aiBusy} onClick={draftWithAi}>{aiBusy ? 'Writing...' : 'Write the draft'}</button></p></> : <><p><strong>Read these first.</strong> AI can be wrong. The correct answer is marked.</p>{aiDrafts.map((d, i) => <div key={i} style={{ margin: '8px 0' }}><strong>{i + 1}. {d.body}</strong>{d.options.map((o, k) => <div key={k} className="small" style={{ fontWeight: k === d.answer ? 700 : 400 }}>{'ABCD'[k]}. {o}{k === d.answer ? '  (correct)' : ''}</div>)}</div>)}<div className="row"><button className="btn primary" onClick={addDrafts}>Add these {aiDrafts.length} questions</button><button className="btn" onClick={() => setAiDrafts(null)}>Throw away</button></div></>}</div>}
+        <div className="cbt-wrap cbt-builder mt-16">
+          <section className="card"><div className="row"><label className="btn pointer">Upload Excel<input aria-label="Upload questions" type="file" accept=".csv,.xlsx,text/csv" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} /></label><button className="btn" onClick={template}>Download template</button>{ai.enabled && <button className="btn" onClick={() => { setAiOpen(!aiOpen); setAiDrafts(null); }}>Draft with AI</button>}</div>
+            {aiOpen && <div className="card my-8">{!aiDrafts ? <><label htmlFor="ai-topic">Topic</label><input id="ai-topic" value={aiTopic} maxLength={120} onChange={(e) => setAiTopic(e.target.value)} /><label htmlFor="ai-count">How many questions</label><input id="ai-count" inputMode="numeric" className="wd-70" value={aiCount} onChange={(e) => setAiCount(e.target.value.replace(/\D/g, '').slice(0, 2))} /><p><button className="btn primary" disabled={aiBusy} onClick={draftWithAi}>{aiBusy ? 'Writing...' : 'Write the draft'}</button></p></> : <><p><strong>Read these first.</strong> AI can be wrong. The correct answer is marked.</p>{aiDrafts.map((d, i) => <div key={i} className="my-8"><strong>{i + 1}. {d.body}</strong>{d.options.map((o, k) => <div key={k} className={k === d.answer ? 'small fw-700' : 'small'}>{'ABCD'[k]}. {o}{k === d.answer ? '  (correct)' : ''}</div>)}</div>)}<div className="row"><button className="btn primary" onClick={addDrafts}>Add these {aiDrafts.length} questions</button><button className="btn" onClick={() => setAiDrafts(null)}>Throw away</button></div></>}</div>}
             <p className="muted small">Columns: Question, A, B, C, D, Answer, Marks. Uploaded questions are added to the end.</p>
             {problems.length > 0 && <ul role="alert" className="error small">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
-            {qs.map((q, i) => <button key={q.id} className="btn" style={{ display: 'block', width: '100%', textAlign: 'left', margin: '6px 0', background: sel === q.id ? 'var(--tint)' : undefined }} onClick={() => choose(q)} aria-label={`Question ${i + 1}: ${q.body}`}><strong>{i + 1}.</strong> {q.body.slice(0, 60)}</button>)}
+            {qs.map((q, i) => <button key={q.id} className={sel === q.id ? 'btn list-btn on' : 'btn list-btn'} onClick={() => choose(q)} aria-label={`Question ${i + 1}: ${q.body}`}><strong>{i + 1}.</strong> {q.body.slice(0, 60)}</button>)}
             <p className="muted small">{qs.length} question{qs.length === 1 ? '' : 's'} · {total} mark{total === 1 ? '' : 's'}</p><button className="btn" onClick={() => choose(null)}>Add a question</button></section>
           <section className="card"><h3>{sel === 'new' ? 'New question' : `Question ${qs.findIndex((x) => x.id === sel) + 1}`}</h3>
             <label htmlFor="cq-body">Question</label><textarea id="cq-body" rows={3} maxLength={500} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
-            {draft.options.map((o, i) => <div className="row" key={i}><input type="radio" name="cq-ans" aria-label={`Option ${'ABCD'[i]} is correct`} checked={draft.answer === i} onChange={() => setDraft({ ...draft, answer: i })} /><span style={{ width: 20 }}>{'ABCD'[i]}</span><input aria-label={`Option ${'ABCD'[i]}`} style={{ flex: 1 }} value={o} maxLength={200} onChange={(e) => setDraft({ ...draft, options: draft.options.map((x, k) => (k === i ? e.target.value : x)) })} /></div>)}
-            <div className="row"><label htmlFor="cq-marks">Marks</label><input id="cq-marks" inputMode="numeric" style={{ width: 70 }} value={String(draft.marks)} onChange={(e) => setDraft({ ...draft, marks: Number(e.target.value.replace(/\D/g, '').slice(0, 2)) })} />
-              <span style={{ flex: 1 }} />{sel !== 'new' && <button className="btn" onClick={remove}>Delete</button>}<button className="btn primary" onClick={save}>Save question</button></div>
+            {draft.options.map((o, i) => <div className="row" key={i}><input type="radio" name="cq-ans" aria-label={`Option ${'ABCD'[i]} is correct`} checked={draft.answer === i} onChange={() => setDraft({ ...draft, answer: i })} /><span className="wd-20">{'ABCD'[i]}</span><input aria-label={`Option ${'ABCD'[i]}`} className="flex-1" value={o} maxLength={200} onChange={(e) => setDraft({ ...draft, options: draft.options.map((x, k) => (k === i ? e.target.value : x)) })} /></div>)}
+            <div className="row"><label htmlFor="cq-marks">Marks</label><input id="cq-marks" inputMode="numeric" className="wd-70" value={String(draft.marks)} onChange={(e) => setDraft({ ...draft, marks: Number(e.target.value.replace(/\D/g, '').slice(0, 2)) })} />
+              <span className="flex-1" />{sel !== 'new' && <button className="btn" onClick={remove}>Delete</button>}<button className="btn primary" onClick={save}>Save question</button></div>
             {note && <p role="status">{note}</p>}
           </section>
         </div>
       )}
       <Err msg={error} />
-      {!locked && <div className="row" style={{ marginTop: 16 }}>{state === 'draft' ? <button className="btn primary" onClick={ready}>Make exam ready</button> : <span role="status"><span className="dot ok" />Ready. Open it again and press Start when the pupils are at their computers.</span>}
+      {!locked && <div className="row mt-16">{state === 'draft' ? <button className="btn primary" onClick={ready}>Make exam ready</button> : <span role="status"><span className="dot ok" />Ready. Open it again and press Start when the pupils are at their computers.</span>}
         <button className="btn" onClick={removeExam}>Delete exam</button></div>}
     </div>
   );

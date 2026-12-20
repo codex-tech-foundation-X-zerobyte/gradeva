@@ -53,7 +53,7 @@ it('with no session or term set it asks the proprietor to set them first and off
 });
 
 // ---------- checklist ----------
-const step = (title: RegExp) => screen.getByText(title).closest('div[style]')!.parentElement as HTMLElement;
+const step = (title: RegExp) => screen.getByText(title).closest('.step-row') as HTMLElement;
 it('checklist: with no fees it offers to copy last term\'s fees, and copying calls the database and refreshes', async () => {
   h.prevItems = [item('Tuition'), item('Books')]; await open();
   const copy = await screen.findByRole('button', { name: 'Copy 2 fee items' }); expect(screen.getByText(/every pupil owes ₦0/)).toBeTruthy();

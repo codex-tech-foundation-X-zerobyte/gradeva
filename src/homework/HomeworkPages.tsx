@@ -37,8 +37,8 @@ export function TeacherHomework() {
   }
   async function remove(id: string) { const { error } = await supabase.from('homework').delete().eq('id', id); setSure(null); if (error) setErr('Could not remove it.'); else load(); }
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <section className="card"><select aria-label="Class" value={classId} onChange={(e) => { setClassId(e.target.value); setMsg(null); }} style={{ maxWidth: 260 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></section>
+    <div className="stack-16">
+      <section className="card"><select aria-label="Class" value={classId} onChange={(e) => { setClassId(e.target.value); setMsg(null); }} className="w-260"><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></section>
       {classId && (<>
         <form className="card" onSubmit={add} noValidate><h3>Set homework</h3>
           <div className="two"><label>Subject<input list="hw-subjects" value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} maxLength={60} /></label><datalist id="hw-subjects">{subjects.map((s) => <option key={s} value={s} />)}</datalist>
@@ -72,7 +72,7 @@ export function FamilyHomework() {
   }
   if (d.kids.length === 0 || d.rows.length === 0) return <div className="card"><p>No homework has been set.</p></div>;
   return (
-    <div style={{ display: 'grid', gap: 16 }}>{d.kids.map((k) => { const mine = d.rows.filter((r) => r.class_id === k.class_id); return (
+    <div className="stack-16">{d.kids.map((k) => { const mine = d.rows.filter((r) => r.class_id === k.class_id); return (
       <section className="card" key={k.id}><h3>{k.full_name}</h3>{mine.length === 0 ? <p className="muted">No homework for this class.</p> : (
         <table className="table"><tbody>{mine.map((r) => { const isDone = d.done.has(`${r.id}:${k.id}`); return (
           <tr key={r.id}><td><strong>{r.subject}</strong>: {r.title}{r.details && <div className="muted small">{r.details}</div>}</td><td>{dueWord(r.due_date, todayText())}</td>

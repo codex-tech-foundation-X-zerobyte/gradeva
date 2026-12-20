@@ -49,11 +49,11 @@ export function NotificationBell() {
         <div className="bell-panel" role="dialog" aria-label="Notifications">
           <header><strong>Notifications</strong>{unread > 0 && <button className="btn ghost" onClick={readAll}>Mark all as read</button>}</header>
           {items.map((n) => (
-            <button key={n.id} className={n.read_at ? 'bell-item' : 'bell-item unread'} onClick={() => openItem(n)} style={{ fontWeight: n.read_at ? 400 : 600 }}>
-              {n.title}<span className="muted small" style={{ display: 'block', fontWeight: 400 }}>{n.body}</span>
+            <button key={n.id} className={n.read_at ? 'bell-item' : 'bell-item unread'} onClick={() => openItem(n)}>
+              {n.title}<span className="muted small bell-body">{n.body}</span>
             </button>
           ))}
-          {items.length === 0 && <p className="muted" style={{ padding: '8px 8px 12px' }}>Nothing yet.</p>}
+          {items.length === 0 && <p className="muted bell-empty">Nothing yet.</p>}
         </div>
       )}
     </div>

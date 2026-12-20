@@ -44,7 +44,7 @@ set role authenticated; select set_config('request.jwt.claim.sub',:'TCH',false) 
 select cbt_start(:'exam');
 select set_config('request.jwt.claim.sub',:'PA',false) \gset
 select cbt_join(lower(:'code'))->>'state' as state, jsonb_array_length(cbt_join(:'code')->'questions') as questions, (cbt_join(:'code')::text like '%"answer"%') as leaks_answer, (cbt_join(:'code')->>'seconds_left')::int between 1790 and 1800 as seconds_ok;
-\echo === 5 saving ignores ids that are not this exam's and values outside 0 to 3; a submit scores it: Q1 right (2), Q2 wrong, Q3 right (1) = 3 of 4
+\echo === 5 saving ignores ids that are not this exam’s and values outside 0 to 3; a submit scores it: Q1 right (2), Q2 wrong, Q3 right (1) = 3 of 4
 reset role;
 select id as q1 from cbt_questions where exam_id = :'exam' and position = 1 \gset
 select id as q2 from cbt_questions where exam_id = :'exam' and position = 2 \gset
@@ -77,7 +77,7 @@ select count(*) as questions_still_there from cbt_questions where exam_id = :'ex
 \echo === 8 finish: Chidi is auto-submitted from his saved answers (Q1 and Q2 right: 3 of 4)
 select cbt_finish(:'exam');
 reset role; select s.full_name, a.score, a.max_score, a.auto, a.late from cbt_attempts a join students s on s.id = a.student_id order by 1;
-\echo === 8b Chidi's computer reconnects and sends the answers it held: accepted, marked late (4 of 4)
+\echo === 8b Chidi’s computer reconnects and sends the answers it held: accepted, marked late (4 of 4)
 set role authenticated; select set_config('request.jwt.claim.sub',:'PC',false) \gset
 select cbt_submit(:'exam', jsonb_build_object(:'q1', 1, :'q2', 2, :'q3', 1));
 reset role; select s.full_name, a.score, a.late, a.auto from cbt_attempts a join students s on s.id = a.student_id where s.id = :'CH';
@@ -98,7 +98,7 @@ update scores set ca = 33, status = 'submitted' where student_id = :'AM' and sub
 set role authenticated; select set_config('request.jwt.claim.sub',:'TCH',false) \gset
 select cbt_send_scores(:'exam','ca') as resend;
 reset role; select ca, status from scores where student_id = :'AM' and subject = 'Mathematics';
-\echo === 10 the clock is the server's: an exam that ran past its end says ended, saving is refused, and a late submit after the 10 minute window is refused
+\echo === 10 the clock is the server’s: an exam that ran past its end says ended, saving is refused, and a late submit after the 10 minute window is refused
 update cbt_exams set state = 'ready', started_at = null, finished_at = null, sent_at = null, extra_minutes = 0 where id = :'exam'; delete from cbt_attempts;
 set role authenticated; select set_config('request.jwt.claim.sub',:'TCH',false) \gset
 select cbt_start(:'exam');

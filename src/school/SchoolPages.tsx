@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { useSchool } from '../auth/SchoolContext';
+import { fetchAll } from '../lib/fetchAll';
 import { supabase } from '../lib/supabase';
 import { CredentialTable, type Cred } from '../people/Credentials';
 import { useFeeData } from '../fees/useFeeData';
@@ -103,7 +104,7 @@ export function StaffAndRoles() {
           <tr key={m.id}><td><span className="avatar" aria-hidden="true">{(m.full_name ?? '?').slice(0, 1).toUpperCase()}</span>{m.full_name ?? 'Unnamed'}</td><td>{ROLE_LABEL[m.role]}</td>
             <td><span className={`dot ${m.active ? 'ok' : 'bad'}`} />{m.active ? 'Active' : 'Disabled'}</td>
             <td>{m.role !== 'owner' && !me && <><button className="btn" onClick={() => reset(m)}>Reset password</button> <button className="btn" onClick={() => toggle(m)}>{m.active ? 'Disable' : 'Enable'}</button></>}</td></tr>); })}</tbody></table></div>
-      <form className="card" style={{ marginTop: 16 }} onSubmit={add}><h3>Add a person</h3>
+      <form className="card mt-16" onSubmit={add}><h3>Add a person</h3>
         <div className="three"><input aria-label="Name" placeholder="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           <input aria-label="Phone or email" placeholder="Phone or email" value={f.identifier} onChange={(e) => setF({ ...f, identifier: e.target.value })} />
           <select aria-label="Role" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><option value="teacher">Teacher</option><option value="bursar">Bursar</option><option value="principal">Principal</option><option value="registrar">Registrar</option></select></div>
@@ -190,10 +191,10 @@ export function MyClasses() {
     (async () => {
       const [a, c, s] = await Promise.all([
         supabase.from('teacher_assignments').select('class_id,subject').eq('school_id', school.id).eq('user_id', session.user.id),
-        loadClassList(school.id), supabase.from('students').select('class_id').eq('school_id', school.id),
+        loadClassList(school.id), fetchAll((p, q) => supabase.from('students').select('class_id').eq('school_id', school.id).order('id').range(p, q)),
       ]);
       const cn = new Map(c.map((x) => [x.id, x.name]));
-      const count = new Map<string, number>(); (s.data ?? []).forEach((x: { class_id: string | null }) => { if (x.class_id) count.set(x.class_id, (count.get(x.class_id) ?? 0) + 1); });
+      const count = new Map<string, number>(); s.forEach((x: { class_id: string | null }) => { if (x.class_id) count.set(x.class_id, (count.get(x.class_id) ?? 0) + 1); });
       setRows(((a.data ?? []) as Assign[]).map((x) => ({ name: cn.get(x.class_id) ?? '', subject: x.subject, pupils: count.get(x.class_id) ?? 0 })));
     })();
   }, [school, session]);

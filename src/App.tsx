@@ -1,27 +1,30 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext';
 import { useSchool } from './auth/SchoolContext';
 import { isConfigured } from './lib/supabase';
-import { FindSchool } from './pages/FindSchool';
-import { Landing } from './pages/Landing';
 import { NotFound, SetupNotice } from './pages/Misc';
-import { LegalPage } from './legal/LegalPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { ApplyPage } from './admissions/ApplyPage';
-import { ExamSignIn } from './entrance/ExamSignIn';
-import { SchoolHome } from './pages/SchoolHome';
-import { AppRoot } from './workspace/AppRoot';
+
+const FindSchool = lazy(() => import('./pages/FindSchool').then((m) => ({ default: m.FindSchool })));
+const Landing = lazy(() => import('./pages/Landing').then((m) => ({ default: m.Landing })));
+const LegalPage = lazy(() => import('./legal/LegalPage').then((m) => ({ default: m.LegalPage })));
+const RegisterPage = lazy(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const ApplyPage = lazy(() => import('./admissions/ApplyPage').then((m) => ({ default: m.ApplyPage })));
+const ExamSignIn = lazy(() => import('./entrance/ExamSignIn').then((m) => ({ default: m.ExamSignIn })));
+const SchoolHome = lazy(() => import('./pages/SchoolHome').then((m) => ({ default: m.SchoolHome })));
+const AppRoot = lazy(() => import('./workspace/AppRoot').then((m) => ({ default: m.AppRoot })));
 
 export function App() {
-  const { slug, loading, notFound } = useSchool();
+  const { slug, loading, notFound, unreachable } = useSchool();
   const { loading: authLoading } = useAuth();
 
   if (!isConfigured) return <SetupNotice />;
   if (loading || authLoading) return <p className="center">Loading...</p>;
   if (slug && notFound) return <NotFound message="We could not find that school. Please check the link." />;
+  if (slug && unreachable) return <NotFound message="You are offline, and this phone has not opened this school before. Connect once and it will open without a signal after that." />;
 
   return (
-    <>
+    <Suspense fallback={<p className="center" role="status">Loading...</p>}>
     <Routes>
       <Route path="/" element={slug ? <SchoolHome /> : <Landing />} />
       <Route path="/find" element={slug ? <SchoolHome /> : <FindSchool />} />
@@ -35,6 +38,6 @@ export function App() {
       <Route path="/student/*" element={<AppRoot app="student" />} />
       <Route path="*" element={<NotFound message="Page not found." />} />
     </Routes>
-    </>
+    </Suspense>
   );
 }

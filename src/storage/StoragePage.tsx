@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSchool } from '../auth/SchoolContext';
 import { useAi } from '../ai/api';
 import { formatNaira } from '../lib/format';
+import { fetchAll } from '../lib/fetchAll';
 import { supabase } from '../lib/supabase';
 import { Err } from '../setup/shared';
 import { loadStatus, type StorageStatus } from './api';
@@ -13,10 +14,10 @@ interface ProofRow { id: string; proof_path: string }
 
 function Meter({ label, right, pct, full }: { label: string; right: string; pct: number; full?: boolean }) {
   return (
-    <div style={{ margin: '10px 0' }}>
-      <div className="row" style={{ justifyContent: 'space-between' }}><span>{label}</span><span className="muted small">{right}</span></div>
-      <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} style={{ height: 12, borderRadius: 8, background: 'var(--tint, #E8EEFF)', overflow: 'hidden' }}>
-        <div style={{ width: `${pct}%`, height: '100%', borderRadius: 8, background: full ? 'linear-gradient(90deg,#F59E0B,#FDE68A)' : 'linear-gradient(90deg,#7C8DF0,#1E3A8A)' }} />
+    <div className="my-10">
+      <div className="row between"><span>{label}</span><span className="muted small">{right}</span></div>
+      <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className={full ? 'meter full' : 'meter'}>
+        <i style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -31,8 +32,8 @@ function ClearProofs({ schoolId, onDone }: { schoolId: string; onDone: () => voi
 
   useEffect(() => {
     if (!before) { setRows(null); return; }
-    supabase.from('payments').select('id,proof_path').eq('school_id', schoolId).eq('status', 'confirmed').lt('created_at', `${before}T00:00:00`).then(({ data }) =>
-      setRows(((data ?? []) as { id: string; proof_path: string | null }[]).filter((r): r is ProofRow => Boolean(r.proof_path))));
+    fetchAll((a, b) => supabase.from('payments').select('id,proof_path').eq('school_id', schoolId).eq('status', 'confirmed').not('proof_path', 'is', null).lt('created_at', `${before}T00:00:00`).order('id').range(a, b)).then((data) =>
+      setRows((data as { id: string; proof_path: string | null }[]).filter((r): r is ProofRow => Boolean(r.proof_path))));
   }, [before, schoolId]);
 
   async function clear() {
@@ -93,7 +94,7 @@ export function StoragePage() {
 
   return (
     <div>
-      <div className="two-col" style={{ marginTop: 0 }}>
+      <div className="two-col mt-0">
         <section className="card"><h3>Storage</h3>
           <p className="kpi">{formatBytes(status.used)} <span className="muted small">of {formatBytes(status.allowance)} used</span></p>
           {level === 'full' && <p className="notice" role="alert">Your school has used all its storage. New pupil files cannot be added until you delete some or buy a pack. Parents can still send proofs of payment.</p>}
@@ -111,7 +112,7 @@ export function StoragePage() {
           <p className="muted small">{aiLive.enabled ? 'AI is switched on. ' : 'AI features are coming soon. '}Plan credit resets every term. Packs you buy never expire.</p>
         </section>
       </div>
-      <section className="card" style={{ marginTop: 16 }}><h3>Buy more</h3>
+      <section className="card mt-16"><h3>Buy more</h3>
         <table className="table"><tbody>
           {packs.map((p) => {
             const open = reqs.some((r) => r.pack_id === p.id && r.status === 'requested');

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { useSchool } from '../auth/SchoolContext';
 import { saveOrQueue, withCache, withCacheValue } from '../lib/offline';
@@ -8,6 +8,24 @@ import { askAi, useAi } from '../ai/api';
 import { gradeFor } from '../setup/logic';
 import { loadAssignments, loadClasses, loadPupils, loadScores, loadSubjects, loadTerm, type ClassLite, type Pupil, type ScoreRow, type TermInfo } from './api';
 import { groupStatus, parseScore, ranks, STATUS_LABEL } from './logic';
+
+/**
+ * One pupil's line on the score sheet. Memoised and given only plain values plus one handler that never changes, so typing in one cell
+ * re-renders that row and any row whose position moved, not the whole class (a class of 300 used to re-render 600 inputs per keystroke).
+ */
+const ScoreRow = memo(function ScoreRow({ id, name, ca, exam, locked, total, grade, position, onChange }: {
+  id: string; name: string; ca: string; exam: string; locked: boolean; total: number | null; grade: string | null; position: number | null;
+  onChange: (id: string, field: 'ca' | 'exam', value: string) => void;
+}) {
+  return (
+    <tr>
+      <td><strong>{name}</strong></td>
+      <td><input className="sc" aria-label={`CA for ${name}`} inputMode="numeric" disabled={locked} value={ca} onChange={(e) => onChange(id, 'ca', e.target.value)} /></td>
+      <td><input className="sc" aria-label={`Exam for ${name}`} inputMode="numeric" disabled={locked} value={exam} onChange={(e) => onChange(id, 'exam', e.target.value)} /></td>
+      <td>{total ?? '-'}</td><td>{grade ?? '-'}</td><td>{position ?? '-'}</td>
+    </tr>
+  );
+});
 
 function useTeacherSetup() {
   const { school } = useSchool();
@@ -48,12 +66,15 @@ export function EnterScores() {
 
   const load = useCallback(async () => {
     if (!setup?.term || !classId || !subject) return;
-    const [p, s] = await Promise.all([withCache(session!.user.id, `pupils:${classId}`, () => loadPupils(school!.id, classId)), loadScores(school!.id, setup.term, classId)]);
+    const uid = session!.user.id; const { term } = setup;
+    // Both come from a saved copy when the server cannot be reached, so the sheet opens with the last scores this phone saw instead of a long wait and then blanks.
+    const [p, s] = await Promise.all([withCache(uid, `pupils:${classId}`, () => loadPupils(school!.id, classId)), withCache(uid, `scores:${classId}:${term.session}:${term.term}`, () => loadScores(school!.id, term, classId))]);
     const mine = s.filter((r) => r.subject === subject);
     setPupils(p); setSaved(mine);
     setEntries(Object.fromEntries(p.map((x) => { const r = mine.find((m) => m.student_id === x.id); return [x.id, { ca: r ? String(r.ca) : '', exam: r ? String(r.exam) : '' }]; })));
   }, [school, setup, classId, subject]);
   useEffect(() => { load(); }, [load]);
+  const edit = useCallback((id: string, field: 'ca' | 'exam', value: string) => setEntries((cur) => ({ ...cur, [id]: { ...(cur[id] ?? { ca: '', exam: '' }), [field]: value } })), []);
 
   if (!setup) return <p>Loading...</p>;
   if (!setup.term) return <div className="card"><p>The school has not set the current session and term yet.</p></div>;
@@ -61,14 +82,15 @@ export function EnterScores() {
   const { grading } = setup.term;
   const subjects = setup.subjectsByClass[classId] ?? [];
 
+  const savedStatus = new Map(saved.map((r) => [r.student_id, r.status]));
   const parsed = pupils.map((p) => {
     const e = entries[p.id] ?? { ca: '', exam: '' };
     const ca = parseScore(e.ca, grading.ca); const ex = parseScore(e.exam, grading.exam);
-    return { p, ca, ex, total: ca.value !== null && ex.value !== null ? ca.value + ex.value : null, locked: saved.find((r) => r.student_id === p.id)?.status === 'approved' };
+    return { p, ca, ex, total: ca.value !== null && ex.value !== null ? ca.value + ex.value : null, locked: savedStatus.get(p.id) === 'approved' };
   });
   const totals = parsed.filter((r) => r.total !== null).map((r) => r.total as number);
   const positions = ranks(totals);
-  const rankOf = (t: number) => positions[totals.indexOf(t)];
+  const positionOf = new Map<number, number>(); totals.forEach((t, i) => { if (!positionOf.has(t)) positionOf.set(t, positions[i]); }); // equal totals share the first one's position
   const status = groupStatus(saved.map((r) => r.status), pupils.length);
   const returned = saved.find((r) => r.review_note && r.status === 'draft');
   const allLocked = parsed.length > 0 && parsed.every((r) => r.locked);
@@ -96,9 +118,9 @@ export function EnterScores() {
   return (
     <div>
       <div className="row">
-        <select aria-label="Class" value={classId} onChange={(e) => { setClassId(e.target.value); setSubject(''); setPupils([]); }} style={{ maxWidth: 240 }}>
+        <select aria-label="Class" value={classId} onChange={(e) => { setClassId(e.target.value); setSubject(''); setPupils([]); }} className="w-240">
           <option value="">Choose a class</option>{setup.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        <select aria-label="Subject" value={subject} disabled={!classId} onChange={(e) => setSubject(e.target.value)} style={{ maxWidth: 260 }}>
+        <select aria-label="Subject" value={subject} disabled={!classId} onChange={(e) => setSubject(e.target.value)} className="w-260">
           <option value="">Choose a subject</option>{subjects.map((s) => <option key={s} value={s}>{s}</option>)}</select>
       </div>
       {classId && subjects.length === 0 && <p className="notice">No subjects are set for this class yet. Ask the school to add them in Setup.</p>}
@@ -108,12 +130,8 @@ export function EnterScores() {
           {returned && <p className="notice">The principal sent this back: {returned.review_note}</p>}
           <table className="table"><thead><tr><th>Pupil</th><th>CA ({grading.ca})</th><th>Exam ({grading.exam})</th><th>Total</th><th>Grade</th><th>Position</th></tr></thead><tbody>
             {parsed.map((r) => (
-              <tr key={r.p.id}>
-                <td><strong>{r.p.full_name}</strong></td>
-                <td><input className="sc" aria-label={`CA for ${r.p.full_name}`} inputMode="numeric" disabled={r.locked} value={entries[r.p.id]?.ca ?? ''} onChange={(e) => setEntries({ ...entries, [r.p.id]: { ...entries[r.p.id], ca: e.target.value } })} /></td>
-                <td><input className="sc" aria-label={`Exam for ${r.p.full_name}`} inputMode="numeric" disabled={r.locked} value={entries[r.p.id]?.exam ?? ''} onChange={(e) => setEntries({ ...entries, [r.p.id]: { ...entries[r.p.id], exam: e.target.value } })} /></td>
-                <td>{r.total ?? '-'}</td><td>{r.total !== null ? gradeFor(r.total, grading.bands).grade : '-'}</td><td>{r.total !== null ? rankOf(r.total) : '-'}</td>
-              </tr>
+              <ScoreRow key={r.p.id} id={r.p.id} name={r.p.full_name} ca={entries[r.p.id]?.ca ?? ''} exam={entries[r.p.id]?.exam ?? ''} locked={r.locked}
+                total={r.total} grade={r.total !== null ? gradeFor(r.total, grading.bands).grade : null} position={r.total !== null ? positionOf.get(r.total) ?? null : null} onChange={edit} />
             ))}
             {parsed.length === 0 && <tr><td colSpan={6}>No pupils in this class yet.</td></tr>}
           </tbody></table>
@@ -191,10 +209,10 @@ export function Comments({ mode }: { mode: 'teacher' | 'principal' }) {
 
   return (
     <div>
-      <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} style={{ maxWidth: 260, marginBottom: 12 }}>
+      <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} className="w-260 mb-12">
         <option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       {classId && (
-        <div style={{ display: 'grid', gap: 12 }}>
+        <div className="stack-12">
           {pupils.map((p) => (
             <div className="card" key={p.id}><strong>{p.full_name}</strong>
               {mode === 'principal' && teacherSaid[p.id] && <p className="small muted">Teacher: {teacherSaid[p.id]}</p>}

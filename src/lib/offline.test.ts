@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('./supabase', () => ({ supabase: {} }));
-import { cacheGet, clearOffline, enqueue, flush, isNetworkError, pendingFor, readQueue, saveOrQueue, withCache, type QueuedWrite } from './offline';
+import { cacheGet, clearOffline, enqueue, flush, isNetworkError, pendingFor, readQueue, saveOrQueue, withCache, withCacheValue, type QueuedWrite } from './offline';
 
 const ok = async () => ({ error: null });
 const net = async () => ({ error: { message: 'TypeError: Failed to fetch' } });
@@ -62,6 +62,47 @@ describe('offline lists', () => {
   it('falls back to the saved list when the request throws', async () => {
     await withCache('u1', 'k', async () => [1, 2]);
     expect(await withCache('u1', 'k', async () => { throw new Error('Failed to fetch'); })).toEqual([1, 2]);
+  });
+  it('shows the saved list when the server has not answered in time, and a late answer still refreshes it', async () => {
+    await withCache('u1', 'k', async () => [1, 2]);
+    let answer: (v: number[]) => void = () => undefined;
+    const slow = new Promise<number[]>((r) => { answer = r; });
+    expect(await withCache('u1', 'k', () => slow, 20)).toEqual([1, 2]); // did not wait for it
+    answer([1, 2, 3]); await new Promise((r) => setTimeout(r, 10));
+    expect(cacheGet('u1', 'k')).toEqual([1, 2, 3]);
+  });
+  it('does not make the teacher wait the full time when the server cannot be reached at all', async () => {
+    await withCache('u1', 'k', async () => [1, 2]);
+    vi.stubEnv('VITE_SUPABASE_URL', 'http://down.test'); vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+    const t = Date.now();
+    expect(await withCache('u1', 'k', () => new Promise<number[]>(() => undefined), 5000)).toEqual([1, 2]);
+    expect(Date.now() - t).toBeLessThan(1500); // about the 0.7 second ping, not the 5 seconds
+    vi.unstubAllEnvs(); vi.unstubAllGlobals();
+  });
+  it('a slow connection that does answer the ping still gets the whole time to deliver', async () => {
+    await withCache('u1', 'k', async () => [1, 2]);
+    vi.stubEnv('VITE_SUPABASE_URL', 'http://up.test'); vi.stubGlobal('fetch', vi.fn(async () => ({ status: 401 })));
+    expect(await withCache('u1', 'k', () => new Promise<number[]>((r) => setTimeout(() => r([7, 8, 9]), 1200)), 3000)).toEqual([7, 8, 9]); // waited past the ping and got the fresh list
+    vi.unstubAllEnvs(); vi.unstubAllGlobals();
+  });
+  it('without a saved copy it waits for the network however long it takes', async () => {
+    expect(await withCache('u1', 'new', () => new Promise<number[]>((r) => setTimeout(() => r([9]), 60)), 10)).toEqual([9]);
+  });
+  it('an empty answer while the phone says online but the server cannot be reached gives the saved list, not an empty one', async () => {
+    await withCache('u1', 'pupils:c1', async () => [{ id: 'p1' }]);
+    vi.stubEnv('VITE_SUPABASE_URL', 'http://down.test'); vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+    expect(await withCache('u1', 'pupils:c1', async () => [])).toEqual([{ id: 'p1' }]);
+    vi.unstubAllEnvs(); vi.unstubAllGlobals();
+  });
+  it('an empty answer from a server that does answer is believed: the class really has no pupils now', async () => {
+    await withCache('u1', 'pupils:c1', async () => [{ id: 'p1' }]);
+    vi.stubEnv('VITE_SUPABASE_URL', 'http://up.test'); vi.stubGlobal('fetch', vi.fn(async () => ({ status: 401 })));
+    expect(await withCache('u1', 'pupils:c1', async () => [])).toEqual([]);
+    vi.unstubAllEnvs(); vi.unstubAllGlobals();
+  });
+  it('a single saved value behaves the same: slow server gives the saved term', async () => {
+    await withCacheValue('u1', 'term', async () => ({ term: 2 }));
+    expect(await withCacheValue('u1', 'term', () => new Promise<{ term: number } | null>(() => undefined), 20)).toEqual({ term: 2 });
   });
   it('log out wipes the queue and the saved lists', async () => {
     enqueue('u1', 'A', 'attendance', rows, 'k'); await withCache('u1', 'k', async () => [1]);

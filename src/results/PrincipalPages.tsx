@@ -101,7 +101,7 @@ export function ReleasePanel() {
   }
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-16">
       <Err msg={error} />
       <div className="card"><table className="table"><thead><tr><th>Class</th><th>Pupils</th><th>Subjects approved</th><th>Parents can see</th><th /></tr></thead><tbody>
         {d.classes.map((c) => {
@@ -115,7 +115,7 @@ export function ReleasePanel() {
           );
         })}
       </tbody></table></div>
-      <label className="card check" style={{ margin: 0 }}>
+      <label className="card check m-0">
         <input type="checkbox" checked={Boolean(hold)} onChange={(e) => toggleHold(e.target.checked)} />
         <span><strong>Hold results for unpaid fees.</strong> Parents with a balance this term will not see the report card until they pay. Off by default.</span>
       </label>
@@ -126,6 +126,6 @@ export function ReleasePanel() {
 export function PrincipalResults({ section }: { section: string }) {
   if (section === 'Result approvals') return <Approvals />;
   if (section === 'Class overview') return <ReleasePanel />;
-  if (section === 'Results') return <div style={{ display: 'grid', gap: 16 }}><Approvals /><ReleasePanel /></div>;
+  if (section === 'Results') return <div className="stack-16"><Approvals /><ReleasePanel /></div>;
   return null;
 }

@@ -69,8 +69,8 @@ export function IdCards() {
     <div>
       <section className="card no-print">
         <div className="row">
-          <label>Class<select value={classId} onChange={(e) => { setClassId(e.target.value); setOne(''); }} style={{ minWidth: 220 }}><option value="">Whole school</option>{classes.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></label>
-          <label>One pupil<select value={one} onChange={(e) => setOne(e.target.value)} style={{ minWidth: 220 }}><option value="">All pupils shown</option>{inClass.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label>Class<select value={classId} onChange={(e) => { setClassId(e.target.value); setOne(''); }} className="minw-220"><option value="">Whole school</option>{classes.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></label>
+          <label>One pupil<select value={one} onChange={(e) => setOne(e.target.value)} className="minw-220"><option value="">All pupils shown</option>{inClass.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         </div>
         <label className="check"><input type="checkbox" checked={withQr} onChange={(e) => setWithQr(e.target.checked)} />Back with QR code and return details</label>
         <p className="muted small">{shown.length} card(s). Five pupils per A4 page, front and back side by side. Choose Save as PDF in the print window. Only pupils who are still in school get cards. The card shows the pupil's photo when one has been uploaded on the pupil's page, otherwise the initials.</p>

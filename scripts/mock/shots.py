@@ -29,6 +29,8 @@ SCENES = {
   'shot-bursar':    ('bursar', '/staff/bursar/debtors?school=greenfield', {'width': 1280, 'height': 800}, 'light', False, None),
   'shot-parent':    ('parent', '/parent/home?school=greenfield', M, 'light', False, None),
   'shot-parent-fees': ('parent', '/parent/fees?school=greenfield', M, 'light', False, None),
+  'exam-signin':    (None, '/exam?school=greenfield', D, 'light', False, None),
+  'cbt-new':        ('teacher', '/staff/teacher/cbt-exams?school=greenfield', D, 'light', False, "[...document.querySelectorAll('button')].find(b=>/New exam/.test(b.textContent)).click()"),
   'landing':        (None, '/', D, 'light', True, None),
   'landing-m':      (None, '/', M, 'light', False, None),
   'login':          (None, '/staff?school=greenfield', D, 'light', False, None),
@@ -67,7 +69,27 @@ SCENES = {
   'apply':          (None, '/apply?school=greenfield', D, 'light', False, None),
 }
 
+import subprocess, time, urllib.request
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+def up(u):
+    try: urllib.request.urlopen(u, timeout=2); return True
+    except Exception: return False
+def ensure_servers():
+    procs = []
+    if not up('http://127.0.0.1:54321/rest/v1/classes'): procs.append(subprocess.Popen(['node', 'scripts/mock/server.mjs'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+    if not up('http://127.0.0.1:5173/'): procs.append(subprocess.Popen(['npx', 'vite', '--port', '5173', '--host', '127.0.0.1'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+    for _ in range(60):
+        if up('http://127.0.0.1:5173/') and up('http://127.0.0.1:54321/rest/v1/classes'): break
+        time.sleep(0.5)
+    return procs
+
 def main():
+    procs = ensure_servers()
+    try: run()
+    finally:
+        for pr in procs: pr.terminate()
+
+def run():
     out = sys.argv[1]; names = sys.argv[2:] or list(SCENES)
     os.makedirs(out, exist_ok=True); log = []
     with sync_playwright() as p:

@@ -41,9 +41,9 @@ export function PayoutCard() {
   }
 
   if (open === null) return null;
-  if (!open && !acct) return <section className="card" style={{ marginBottom: 16 }}><h3>Paystack subaccount</h3><p className="muted">Coming soon. Parents will pay one Gradeva account and the money will be settled to your school's bank account. We will tell you when it opens.</p></section>;
+  if (!open && !acct) return <section className="card mb-16"><h3>Paystack subaccount</h3><p className="muted">Coming soon. Parents will pay one Gradeva account and the money will be settled to your school's bank account. We will tell you when it opens.</p></section>;
   return (
-    <section className="card" style={{ marginBottom: 16 }}><h3>Paystack subaccount</h3>
+    <section className="card mb-16"><h3>Paystack subaccount</h3>
       {acct?.status === 'active' && <p role="status"><span className="dot ok" />On. Parent payments are settled to {acct.bank_name}, {masked(acct.account_number)}. To change the account, contact support.</p>}
       {acct?.status === 'requested' && <p role="status"><span className="dot warn" />Waiting for Gradeva to check {acct.bank_name}, {masked(acct.account_number)} with the bank.</p>}
       {acct?.status === 'rejected' && <p role="alert" className="error">Not approved: {acct.reject_reason}. Fix the details below and send again.</p>}

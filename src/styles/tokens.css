@@ -1,7 +1,9 @@
 /*
   Tokens. The look is a school register: calm paper, navy ink, one blue for actions.
-  Each school's own colours arrive as --school-brand / --school-accent (set in SchoolContext) and only
-  ever tint the action colour and the active marker, so every school looks like itself.
+  Each school's own colours arrive from SchoolContext and only ever tint the action colour and the active marker,
+  so every school looks like itself. --school-action (light) and --school-action-dark are the school's brand colour
+  moved just far enough to stay readable (lib/brand.ts actionColours): a pale or near-black brand colour cannot
+  make an invisible button. Use --primary in CSS, never the raw --school-brand.
 */
 @layer tokens {
   :root {
@@ -19,8 +21,8 @@
     --ink-2: #38425F;
     --ink-3: #596481;
 
-    --primary: var(--school-brand, #1553E8);
-    --on-primary: var(--school-on, #FFFFFF);
+    --primary: var(--school-action, #1553E8);
+    --on-primary: #FFFFFF;
     --primary-ink: color-mix(in oklab, var(--primary) 78%, #000);
     --primary-soft: color-mix(in oklab, var(--primary) 9%, var(--panel));
     --primary-line: color-mix(in oklab, var(--primary) 30%, var(--panel));
@@ -54,7 +56,7 @@
     --ink-2: #BDC6DC;
     --ink-3: #94A0BF;
 
-    --primary: color-mix(in oklab, var(--school-brand, #1553E8) 72%, #fff);
+    --primary: var(--school-action-dark, color-mix(in oklab, #1553E8 72%, #fff));
     --on-primary: #071033;
     --primary-ink: color-mix(in oklab, var(--school-brand, #1553E8) 38%, #fff);
     --primary-soft: color-mix(in oklab, var(--primary) 14%, var(--panel));

@@ -17,9 +17,9 @@ type Result = { state: 'not_released' } | { state: 'held' } | ({ state: 'ok' } &
 export function ReportCardView({ c, hidePrint = false }: { c: Full; hidePrint?: boolean }) {
   const lines = cardLines(c.subjects, c.grading.bands);
   return (
-    <div className="card receipt report" style={{ maxWidth: 720 }}>
+    <div className="card receipt report w-720">
       <div className="receipt-head">
-        <span style={{ display: 'flex', gap: 12, alignItems: 'center' }}>{c.school.logo_url && <img src={c.school.logo_url} alt="" style={{ height: 44 }} />}<span><strong>{c.school.name}</strong>{c.school.motto && <div className="muted small">{c.school.motto}</div>}</span></span>
+        <span className="brand-line">{c.school.logo_url && <img src={c.school.logo_url} alt="" className="h-44" />}<span><strong>{c.school.name}</strong>{c.school.motto && <div className="muted small">{c.school.motto}</div>}</span></span>
         <span>Report card<br /><span className="muted small">{c.session}, term {c.term}</span></span>
       </div>
       <p><strong>{c.student.name}</strong> | {c.student.class} | Admission number {c.student.admission_no}</p>
@@ -88,11 +88,11 @@ export function ResultsPage() {
   if (kids.length === 0) return <div className="card"><p>No pupil is linked to your account yet. Please ask the school.</p></div>;
   if (!term) return <div className="card"><p>The school has not set the current term yet.</p></div>;
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div className="stack-12">
       {(() => { const all = [term, ...past.filter((p) => p.session !== term.session || p.term !== term.term)]; return all.length > 1 && (
-        <select aria-label="Term" value={`${term.session}|${term.term}`} onChange={(e) => { const [ss, t] = e.target.value.split('|'); setTerm({ session: ss, term: Number(t) }); }} style={{ maxWidth: 320 }}>
+        <select aria-label="Term" value={`${term.session}|${term.term}`} onChange={(e) => { const [ss, t] = e.target.value.split('|'); setTerm({ session: ss, term: Number(t) }); }} className="w-320">
           {all.map((p) => <option key={`${p.session}|${p.term}`} value={`${p.session}|${p.term}`}>{p.session}, term {p.term}{current && p.session === current.session && p.term === current.term ? ' (this term)' : ''}</option>)}</select>); })()}
-      {kids.length > 1 && <select aria-label="Child" value={kidId} onChange={(e) => setKidId(e.target.value)} style={{ maxWidth: 320 }}>{kids.map((k) => <option key={k.id} value={k.id}>{k.full_name}</option>)}</select>}
+      {kids.length > 1 && <select aria-label="Child" value={kidId} onChange={(e) => setKidId(e.target.value)} className="w-320">{kids.map((k) => <option key={k.id} value={k.id}>{k.full_name}</option>)}</select>}
       {res === 'loading' && <p>Loading...</p>}
       {res === 'error' && <div className="card"><p className="error">We could not load the report card. Please try again.</p></div>}
       {res && typeof res === 'object' && res.state === 'not_released' && <div className="card"><p>The school has not released this term's results yet.</p></div>}

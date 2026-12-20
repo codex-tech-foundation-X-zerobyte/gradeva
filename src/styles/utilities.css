@@ -1,0 +1,54 @@
+/* Small single-purpose helpers, so screens never need inline style={{}} for spacing and alignment.
+   Generated from real usage and kept short on purpose: if a screen needs more, give it a named class in screens.css. */
+@layer utilities {
+  .ai-end { align-items:flex-end; }
+  .ai-start { align-items:flex-start; }
+  .between { justify-content:space-between; }
+  .flex-1 { flex:1; }
+  .fw-600 { font-weight:600; }
+  .jc-center { justify-content:center; }
+  .jc-end { justify-content:flex-end; }
+  .m-0 { margin:0; }
+  .mb-0 { margin-bottom:0px; }
+  .mb-12 { margin-bottom:12px; }
+  .mb-16 { margin-bottom:16px; }
+  .mr-8 { margin-right:8px; }
+  .mt-0 { margin-top:0px; }
+  .mt-6 { margin-top:6px; }
+  .mt-8 { margin-top:8px; }
+  .mt-12 { margin-top:12px; }
+  .mt-16 { margin-top:16px; }
+  .my-6 { margin:6px 0; }
+  .my-8 { margin:8px 0; }
+  .my-10 { margin:10px 0; }
+  .my-12 { margin:12px 0; }
+  .my-16 { margin:16px 0; }
+  .pointer { cursor:pointer; }
+  .py-12 { padding:12px 0; }
+  .scroll-x { overflow-x:auto; }
+  .stack-12 { display:grid; gap:12px; }
+  .stack-16 { display:grid; gap:16px; }
+  .ta-center { text-align:center; }
+  .w-90 { max-width:90px; }
+  .w-180 { max-width:180px; }
+  .w-190 { max-width:190px; }
+  .w-200 { max-width:200px; }
+  .w-220 { max-width:220px; }
+  .w-240 { max-width:240px; }
+  .w-260 { max-width:260px; }
+  .w-320 { max-width:320px; }
+  .w-380 { max-width:380px; }
+  .w-640 { max-width:640px; }
+  .w-680 { max-width:680px; }
+  .w-720 { max-width:720px; }
+  .w-780 { max-width:780px; }
+  .stack-6 { display: grid; gap: 6px; }
+  .gap-0 { gap: 0; } .gap-28 { gap: 28px; } .gap-32 { gap: 32px; }
+  .wd-20 { width: 20px; } .wd-70 { width: 70px; } .half { width: 50%; }
+  .h-44 { height: 44px; } .h-56 { height: 56px; }
+  .minw-190 { min-width: 190px; } .minw-220 { min-width: 220px; } .minw-260 { min-width: 260px; }
+  .fw-700 { font-weight: 700; }
+  .d-block { display: block; }
+  .not-allowed { cursor: not-allowed; }
+  .dim { opacity: .7; }
+}

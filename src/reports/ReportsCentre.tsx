@@ -95,21 +95,21 @@ export function ReportsCentre({ role }: { role: string }) {
 
   return (
     <div>
-      <div className="two-col no-print" style={{ marginTop: 0, gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))' }}>
+      <div className="two-col no-print auto-fit">
         {groups.map((g) => (
           <section key={g.group} className="card"><h3>{g.group}</h3>
-            {g.items.map((i) => <p key={i.id} style={{ margin: '6px 0' }}><button className="linkish" aria-pressed={open === i.id} style={open === i.id ? { textDecoration: 'none', fontWeight: 700 } : undefined} onClick={() => setOpen(i.id)}>{i.label}</button></p>)}
+            {g.items.map((i) => <p key={i.id} className="my-6"><button className="linkish" aria-pressed={open === i.id} style={open === i.id ? { textDecoration: 'none', fontWeight: 700 } : undefined} onClick={() => setOpen(i.id)}>{i.label}</button></p>)}
           </section>
         ))}
       </div>
       {item && (
-        <div style={{ marginTop: 16 }}>
+        <div className="mt-16">
           <div className="row no-print">
-            {item.classFilter && <select aria-label="Class" value={f.className} onChange={(e) => setF({ ...f, className: e.target.value })} style={{ maxWidth: 220 }}><option value="">All classes</option>{classes.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}</select>}
-            {item.passFilter && <label>Pass mark<input aria-label="Pass mark" inputMode="numeric" value={f.passMark} onChange={(e) => setF({ ...f, passMark: e.target.value.replace(/\D/g, '').slice(0, 3) })} style={{ maxWidth: 90 }} /></label>}
-            {item.ruleFilter && <><label>Pass mark<input aria-label="Pass mark" inputMode="numeric" value={f.passMark} onChange={(e) => setF({ ...f, passMark: e.target.value.replace(/\D/g, '').slice(0, 3) })} style={{ maxWidth: 90 }} /></label><label className="check"><input type="checkbox" checked={f.core} onChange={(e) => setF({ ...f, core: e.target.checked })} />Must also pass English and Maths</label></>}
-            {item.dayFilter && <input aria-label="Day" type="date" value={f.day} max={localDate()} onChange={(e) => e.target.value && setF({ ...f, day: e.target.value })} style={{ maxWidth: 190 }} />}
-            {item.rangeFilter && <><input aria-label="From" type="date" value={f.from} max={f.to} onChange={(e) => e.target.value && setF({ ...f, from: e.target.value })} style={{ maxWidth: 190 }} /><input aria-label="To" type="date" value={f.to} min={f.from} max={localDate()} onChange={(e) => e.target.value && setF({ ...f, to: e.target.value })} style={{ maxWidth: 190 }} /></>}
+            {item.classFilter && <select aria-label="Class" value={f.className} onChange={(e) => setF({ ...f, className: e.target.value })} className="w-220"><option value="">All classes</option>{classes.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}</select>}
+            {item.passFilter && <label>Pass mark<input aria-label="Pass mark" inputMode="numeric" value={f.passMark} onChange={(e) => setF({ ...f, passMark: e.target.value.replace(/\D/g, '').slice(0, 3) })} className="w-90" /></label>}
+            {item.ruleFilter && <><label>Pass mark<input aria-label="Pass mark" inputMode="numeric" value={f.passMark} onChange={(e) => setF({ ...f, passMark: e.target.value.replace(/\D/g, '').slice(0, 3) })} className="w-90" /></label><label className="check"><input type="checkbox" checked={f.core} onChange={(e) => setF({ ...f, core: e.target.checked })} />Must also pass English and Maths</label></>}
+            {item.dayFilter && <input aria-label="Day" type="date" value={f.day} max={localDate()} onChange={(e) => e.target.value && setF({ ...f, day: e.target.value })} className="w-190" />}
+            {item.rangeFilter && <><input aria-label="From" type="date" value={f.from} max={f.to} onChange={(e) => e.target.value && setF({ ...f, from: e.target.value })} className="w-190" /><input aria-label="To" type="date" value={f.to} min={f.from} max={localDate()} onChange={(e) => e.target.value && setF({ ...f, to: e.target.value })} className="w-190" /></>}
             {typeof report === 'object' && report && <><button className="btn primary" onClick={() => window.print()}>Print</button><button className="btn" onClick={() => download(report)}>Download CSV</button></>}
           </div>
           {error && <p role="alert" className="error">{error}</p>}

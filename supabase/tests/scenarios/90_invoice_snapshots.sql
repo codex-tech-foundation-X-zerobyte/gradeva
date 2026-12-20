@@ -8,9 +8,9 @@ update schools set current_session='2026/2027', current_term=1 where id = :'S';
 insert into classes(id,school_id,name,section) values ('20000000-0000-0000-0000-000000000005',:'S','Nursery 1','nursery');
 insert into fee_items(school_id,name,section,amount,session,term,required) values
   (:'S','Tuition','primary',45000,'2026/2027',1,true),(:'S','Books','primary',8000,'2026/2027',1,true),(:'S','Uniform','primary',12000,'2026/2027',1,false);
-\echo === 1 before issuing, the amount owed follows today's fees: 45000 + 8000 = 53000
+\echo === 1 before issuing, the amount owed follows today’s fees: 45000 + 8000 = 53000
 select student_due(:'AM','2026/2027',1) as due_live;
-\echo === 2 the bursar issues the term's invoices: both pupils, every fee line stored, optional uniform kept but not charged
+\echo === 2 the bursar issues the term’s invoices: both pupils, every fee line stored, optional uniform kept but not charged
 set role authenticated; select set_config('request.jwt.claim.sub',:'BUR',false) \gset
 select * from issue_invoices(:'S', false);
 reset role; select class_name, gross, jsonb_array_length(lines) as lines from invoice_snapshots order by student_id;

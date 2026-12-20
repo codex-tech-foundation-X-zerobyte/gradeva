@@ -3,6 +3,7 @@
 # Scenarios print what happened (rows, and the ERROR lines that SHOULD appear). Read them: each section says what to expect.
 # Usage: bash scripts/db-test.sh [scenario-number-prefix]     e.g.  bash scripts/db-test.sh 50
 set -u
+OUT=/tmp/dbtest.out; : > "$OUT"   # scenarios can raise "ASSERT FAILED: ..."; any such line fails the whole run
 cd "$(dirname "$0")/.."
 BIN="$(python3 -c 'import pgserver,os;print(os.path.join(os.path.dirname(pgserver.__file__),"pginstall","bin"))')"
 export PATH="$PATH:$BIN" PGHOST=/tmp/pgdata PGUSER=postgres
@@ -23,5 +24,8 @@ for s in supabase/tests/scenarios/[1-9]*.sql; do
   echo; echo "== $n"; fresh >/dev/null
   # scenarios 10 to 60 (except 40) start from the shared seed; 40 builds its own demo school
   if [[ "$n" == 40* ]]; then cat "$s" | sed 's/^/ /' >/dev/null; (cat supabase/tests/scenarios/00_seed.sql "$s") | psql postgres 2>&1; else (cat supabase/tests/scenarios/00_seed.sql "$s") | psql postgres 2>&1; fi \
-    | grep -v "NOTICE\|^SET\|^RESET\|^INSERT\|set_config\|^(1 row)\|^$\|^-----\|CONTEXT"
+    | grep -v "NOTICE\|^SET\|^RESET\|^INSERT\|set_config\|^(1 row)\|^$\|^-----\|CONTEXT" | tee -a "$OUT"
 done
+# a syntax error is never an expected refusal: it means a scenario itself is broken and its checks did not run
+if grep -q "ASSERT FAILED\|syntax error" "$OUT"; then echo; echo "FAILED:"; grep "ASSERT FAILED\|syntax error" "$OUT"; exit 1; fi
+echo; echo "all scenarios ran; no failed assertions"

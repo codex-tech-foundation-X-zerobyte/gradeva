@@ -1,6 +1,6 @@
 # ADR 0001: One design system in cascade layers
 
-**Status:** Accepted, 11 December 2026
+**Status:** Accepted, 13 December 2026
 **Deciders:** Okpala Samuel (owner)
 
 ## Context
@@ -15,6 +15,9 @@ The interface had three stylesheets stacked on each other (`styles.css`, a "soft
 
 ## Consequences
 - Good: one place to change the look; dark mode and school branding come from tokens; menu is scannable and collapsible; money lines up in columns.
-- Cost: screens that still use inline `style={{}}` ignore the system until cleaned up (about 200 remain).
+- Cost: tests must not use inline `style` attributes as selectors (one did, and was changed to a class).
 - Risk: a school with a very light brand colour. `onColor()` picks a readable text colour, and dark mode lightens the colour, but a very pale brand will make a weak button.
-- Follow-up: route-level code-splitting (the bundle is one 1 MB file).
+- Follow-up done in the same change: every route and screen loads on demand (first load is about 30 to 40 percent smaller), and teachers' offline screens are prefetched so the service worker caches them.
+
+## Figma
+There is no Figma file. `docs/design-tokens.json` is the palette, radii, fonts and layout sizes exported in the Tokens Studio format (import it into Figma with the Tokens Studio plugin, themes Light and Dark). It is generated from `src/styles/tokens.css`; if the CSS changes, regenerate it. Colours the CSS derives with `color-mix()` (soft tints, the dark-mode brand colour) are deliberately left out, since Figma should derive them from the action colour the same way.

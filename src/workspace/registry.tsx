@@ -1,34 +1,60 @@
-import type { ReactNode } from 'react';
-import { ADMIN_BUILT, AdminSection } from '../admin/AdminPages';
-import { BursarSection } from '../fees/BursarPages';
-import { ParentSection } from '../fees/ParentPages';
-import { PEOPLE_BUILT, PeopleSection } from '../people/PeoplePages';
+import { lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
+import { ADMIN_BUILT, PEOPLE_BUILT } from './built';
 import type { WorkspaceKey } from '../lib/roles';
-import { SetupWizard } from '../setup/SetupWizard';
-import { PrincipalResults } from '../results/PrincipalPages';
-import { ResultsPage } from '../results/ReportCard';
-import * as Attendance from '../attendance/Pages';
-import { NoticesPage } from '../notices/Pages';
-import { MyClasses, OwnerOverview, PaymentSettings, SchoolAuditLog, SchoolSettings, StaffAndRoles, StudentHome } from '../school/SchoolPages';
-import { BroadsheetPage, PrintReportCards } from '../results/Printing';
-import { FamilyHomework, TeacherHomework } from '../homework/HomeworkPages';
-import { FamilyTimetable, MyTimetable, TimetableEditor } from '../timetable/TimetablePages';
-import { AdmissionsPage } from '../admissions/AdmissionsPage';
-import { Behaviour, Promotion, ReportLayout } from '../results/ReportSuite';
-import { Messages } from '../fees/Messages';
-import { IdCards } from '../idcards/IdCards';
-import { ReportsCentre } from '../reports/ReportsCentre';
-import { ModulesPage } from '../school/ModulesPage';
-import { BirthdaysPage } from '../birthdays/BirthdaysPage';
-import { LessonPlans } from '../staff/LessonPlans';
-import { StaffLeave } from '../staff/StaffLeave';
-import { CbtExams } from '../cbt/CbtExams';
-import { CbtLab } from '../cbt/CbtLab';
-import { EntranceExams } from '../entrance/EntranceExams';
-import { StartTerm } from '../school/StartTerm';
-import { StoragePage } from '../storage/StoragePage';
-import { StaffAttendance } from '../staff/StaffAttendance';
-import { Comments, EnterScores } from '../results/TeacherPages';
+
+/**
+ * Every screen loads on demand, so a parent opening the fees page does not download the proprietor's whole toolkit.
+ * The sidebar and top bar stay on screen while a screen loads (see the Suspense in Workspace).
+ */
+type Props<T> = T extends ComponentType<infer P> ? P : never;
+function screen<M, K extends keyof M>(load: () => Promise<M>, key: K): LazyExoticComponent<ComponentType<Props<M[K]>>> {
+  return lazy(async () => ({ default: (await load())[key] as unknown as ComponentType<Props<M[K]>> }));
+}
+
+const AdminSection = screen(() => import('../admin/AdminPages'), 'AdminSection');
+const BursarSection = screen(() => import('../fees/BursarPages'), 'BursarSection');
+const ParentSection = screen(() => import('../fees/ParentPages'), 'ParentSection');
+const PeopleSection = screen(() => import('../people/PeoplePages'), 'PeopleSection');
+const SetupWizard = screen(() => import('../setup/SetupWizard'), 'SetupWizard');
+const PrincipalResults = screen(() => import('../results/PrincipalPages'), 'PrincipalResults');
+const ResultsPage = screen(() => import('../results/ReportCard'), 'ResultsPage');
+const AttendanceRegister = screen(() => import('../attendance/Pages'), 'Register');
+const AttendanceMyAttendance = screen(() => import('../attendance/Pages'), 'MyAttendance');
+const AttendanceOverview = screen(() => import('../attendance/Pages'), 'Overview');
+const NoticesPage = screen(() => import('../notices/Pages'), 'NoticesPage');
+const MyClasses = screen(() => import('../school/SchoolPages'), 'MyClasses');
+const OwnerOverview = screen(() => import('../school/SchoolPages'), 'OwnerOverview');
+const PaymentSettings = screen(() => import('../school/SchoolPages'), 'PaymentSettings');
+const SchoolAuditLog = screen(() => import('../school/SchoolPages'), 'SchoolAuditLog');
+const SchoolSettings = screen(() => import('../school/SchoolPages'), 'SchoolSettings');
+const StaffAndRoles = screen(() => import('../school/SchoolPages'), 'StaffAndRoles');
+const StudentHome = screen(() => import('../school/SchoolPages'), 'StudentHome');
+const BroadsheetPage = screen(() => import('../results/Printing'), 'BroadsheetPage');
+const PrintReportCards = screen(() => import('../results/Printing'), 'PrintReportCards');
+const FamilyHomework = screen(() => import('../homework/HomeworkPages'), 'FamilyHomework');
+const TeacherHomework = screen(() => import('../homework/HomeworkPages'), 'TeacherHomework');
+const FamilyTimetable = screen(() => import('../timetable/TimetablePages'), 'FamilyTimetable');
+const MyTimetable = screen(() => import('../timetable/TimetablePages'), 'MyTimetable');
+const TimetableEditor = screen(() => import('../timetable/TimetablePages'), 'TimetableEditor');
+const AdmissionsPage = screen(() => import('../admissions/AdmissionsPage'), 'AdmissionsPage');
+const Behaviour = screen(() => import('../results/ReportSuite'), 'Behaviour');
+const Promotion = screen(() => import('../results/ReportSuite'), 'Promotion');
+const ReportLayout = screen(() => import('../results/ReportSuite'), 'ReportLayout');
+const Messages = screen(() => import('../fees/Messages'), 'Messages');
+const IdCards = screen(() => import('../idcards/IdCards'), 'IdCards');
+const ReportsCentre = screen(() => import('../reports/ReportsCentre'), 'ReportsCentre');
+const ModulesPage = screen(() => import('../school/ModulesPage'), 'ModulesPage');
+const BirthdaysPage = screen(() => import('../birthdays/BirthdaysPage'), 'BirthdaysPage');
+const LessonPlans = screen(() => import('../staff/LessonPlans'), 'LessonPlans');
+const StaffLeave = screen(() => import('../staff/StaffLeave'), 'StaffLeave');
+const CbtExams = screen(() => import('../cbt/CbtExams'), 'CbtExams');
+const CbtLab = screen(() => import('../cbt/CbtLab'), 'CbtLab');
+const EntranceExams = screen(() => import('../entrance/EntranceExams'), 'EntranceExams');
+const StartTerm = screen(() => import('../school/StartTerm'), 'StartTerm');
+const StoragePage = screen(() => import('../storage/StoragePage'), 'StoragePage');
+const StaffAttendance = screen(() => import('../staff/StaffAttendance'), 'StaffAttendance');
+const Comments = screen(() => import('../results/TeacherPages'), 'Comments');
+const EnterScores = screen(() => import('../results/TeacherPages'), 'EnterScores');
 
 const BURSAR = ['Fees overview', 'Awaiting confirmation', 'Bank reconciliation', 'Record payment', 'Debtors', 'Discounts and carry-forward', 'Instalments', 'Invoices', 'Daily collection', 'Receipts', 'Fee structure'];
 const PARENT = ['Home', 'Fees', 'Receipts'];
@@ -64,9 +90,9 @@ export function renderSection(key: WorkspaceKey, section: string): ReactNode | n
   if (section === 'Timetable') { if (key === 'owner' || key === 'principal') return <TimetableEditor />; if (key === 'teacher') return <MyTimetable />; if (key === 'parent' || key === 'student') return <FamilyTimetable />; }
   if (section === 'Homework') { if (key === 'teacher') return <TeacherHomework />; if (key === 'parent' || key === 'student') return <FamilyHomework />; }
   if (section === 'Attendance') {
-    if (key === 'teacher') return <Attendance.Register />;
-    if (key === 'parent' || key === 'student') return <Attendance.MyAttendance />;
-    if (key === 'owner' || key === 'principal' || key === 'registrar') return <Attendance.Overview />;
+    if (key === 'teacher') return <AttendanceRegister />;
+    if (key === 'parent' || key === 'student') return <AttendanceMyAttendance />;
+    if (key === 'owner' || key === 'principal' || key === 'registrar') return <AttendanceOverview />;
   }
   if (section === 'Reports' && ['owner', 'principal', 'bursar', 'registrar'].includes(key)) return <ReportsCentre role={key} />;
   if (section === 'ID cards' && (key === 'owner' || key === 'registrar')) return <IdCards />;
@@ -82,4 +108,16 @@ export function renderSection(key: WorkspaceKey, section: string): ReactNode | n
   if (section === 'Modules' && key === 'owner') return <ModulesPage />;
   if (section === 'Notices') return <NoticesPage canWrite={key === 'registrar' || key === 'principal'} />;
   return null;
+}
+
+/**
+ * Teachers can work with no internet (scores, attendance and class lists), so their screens are fetched ahead of time.
+ * The service worker caches every file the page asks for, which keeps these screens available offline even if the
+ * teacher never opened them while online.
+ */
+export function warmOfflineScreens(key: WorkspaceKey): void {
+  if (key !== 'teacher') return;
+  void import('../results/TeacherPages');
+  void import('../attendance/Pages');
+  void import('../school/SchoolPages');
 }

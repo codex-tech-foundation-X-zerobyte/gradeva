@@ -70,13 +70,12 @@ export function Messages() {
 
   return (
     <div>
-      <div className="row" role="group" aria-label="Who to remind" style={{ gap: 0, marginBottom: 12 }}>
-        {AUDIENCES.map((a, i) => (
-          <button key={a.key} className={audience === a.key ? 'btn primary' : 'btn'} aria-pressed={audience === a.key} onClick={() => pick(a.key)}
-            style={{ borderRadius: i === 0 ? '12px 0 0 12px' : i === AUDIENCES.length - 1 ? '0 12px 12px 0' : 0, marginLeft: i === 0 ? 0 : -1 }}>{a.label} ({lists[a.key].length})</button>
+      <div className="row segmented" role="group" aria-label="Who to remind">
+        {AUDIENCES.map((a) => (
+          <button key={a.key} className={audience === a.key ? 'btn primary' : 'btn'} aria-pressed={audience === a.key} onClick={() => pick(a.key)}>{a.label} ({lists[a.key].length})</button>
         ))}
       </div>
-      <div className="two-col" style={{ marginTop: 0 }}>
+      <div className="two-col mt-0">
         <div className="card"><h3>Remind in the app</h3>
           {!hasPlan && <p className="muted small">This term has no payment plan, so "Overdue now" means everyone with a balance.</p>}
           <label htmlFor="rm">Message</label><textarea id="rm" rows={4} maxLength={500} value={text} onChange={(e) => { setText(e.target.value); setEdited(true); }} />
@@ -90,7 +89,7 @@ export function Messages() {
           <p><span className="dot warn" />Email: coming later</p>
           <p><span className="dot warn" />WhatsApp sent automatically: coming later. Meta charges for each message.</p></div>
       </div>
-      <div className="card" style={{ marginTop: 16 }}><h3>Remind on WhatsApp</h3>
+      <div className="card mt-16"><h3>Remind on WhatsApp</h3>
         <table className="table"><thead><tr><th>Pupil</th><th>Overdue now</th><th>Next part due</th><th>Balance</th><th /></tr></thead><tbody>
           {rows.map((r) => { const kid = kidOf(r.id); if (!kid) return null; const phone = kid.parents[0]?.phone; const msg = messageFor(r); return (
             <tr key={r.id}><td>{kid.full_name}<div className="muted small">{kid.class_name}</div></td>
@@ -98,7 +97,7 @@ export function Messages() {
               <td>{phone ? <a className="btn primary" href={whatsappLink(phone, msg)} target="_blank" rel="noopener noreferrer" onClick={() => opened(kid.id, msg)}>Open WhatsApp</a> : <span className="muted small">No phone number</span>}</td></tr>); })}
           {rows.length === 0 && <tr><td colSpan={5}>{audience === 'soon' ? 'Nobody has a part due in the next 7 days.' : audience === 'overdue' ? 'Nobody is overdue.' : 'Nobody owes fees.'}</td></tr>}</tbody></table>
         <p className="muted small">Pupils who left are included, so unpaid fees stay in view.</p></div>
-      <div className="card" style={{ marginTop: 16 }}><h3>Sent so far</h3>
+      <div className="card mt-16"><h3>Sent so far</h3>
         <table className="table"><thead><tr><th>When</th><th>Pupil</th><th>Channel</th></tr></thead><tbody>
           {log.map((l) => <tr key={l.id}><td>{new Date(l.created_at).toLocaleString('en-GB')}</td><td>{nameOf(l.student_id)}</td><td>{l.channel === 'app' ? 'In the app' : 'WhatsApp link opened'}</td></tr>)}
           {log.length === 0 && <tr><td colSpan={3}>Nothing sent yet.</td></tr>}</tbody></table>

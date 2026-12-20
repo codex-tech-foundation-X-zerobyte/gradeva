@@ -39,7 +39,7 @@ export function AuthShell({ title, subtitle, children, dark = false }: { title: 
           <h2>{school ? `Welcome to ${school.name}` : 'School management made simple.'}</h2>
           <p>Fees, results, attendance and parents in one place.</p>
         </div>
-        <p className="small muted" style={{ margin: 0 }}>{school ? 'Powered by Gradeva' : 'Built for small private schools in Nigeria'}</p>
+        <p className="small muted m-0">{school ? 'Powered by Gradeva' : 'Built for small private schools in Nigeria'}</p>
       </aside>
       <main className="auth-main">
         <div className="corner"><ThemeToggle /></div>

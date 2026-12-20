@@ -103,6 +103,17 @@ export function totals(rows: Balance[]) {
 
 export const debtorsList = (rows: Balance[]): Balance[] => rows.filter((r) => r.balance > 0).sort((a, b) => b.balance - a.balance);
 
+/** The debtors a bursar is looking for: by pupil name, parent name or parent phone (digits only, so 0803 123 4567 finds 08031234567), and by class. */
+export function filterDebtors(list: Balance[], kids: { id: string; full_name: string; class_name: string | null; parents: { full_name: string; phone: string }[] }[], query: string, className: string): Balance[] {
+  const q = query.trim().toLowerCase(); const digits = q.replace(/\D/g, '');
+  return list.filter((r) => {
+    const k = kids.find((x) => x.id === r.id); if (!k) return false;
+    if (className && (k.class_name ?? '') !== className) return false;
+    if (!q) return true;
+    return k.full_name.toLowerCase().includes(q) || k.parents.some((p) => p.full_name.toLowerCase().includes(q) || (digits.length >= 3 && p.phone.replace(/\D/g, '').includes(digits)));
+  });
+}
+
 /** "25,000", "25000" and "₦25,000" all mean 25000. Decimals, zero and text are rejected. */
 export function parseAmount(input: string): number | null {
   const cleaned = input.replace(/[₦,\s]/g, '');

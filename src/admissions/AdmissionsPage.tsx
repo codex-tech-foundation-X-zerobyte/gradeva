@@ -57,14 +57,14 @@ export function AdmissionsPage() {
   async function remove(id: string) { const { error } = await supabase.from('applications').delete().eq('id', id); if (error) setErr('Could not delete.'); else load(); }
   const shown = rows.filter((r) => filter === 'all' || r.status === 'new' || r.status === 'waitlist');
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-16">
       <section className="card"><h3>Online admission</h3>
         <p><span className={`dot ${open ? 'ok' : 'warn'}`} />{open ? 'Parents can apply online.' : 'Applications are switched off. Parents cannot apply.'}</p>
         <div className="row"><button className="btn" onClick={toggle}>{open ? 'Stop taking applications' : 'Start taking applications'}</button></div>
         {open && <p className="muted small">Share this link: <strong>{link}</strong></p>}
         <p className="muted small">Applicants' details are private to your school. Delete an application once you no longer need it.</p></section>
-      <section className="card"><div className="row"><h3 style={{ margin: 0 }}>Applicants</h3>
-        <select aria-label="Show" value={filter} onChange={(e) => setFilter(e.target.value as 'open' | 'all')} style={{ maxWidth: 200 }}><option value="open">Needs a decision</option><option value="all">Everyone</option></select></div>
+      <section className="card"><div className="row"><h3 className="m-0">Applicants</h3>
+        <select aria-label="Show" value={filter} onChange={(e) => setFilter(e.target.value as 'open' | 'all')} className="w-200"><option value="open">Needs a decision</option><option value="all">Everyone</option></select></div>
         {shown.length === 0 ? <p className="muted">No applications here.</p> : (
           <table className="table"><thead><tr><th>Child</th><th>Class</th><th>Parent</th><th>Status</th><th /></tr></thead><tbody>
             {shown.map((a) => (<tr key={a.id}>
@@ -72,7 +72,7 @@ export function AdmissionsPage() {
               <td>{a.class_wanted}</td><td>{a.parent_name}<div className="muted small"><a href={`tel:+${a.parent_phone}`}>0{a.parent_phone.slice(3)}</a></div></td>
               <td><span className={`dot ${STATUS_DOT[a.status]}`} />{STATUS_WORD[a.status]}</td>
               <td>{a.status === 'admitted' ? <span className="muted small">In Students</span> : admitting === a.id ? (
-                <div style={{ display: 'grid', gap: 6, minWidth: 190 }}>
+                <div className="stack-6 minw-190">
                   <select aria-label="Class to admit to" value={cls} onChange={(e) => setCls(e.target.value)}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
                   <input aria-label="Admission number" value={adm} onChange={(e) => setAdm(e.target.value)} />
                   <label className="check"><input type="checkbox" checked={withLogin} onChange={(e) => setWithLogin(e.target.checked)} />Create the parent's login</label>

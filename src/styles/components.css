@@ -25,7 +25,7 @@
   .card { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 20px 22px; min-width: 0; }
   .card > h2:first-child, .card > h3:first-child { font-size: 1.0625rem; margin-bottom: 14px; }
   .card > :last-child { margin-bottom: 0; }
-  .card:has(> .table) { overflow-x: auto; }
+  .card:has(table) { overflow-x: auto; }
   .card.item { padding: 16px 22px; }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
   .two-col.wide-left { grid-template-columns: 1.3fr 1fr; }
@@ -65,7 +65,7 @@
   .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: .875rem; font-weight: 650; color: var(--primary-ink); margin: 0 0 10px; }
   .eyebrow::before { content: ''; width: 22px; height: 3px; border-radius: 2px; background: var(--marker); }
   .eyebrow.dark { color: #fff; }
-  .choose { display: grid; gap: 10px; margin: 18px 0; }
+  .choose { display: grid; gap: 10px; margin: 18px 0; padding: 0; list-style: none; }
   .choose a, .choose .demo-pick {
     display: grid; gap: 2px; width: 100%; text-align: left; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: var(--r-lg);
     background: var(--panel); color: var(--ink); text-decoration: none; font: inherit; transition: border-color .12s, background-color .12s;
@@ -77,7 +77,7 @@
   .bubble { background: var(--panel-2); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 10px 14px; max-width: 85%; }
   .bubble.me { background: var(--primary-soft); border-color: var(--primary-line); margin-left: auto; }
   .stepper { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .stepper button { min-height: 38px; padding: 0 14px; border: 1px solid var(--rule-2); background: var(--panel); border-radius: 999px; font-size: .875rem; font-weight: 600; color: var(--ink-2); }
+  .stepper button { min-height: 38px; padding: 0 14px; border: 1px solid var(--rule-2); background: var(--panel); border-radius: var(--r-md); font-size: .875rem; font-weight: 600; color: var(--ink-2); }
   .stepper button.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
   .stepper button:disabled { opacity: .5; cursor: not-allowed; }
   .step-nav { display: flex; justify-content: space-between; margin-top: 24px; }
@@ -88,3 +88,37 @@
   .install { display: grid; gap: 8px; margin-top: 12px; }
   .install .btn { width: 100%; }
 }
+
+/* On a phone, list tables (marked data-stack by components/stackTables) read as one card per row instead of scrolling sideways. */
+@media screen and (max-width: 640px) {
+  .table[data-stack], .table[data-stack] tbody { display: block; }
+  .table[data-stack] thead { display: none; }
+  .table[data-stack] tbody tr { display: block; margin: 0 0 10px; padding: 2px 14px; border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--panel); }
+  .table[data-stack] tbody tr:hover td { background: transparent; }
+  .table[data-stack] td { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--rule); text-align: right; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+  .table[data-stack] tbody tr:last-child td { border-bottom: 1px solid var(--rule); }
+  .table[data-stack] td:last-child, .table[data-stack] tbody tr:last-child td:last-child { border-bottom: 0; }
+  .table[data-stack] td::before { content: attr(data-label); flex: none; max-width: 45%; color: var(--ink-3); font-size: .8125rem; font-weight: 600; text-align: left; }
+  .table[data-stack] td:first-child { display: block; padding: 12px 0 10px; text-align: left; font-size: 1rem; font-weight: 650; }
+  .table[data-stack] td:first-child::before, .table[data-stack] td[data-label='']::before { content: none; }
+  .table[data-stack] td[data-label=''] { justify-content: flex-start; flex-wrap: wrap; gap: 8px; text-align: left; }
+  .table[data-stack] tr[data-message] { border: 0; padding: 0; background: none; margin: 0; }
+  .table[data-stack] tr[data-message] td { display: block; text-align: left; border: 0; font-weight: 400; }
+  .table[data-stack] tr[data-message] td::before { content: none; }
+}
+
+/* A long button label wraps on a phone instead of running past the edge of its card. */
+@media screen and (max-width: 640px) {
+  .btn { white-space: normal; max-width: 100%; padding-block: 8px; line-height: 1.25; text-align: center; }
+}
+
+/* A table cell must stay a table cell. Putting the flex .row on a td made it a flex box, which broke the row's alignment (dividers out of line,
+   buttons wrapping under each other). The same look comes from inline spacing, and nowrap keeps a short set of buttons on one line. */
+td.row, th.row { display: table-cell; }
+td.row > *, th.row > * { margin: 0 8px 6px 0; vertical-align: middle; }
+td.row.jc-end, th.row.jc-end { text-align: right; }
+td.row.jc-end > *, th.row.jc-end > * { margin: 0 0 6px 8px; }
+td.nowrap { white-space: nowrap; }
+td.row > *:last-child { margin-right: 0; }
+td.row.jc-end > *:last-child { margin-right: 0; }
+@media screen and (max-width: 640px) { td.nowrap .btn { padding-inline: 11px; min-height: 38px; } td.nowrap > * { margin-right: 6px; } td.nowrap > *:last-child { margin-right: 0; } }

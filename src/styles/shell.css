@@ -60,6 +60,7 @@
   }
   .topbar-where { min-width: 0; display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: .875rem; }
   .topbar-where strong { color: var(--ink-2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-where span { flex: none; white-space: nowrap; } /* a long school name gives way, the role never wraps under it */
   .topbar-spacer { flex: 1; }
   .icon-btn {
     position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid transparent; border-radius: var(--r-md);

@@ -42,27 +42,27 @@ export function PupilDocuments({ schoolId, studentId, pupilName }: { schoolId: s
   async function open(d: PupilDoc) { const url = await signedUrl(d.path); if (url) window.open(url, '_blank', 'noopener,noreferrer'); else setError('Could not open that file.'); }
 
   return (
-    <div className="card" style={{ marginTop: 12 }}>
+    <div className="card mt-12">
       <h3>Photo and documents</h3>
       {full && <p className="notice" role="alert"><strong>Your school has used all its storage.</strong> Delete files you no longer need, or buy a storage pack under Storage and AI. Nothing already uploaded is lost.</p>}
-      <div className="row" style={{ alignItems: 'flex-start' }}>
+      <div className="row ai-start">
         <div>
-          <div className="avatar" style={{ width: 96, height: 120, borderRadius: 16, overflow: 'hidden', display: 'grid', placeItems: 'center' }} aria-label={`Photo of ${pupilName}`}>
-            {photoSrc ? <img src={photoSrc} alt={`${pupilName}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span>{pupilName.slice(0, 1).toUpperCase()}</span>}
+          <div className="avatar photo-box" aria-label={`Photo of ${pupilName}`}>
+            {photoSrc ? <img src={photoSrc} alt={`${pupilName}`} /> : <span>{pupilName.slice(0, 1).toUpperCase()}</span>}
           </div>
-          <label className="btn" style={{ display: 'inline-block', marginTop: 8, cursor: full ? 'not-allowed' : 'pointer' }}>{photo ? 'Replace photo' : 'Upload photo'}
-            <input type="file" aria-label="Photo file" accept="image/jpeg,image/png" disabled={busy || full} style={{ display: 'none' }} onChange={(e) => send(e.target.files?.[0], 'photo', e.target)} /></label>
+          <label className={full ? 'btn mt-8 not-allowed' : 'btn mt-8 pointer'}>{photo ? 'Replace photo' : 'Upload photo'}
+            <input type="file" aria-label="Photo file" accept="image/jpeg,image/png" disabled={busy || full} hidden onChange={(e) => send(e.target.files?.[0], 'photo', e.target)} /></label>
           <p className="muted small">JPG or PNG, up to 2 MB. Shown on the ID card.</p>
         </div>
-        <div style={{ flex: 1, minWidth: 260 }}>
+        <div className="flex-1 minw-260">
           <table className="table"><tbody>
             {others.map((d) => (
               <tr key={d.id}><td><strong>{kindLabel(d.kind)}</strong><div className="muted small">{d.file_name} · {formatBytes(d.size_bytes)} · added {new Date(d.created_at).toLocaleDateString('en-GB')}</div></td>
-                <td className="row" style={{ justifyContent: 'flex-end' }}><button className="btn" onClick={() => open(d)} aria-label={`Download ${d.file_name}`}>Download</button><button className="btn" onClick={() => remove(d)} aria-label={`Delete ${d.file_name}`}>Delete</button></td></tr>
+                <td className="row jc-end"><button className="btn" onClick={() => open(d)} aria-label={`Download ${d.file_name}`}>Download</button><button className="btn" onClick={() => remove(d)} aria-label={`Delete ${d.file_name}`}>Delete</button></td></tr>
             ))}
             {others.length === 0 && <tr><td>No documents yet.</td></tr>}
           </tbody></table>
-          <div className="row" style={{ alignItems: 'flex-end' }}>
+          <div className="row ai-end">
             <label>Type<select aria-label="Document type" value={kind} onChange={(e) => setKind(e.target.value as DocKind)}>{DOC_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}</select></label>
             <label>File<input type="file" aria-label="Document file" accept="application/pdf,image/jpeg,image/png" disabled={busy || full} onChange={(e) => send(e.target.files?.[0], kind, e.target)} /></label>
           </div>

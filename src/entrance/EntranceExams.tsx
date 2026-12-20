@@ -6,7 +6,6 @@ import { Err } from '../setup/shared';
 import { EntranceCandidates } from './EntranceCandidates';
 import { EntranceResults } from './EntranceResults';
 import { suggestPrefix, validPrefix } from './logic';
-import '../cbt/cbt.css';
 
 export interface EntranceExam extends Exam { class_label: string; pass_mark: number; instructions: string | null; number_prefix: string }
 const COLS = 'id,kind,class_id,subject,title,minutes,shuffle,code,state,scheduled_for,sent_target,sent_at,class_label,pass_mark,instructions,number_prefix';
@@ -29,7 +28,7 @@ export function EntranceExams({ role }: { role: string }) {
   if (current) return <ExamTabs exam={current} role={role} back={() => { setOpen(null); load(); }} reload={load} />;
   return (
     <div>
-      <section className="card"><div className="row" style={{ justifyContent: 'space-between' }}><h3 style={{ margin: 0 }}>Entrance exams</h3><button className="btn primary" onClick={() => setCreating(!creating)}>New entrance exam</button></div>
+      <section className="card"><div className="row between"><h3 className="m-0">Entrance exams</h3><button className="btn primary" onClick={() => setCreating(!creating)}>New entrance exam</button></div>
         <table className="table"><thead><tr><th>Exam</th><th>Class applying for</th><th>When</th><th>Pass mark</th><th>Status</th><th /></tr></thead><tbody>
           {exams.map((x) => <tr key={x.id}><td><strong>{x.title}</strong></td><td>{x.class_label}</td><td>{when(x.scheduled_for)}</td><td>{x.pass_mark}%</td><td><span className={`dot ${DOT[x.state]}`} />{WORD[x.state]}</td><td><button className="btn" aria-label={`Open ${x.title}`} onClick={() => setOpen(x.id)}>Open</button></td></tr>)}
           {exams.length === 0 && <tr><td colSpan={6}>No entrance exams yet. Press New entrance exam.</td></tr>}
@@ -67,7 +66,7 @@ function ExamForm({ exam, onSaved }: { exam?: EntranceExam; onSaved: (id: string
     onSaved((r.data as { id: string }).id);
   }
   return (
-    <section className="card" style={{ marginTop: 16 }}><h3>{exam ? 'Settings' : 'New entrance exam'}</h3>
+    <section className="card mt-16"><h3>{exam ? 'Settings' : 'New entrance exam'}</h3>
       <label htmlFor="ee-title">Name of the exam</label><input id="ee-title" value={f.title} maxLength={100} disabled={locked} onChange={(e) => setF({ ...f, title: e.target.value })} />
       <div className="two"><div><label htmlFor="ee-class">Class they are applying for</label><input id="ee-class" value={f.label} maxLength={40} disabled={locked} onChange={(e) => setF({ ...f, label: e.target.value })} /></div>
         <div><label htmlFor="ee-when">Day and time</label><input id="ee-when" type="datetime-local" value={f.when} disabled={locked} onChange={(e) => setF({ ...f, when: e.target.value })} /></div></div>
@@ -89,7 +88,7 @@ function ExamTabs({ exam, role, back, reload }: { exam: EntranceExam; role: stri
   return (
     <div>
       <div className="row" role="tablist" aria-label="Entrance exam">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'btn primary' : 'btn'} onClick={() => setTab(k)}>{l}</button>)}</div>
-      {tab === 'settings' && <><div className="row" style={{ marginTop: 12 }}><button className="btn" onClick={back}>All entrance exams</button><strong>{exam.title}</strong></div><ExamForm exam={exam} onSaved={() => reload()} /></>}
+      {tab === 'settings' && <><div className="row mt-12"><button className="btn" onClick={back}>All entrance exams</button><strong>{exam.title}</strong></div><ExamForm exam={exam} onSaved={() => reload()} /></>}
       {tab === 'run' && <ExamScreen exam={exam} className={exam.class_label} back={back} reload={reload} />}
       {tab === 'candidates' && <EntranceCandidates exam={exam} />}
       {tab === 'results' && <EntranceResults exam={exam} role={role} />}

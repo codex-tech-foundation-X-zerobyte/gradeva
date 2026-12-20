@@ -28,7 +28,7 @@ export function SetupWizard() {
     return data as SchoolRow;
   }, [school]);
 
-  useEffect(() => { load().then((r) => r && setStep(Math.min(Math.max(r.setup_step - 1, 0), STEPS.length - 1))); }, [load]);
+  useEffect(() => { load().then((r) => r && setStep(Math.min(Math.max((Number(r.setup_step) || 1) - 1, 0), STEPS.length - 1))); }, [load]);
 
   if (!row) return <p>Loading...</p>;
   const { Component, title } = STEPS[step];

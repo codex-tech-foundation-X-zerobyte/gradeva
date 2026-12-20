@@ -23,8 +23,8 @@ export function PolicyNotice() {
           <button type="button" className="linkish" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Hide details' : 'What changed'}</button></p>
         {more && (
           <>
-            <p className="muted" style={{ marginTop: 6 }}>{latest?.note}</p>
-            <p className="small" style={{ marginTop: 6 }}>{DOCS.map((d, i) => <span key={d.title}>{i > 0 && ' · '}<Link to={`/legal/${toPath(d.title)}`}>{d.title}</Link></span>)}
+            <p className="muted mt-6">{latest?.note}</p>
+            <p className="small mt-6">{DOCS.map((d, i) => <span key={d.title}>{i > 0 && ' · '}<Link to={`/legal/${toPath(d.title)}`}>{d.title}</Link></span>)}
               <span className="muted"> · {COMPANY.product} is built by {COMPANY.legalName}.</span></p>
           </>
         )}

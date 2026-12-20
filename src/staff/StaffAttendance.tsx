@@ -57,19 +57,19 @@ export function StaffAttendance() {
 
   return (
     <div>
-      <div className="kpis" style={{ marginBottom: 16 }}>
+      <div className="kpis mb-16">
         {(['present', 'late', 'absent', 'leave'] as StaffMark[]).map((m) => (
-          <div key={m} className="card kpi-card"><span className="kpi-ico"><i className={`dot ${m === 'present' ? 'ok' : m === 'late' ? 'warn' : m === 'leave' ? 'ok' : 'bad'}`} style={{ margin: 0 }} /></span><div><p className="muted small">{LABEL[m]}</p><p className="kpi">{m === 'leave' ? away : s[m]}</p></div></div>
+          <div key={m} className="card kpi-card"><span className="kpi-ico"><i className={`dot m-0 ${m === 'present' ? 'ok' : m === 'late' ? 'warn' : m === 'leave' ? 'ok' : 'bad'}`} /></span><div><p className="muted small">{LABEL[m]}</p><p className="kpi">{m === 'leave' ? away : s[m]}</p></div></div>
         ))}
       </div>
-      <div className="row"><input aria-label="Date" type="date" value={day} min={daysAgo(60)} max={localDate()} onChange={(e) => setDay(e.target.value)} style={{ maxWidth: 190 }} />
+      <div className="row"><input aria-label="Date" type="date" value={day} min={daysAgo(60)} max={localDate()} onChange={(e) => setDay(e.target.value)} className="w-190" />
         <button className="btn" onClick={() => setMarks(Object.fromEntries(people.map((p) => [p.user_id, 'present' as Mark])))}>Mark everyone present</button></div>
       <section className="card">
         <table className="table"><tbody>
           {people.map((p) => (
             <tr key={p.user_id}>
               <td><span className="avatar" aria-hidden="true">{(p.full_name ?? '?').slice(0, 1).toUpperCase()}</span><strong>{p.full_name ?? 'Unnamed'}</strong><div className="muted small">{ROLE_LABEL[p.role]}{onLeave.has(p.user_id) ? ' · approved leave today' : ''}</div></td>
-              <td className="row" style={{ justifyContent: 'flex-end' }}>
+              <td className="row jc-end">
                 {(['present', 'late', 'absent', 'leave'] as StaffMark[]).map((m) => (
                   <button key={m} className={marks[p.user_id] === m ? 'btn primary' : 'btn'} aria-pressed={marks[p.user_id] === m} aria-label={`${LABEL[m]}: ${p.full_name ?? 'Unnamed'}`} onClick={() => setMarks({ ...marks, [p.user_id]: m })}>{LABEL[m]}</button>
                 ))}

@@ -101,7 +101,7 @@
   .auth-card { width: min(420px, 100%); }
   .auth-card h1 { margin: 0 0 6px; }
   .auth-card > .muted { margin-bottom: 18px; }
-  .auth-card form .btn.primary { width: 100%; min-height: 46px; margin-top: 8px; }
+  .auth-card form .btn.primary { width: 100%; min-height: 46px; margin-top: 8px; margin-bottom: 14px; }
   .auth.dark .auth-side { background-color: #0C1330; --ruled-line: #18214A; --margin-line: #6B2B2B; --ink: #fff; --ink-2: #C5CDE6; border-color: #1D2650; }
   .auth.dark .auth-side h2, .auth.dark .auth-brand { color: #fff; }
   @media (max-width: 880px) {

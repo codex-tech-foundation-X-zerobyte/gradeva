@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { Err } from '../setup/shared';
 import { mmss, summarise, type QStat, type ResultRow } from './logic';
-import './cbt.css';
 
 interface Pupil { id: string; name: string; state: 'not_signed_in' | 'writing' | 'submitted' | 'disconnected'; answered: number }
 interface Monitor { state: string; code: string; seconds_left: number | null; questions: number; pupils: Pupil[] }
@@ -37,14 +36,14 @@ export function CbtLive({ exam, onChange, entrance = false }: { exam: { id: stri
 
   const sum = res ? summarise(res.rows, res.questions) : null;
   return (
-    <section className="card cbt-printable" style={{ marginTop: 16 }}>
-      {!entrance && <><p className="muted small" style={{ margin: 0 }}>Exam code. Write it on the board.</p><div className="cbt-code" aria-label="Exam code">{exam.code}</div></>}
-      {entrance && exam.state === 'ready' && <p className="muted small" style={{ margin: 0 }}>Candidates sign in at the school's computer exam page with the exam number and PIN on their slip. They wait there until you press Start.</p>}
-      {exam.state === 'ready' && <div className="row" style={{ justifyContent: 'center' }}>
+    <section className="card cbt-printable mt-16">
+      {!entrance && <><p className="muted small m-0">Exam code. Write it on the board.</p><div className="cbt-code" aria-label="Exam code">{exam.code}</div></>}
+      {entrance && exam.state === 'ready' && <p className="muted small m-0">Candidates sign in at the school's computer exam page with the exam number and PIN on their slip. They wait there until you press Start.</p>}
+      {exam.state === 'ready' && <div className="row jc-center">
         {ask === 'start' ? <><span>Start now for everyone who has entered the code?</span><button className="btn primary" disabled={busy} onClick={() => act('cbt_start')}>Yes, start</button><button className="btn" onClick={() => setAsk(null)}>Not yet</button></>
           : <><button className="btn primary" onClick={() => setAsk('start')}>Start for everyone</button><button className="btn" onClick={() => window.print()}>Print the code</button></>}</div>}
       {exam.state === 'live' && mon && <>
-        <div className="row" style={{ justifyContent: 'space-between' }}><strong>Live: {exam.title}</strong><span role="timer" aria-label="Time left">{mon.seconds_left !== null ? mmss(mon.seconds_left) : ''} left</span>
+        <div className="row between"><strong>Live: {exam.title}</strong><span role="timer" aria-label="Time left">{mon.seconds_left !== null ? mmss(mon.seconds_left) : ''} left</span>
           <span className="row"><button className="btn" disabled={busy} onClick={() => act('cbt_extend')}>Add 5 minutes</button>
             {ask === 'finish' ? <><button className="btn primary" disabled={busy} onClick={() => act('cbt_finish')}>Yes, finish now</button><button className="btn" onClick={() => setAsk(null)}>Keep going</button></> : <button className="btn primary" onClick={() => setAsk('finish')}>Finish exam</button>}</span></div>
         {ask === 'finish' && <p className="muted small">Anyone who has not handed in is handed in with the answers saved so far.</p>}
@@ -54,7 +53,7 @@ export function CbtLive({ exam, onChange, entrance = false }: { exam: { id: stri
       {exam.state === 'ready' && mon && <p className="muted small">{mon.pupils.filter((p) => p.state !== 'not_signed_in').length} of {mon.pupils.length} {entrance ? 'candidates' : 'pupils'} are signed in and waiting.</p>}
       {exam.state === 'finished' && entrance && <p role="status">The exam is finished. Open the Results tab to see the ranking and decide who to admit.</p>}
       {exam.state === 'finished' && res && sum && <>
-        <div className="kpis" style={{ margin: '12px 0' }}>
+        <div className="kpis my-12">
           <div className="card kpi-card"><div><p className="muted small">Sat the exam</p><p className="kpi">{sum.sat}</p></div></div>
           <div className="card kpi-card"><div><p className="muted small">Average</p><p className="kpi">{sum.average === null ? '-' : `${sum.average}%`}</p></div></div>
           <div className="card kpi-card"><div><p className="muted small">Highest</p><p className="kpi">{sum.highest === null ? '-' : `${sum.highest}%`}</p></div></div>

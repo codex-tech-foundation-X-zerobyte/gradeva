@@ -26,7 +26,7 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d2'
 insert into fee_adjustments(school_id,student_id,session,term,kind,value,reason) values ('10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','2026/2027',2,'discount_amount',1,'t');
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',false) \gset
 insert into fee_adjustments(school_id,student_id,session,term,kind,value,reason) values ('10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000003','2026/2027',2,'discount_amount',1,'cross');
-\echo === 5 reads: the child's parent sees 4 rows, another parent 0, teacher 0, bursar 4
+\echo === 5 reads: the child’s parent sees 4 rows, another parent 0, teacher 0, bursar 4
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',false) \gset
 select count(*) as parent_sees from fee_adjustments;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e3',false) \gset

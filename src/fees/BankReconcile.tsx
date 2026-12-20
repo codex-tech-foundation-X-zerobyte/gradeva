@@ -68,7 +68,7 @@ export function BankReconcile({ data, reload }: { data: FeeData; reload: () => v
       </section>
       {credits && (
         <>
-          <div className="kpis" style={{ margin: '16px 0' }}>
+          <div className="kpis my-16">
             <div className="card kpi-card"><div><p className="muted small">Money in on statement</p><p className="kpi">{credits.length}</p></div></div>
             <div className="card kpi-card"><div><p className="muted small">Matched</p><p className="kpi">{verdicts.filter((v) => v.kind === 'matched').length + done.size}</p></div></div>
             <div className="card kpi-card"><div><p className="muted small">Needs your choice</p><p className="kpi">{ambiguous.length}</p></div></div>
@@ -85,7 +85,7 @@ export function BankReconcile({ data, reload }: { data: FeeData; reload: () => v
             </tbody></table>
           </section>
           {ambiguous.length > 0 && (
-            <section className="card" style={{ marginTop: 16 }}><h3>Could be more than one pupil</h3>
+            <section className="card mt-16"><h3>Could be more than one pupil</h3>
               <table className="table"><tbody>
                 {ambiguous.map((v) => v.kind === 'ambiguous' && (
                   <tr key={v.credit.row}><td>{dayText(v.credit.day)}<div className="muted small">{v.credit.text || '-'}</div></td><td>{formatNaira(v.credit.kobo / 100)}</td>
@@ -95,7 +95,7 @@ export function BankReconcile({ data, reload }: { data: FeeData; reload: () => v
               </tbody></table>
             </section>
           )}
-          <div className="row" style={{ margin: '16px 0' }}>
+          <div className="row my-16">
             <button className="btn primary" disabled={busy || unique.length === 0} onClick={confirmAll}>{`Confirm ${unique.length} payment${unique.length === 1 ? '' : 's'}`}</button>
             <span className="muted small">Confirming issues each receipt. Un-tick any line you are not sure about.</span>
           </div>

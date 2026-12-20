@@ -30,7 +30,7 @@ export function FindSchool() {
           <label htmlFor="sq">School name</label>
           <input id="sq" autoFocus autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Start typing your school's name" />
           <ul className="choose" aria-live="polite">
-            {found.map((s) => <li key={s.slug} style={{ listStyle: 'none' }}><button className="btn" style={{ width: '100%', textAlign: 'left' }} onClick={() => setPick(s)}><strong>{s.name}</strong><br /><span className="muted small">{s.state}</span></button></li>)}
+            {found.map((s) => <li key={s.slug}><button className="btn list-btn" onClick={() => setPick(s)}><strong>{s.name}</strong><br /><span className="muted small">{s.state}</span></button></li>)}
           </ul>
           {searched && found.length === 0 && <p>No school found with that name. Check the spelling, or ask your school for its link.</p>}
           <p className="small links"><Link to="/">Back to home</Link><Link to="/register">Register a school</Link></p>

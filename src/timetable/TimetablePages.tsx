@@ -19,7 +19,7 @@ async function loadSlots(schoolId: string, by: { class_id?: string; teacher_id?:
 /** Days across, periods down. Break periods are shaded and have no lessons. */
 function Grid({ periods, cell }: { periods: Period[]; cell: (day: number, p: Period) => React.ReactNode }) {
   return (
-    <div className="sheet" style={{ overflowX: 'auto' }}><table className="table timetable"><thead><tr><th>Period</th>{DAYS.map((d) => <th key={d}>{d}</th>)}</tr></thead><tbody>
+    <div className="sheet scroll-x"><table className="table timetable"><thead><tr><th>Period</th>{DAYS.map((d) => <th key={d}>{d}</th>)}</tr></thead><tbody>
       {periods.map((p) => (
         <tr key={p.period} className={p.is_break ? 'tt-break' : undefined}>
           <th scope="row">{p.label || `Period ${p.period}`}<div className="muted small">{timeText(p.starts)} to {timeText(p.ends)}</div></th>
@@ -53,12 +53,12 @@ export function TimetableEditor() {
     setSlots([...slots.filter((s) => !(s.day === day && s.period === period)), r.data as Slot]);
   }
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <section className="card"><div className="row"><h3 style={{ margin: 0 }}>Periods</h3><button className="btn" onClick={() => setEditPeriods(!editPeriods)}>{editPeriods ? 'Close' : periods.length ? 'Change periods' : 'Set up periods'}</button></div>
+    <div className="stack-16">
+      <section className="card"><div className="row"><h3 className="m-0">Periods</h3><button className="btn" onClick={() => setEditPeriods(!editPeriods)}>{editPeriods ? 'Close' : periods.length ? 'Change periods' : 'Set up periods'}</button></div>
         {periods.length === 0 && !editPeriods && <p className="muted">Start by setting up the school day: the periods, their times and the breaks.</p>}
         {editPeriods && <PeriodsEditor initial={periods} onSaved={() => { setEditPeriods(false); reload(); }} />}</section>
       {periods.length > 0 && (
-        <section className="card no-print"><select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} style={{ maxWidth: 260 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <section className="card no-print"><select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} className="w-260"><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
           {classId && <>
             <Grid periods={periods} cell={(day, p) => { const s = grid.get(slotKey(day, p.period)); return (
               <div className="tt-cell"><select aria-label={`${DAYS[day - 1]} ${p.label || 'period ' + p.period} subject`} value={s?.subject ?? ''} onChange={(e) => save(day, p.period, e.target.value, s?.teacher_id ?? '')}>
@@ -123,7 +123,7 @@ export function FamilyTimetable() {
   if (!d) return <p>Loading...</p>;
   if (d.periods.length === 0 || d.slots.length === 0) return <div className="card"><p>The timetable has not been set up yet.</p></div>;
   const classes = [...new Set(d.kids.map((k) => k.class_id!))];
-  return <div style={{ display: 'grid', gap: 16 }}>{classes.map((c) => { const g = gridOf(d.slots.filter((s) => s.class_id === c)); return (
+  return <div className="stack-16">{classes.map((c) => { const g = gridOf(d.slots.filter((s) => s.class_id === c)); return (
     <div className="card" key={c}><h3>{d.kids.filter((k) => k.class_id === c).map((k) => k.full_name).join(' and ')}</h3>
       <Grid periods={d.periods} cell={(day, p) => <span>{g.get(slotKey(day, p.period))?.subject ?? '-'}</span>} /></div>); })}</div>;
 }

@@ -84,7 +84,7 @@ export function LessonPlans({ role }: { role: string }) {
   return (
     <div>
       <div className="row"><button className="btn" onClick={() => setWeek(addWeeks(week, -1))}>Earlier week</button><strong>Week of {wk(week)}</strong><button className="btn" onClick={() => setWeek(addWeeks(week, 1))}>Later week</button></div>
-      <div className="two-col" style={{ alignItems: 'start' }}>
+      <div className="two-col ai-start">
         {(myClasses.length > 0 || !reviewer) && (
           <section className="card"><h3>{editing ? 'Change the plan' : 'Lesson plan'}</h3>
             {myClasses.length === 0 && <p>You are not assigned to a class yet. Ask the proprietor.</p>}
@@ -112,7 +112,7 @@ export function LessonPlans({ role }: { role: string }) {
             <table className="table"><tbody>
               {plans.filter((p) => p.status !== 'draft').map((p) => (
                 <tr key={p.id}><td><strong>{names[p.user_id] ?? 'Unnamed'}</strong><div className="muted small">{cls(p.class_id)?.name} · {p.subject} · {p.topic}</div>
-                  {open === p.id && <div className="small" style={{ marginTop: 8 }}><p><strong>Learn:</strong> {p.objectives || '-'}</p><p><strong>Do:</strong> {p.activities || '-'}</p><p><strong>Materials:</strong> {p.materials || '-'}</p><p><strong>Check:</strong> {p.assessment || '-'}</p>
+                  {open === p.id && <div className="small mt-8"><p><strong>Learn:</strong> {p.objectives || '-'}</p><p><strong>Do:</strong> {p.activities || '-'}</p><p><strong>Materials:</strong> {p.materials || '-'}</p><p><strong>Check:</strong> {p.assessment || '-'}</p>
                     {p.status === 'sent' && <><input aria-label={`Comment on ${p.topic}`} placeholder="Short comment (optional)" maxLength={300} value={notes[p.id] ?? ''} onChange={(e) => setNotes({ ...notes, [p.id]: e.target.value })} /><button className="btn primary" onClick={() => seen(p)}>Mark seen</button></>}
                     {p.status === 'seen' && p.principal_note && <p className="muted">Comment: {p.principal_note}</p>}</div>}</td>
                   <td><span className={`dot ${DOT[p.status]}`} />{WORD[p.status]}</td><td><button className="btn" aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)} aria-label={`${open === p.id ? 'Close' : 'Open'} ${p.topic}`}>{open === p.id ? 'Close' : 'Open'}</button></td></tr>

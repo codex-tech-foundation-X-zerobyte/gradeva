@@ -12,7 +12,7 @@ insert into members(school_id,user_id,role,full_name) values (:'S',:'PRI','princ
 update members set full_name = 'Mrs Teacher' where user_id = :'TCH';
 insert into parents(id,school_id,user_id,full_name,phone) values ('40000000-0000-0000-0000-0000000000a2',:'S',:'PAR','Parent','2348030000077');
 insert into student_parents(school_id,student_id,parent_id) values (:'S',:'AM','40000000-0000-0000-0000-0000000000a2');
-\echo === 1 birthdays: Amaka turns 9 today, Chidi tomorrow. The principal sends: only Amaka's parent is greeted
+\echo === 1 birthdays: Amaka turns 9 today, Chidi tomorrow. The principal sends: only Amaka’s parent is greeted
 update students set date_of_birth = ((now() at time zone 'Africa/Lagos')::date - interval '9 years')::date where id = :'AM';
 update students set date_of_birth = ((now() at time zone 'Africa/Lagos')::date + 1 - interval '8 years')::date where id = :'CH';
 set role authenticated; select set_config('request.jwt.claim.sub',:'PRI',false) \gset

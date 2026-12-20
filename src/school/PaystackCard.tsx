@@ -23,7 +23,7 @@ export function PaystackCard({ row, reload }: { row: SchoolRow; reload: () => vo
   const save = (e: FormEvent) => { e.preventDefault(); call({ public_key: pub, secret_key: sec }, 'Saved. Parents can now pay online.'); };
 
   return (
-    <form className="card" onSubmit={save} style={{ marginBottom: 16 }}>
+    <form className="card mb-16" onSubmit={save}>
       <h3>Online payments with Paystack</h3>
       <p className="muted small">Create your own free Paystack account at paystack.com. Money goes straight to your bank account.</p>
       <p className="muted small"><strong>Who pays Paystack's fee:</strong> you choose this in Paystack, not here. Open Settings, Preferences, Transaction fees. Tick "Pass fees to customers" and parents pay the fee on top of the school fee. Leave it off and the school pays it.</p>

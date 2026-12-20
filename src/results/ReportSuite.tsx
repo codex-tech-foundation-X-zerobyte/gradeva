@@ -38,10 +38,10 @@ export function Behaviour() {
   }
   return (
     <div className="card">
-      <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} style={{ maxWidth: 260 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+      <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} className="w-260"><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       {pupils.length > 0 && (<>
         <p className="muted small">1 is poor and 5 is excellent. Leave blank to skip.</p>
-        <div style={{ overflowX: 'auto' }}><table className="table"><thead><tr><th>Pupil</th>{RATING_ITEMS.map((i) => <th key={i}>{i}</th>)}</tr></thead><tbody>
+        <div className="scroll-x"><table className="table"><thead><tr><th>Pupil</th>{RATING_ITEMS.map((i) => <th key={i}>{i}</th>)}</tr></thead><tbody>
           {pupils.map((p) => <tr key={p.id}><td>{p.full_name}</td>{RATING_ITEMS.map((i) => (
             <td key={i}><select aria-label={`${p.full_name} ${i}`} value={r[p.id]?.[i] ?? ''} onChange={(e) => setR({ ...r, [p.id]: { ...(r[p.id] ?? {}), ...(e.target.value ? { [i]: Number(e.target.value) } : {}) } })}>
               <option value="">-</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} {RATING_WORDS[n]}</option>)}</select></td>))}</tr>)}
@@ -86,13 +86,13 @@ export function Promotion() {
     if (error) setErr('Could not promote. Check you are the proprietor or principal.'); else { setMsg(`${data} pupil(s) ${to === 'graduate' ? 'graduated' : 'promoted'}.`); setFrom(''); setPupils([]); }
   }
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-16">
       <section className="card"><h3>Rule</h3>
         <div className="two"><div><label>Pass mark (average)<input aria-label="Pass mark" inputMode="numeric" value={pass} onChange={(e) => setPass(e.target.value.replace(/\D/g, '').slice(0, 3))} /></label></div>
           <div><label className="check"><input type="checkbox" checked={core} onChange={(e) => setCore(e.target.checked)} />Must also pass English and Maths</label></div></div>
         <p className="muted small">Uses approved scores for {term.session}, term {term.term}. A pupil up to 3 marks under the pass mark is left for the principal to decide.</p></section>
       <section className="card"><h3>Review</h3>
-        <select aria-label="Class to review" value={from} onChange={(e) => { setFrom(e.target.value); setTo(''); }} style={{ maxWidth: 260 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <select aria-label="Class to review" value={from} onChange={(e) => { setFrom(e.target.value); setTo(''); }} className="w-260"><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         {from && rows.length === 0 && <p className="muted">No active pupils in this class.</p>}
         {rows.length > 0 && (<>
           <table className="table"><thead><tr><th /><th>Pupil</th><th>Average</th><th>Result</th></tr></thead><tbody>

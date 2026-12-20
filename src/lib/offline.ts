@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { clearWorkspaces } from '../auth/sessionKeep';
 import { supabase } from './supabase';
 
 /**
@@ -75,27 +76,69 @@ export function cachePut(userId: string, key: string, value: unknown) {
 export function cacheGet<T>(userId: string, key: string): T | null {
   const v = load<Record<string, unknown>>(CACHE, {})[`${userId}:${key}`]; return (v as T) ?? null;
 }
-/** Network first. If it returns nothing while offline, use the saved copy. */
-export async function withCache<T extends unknown[]>(userId: string, key: string, fetcher: () => Promise<T>): Promise<T> {
+const SLOW_MS = 4000;
+const SLOW = Symbol('slow');
+const later = (ms: number) => new Promise<typeof SLOW>((resolve) => setTimeout(() => resolve(SLOW), ms));
+const never = new Promise<never>(() => undefined);
+
+/**
+ * Does anything answer at the server? Any reply, even an error, means yes; only a dead connection means no.
+ * The phone's own "online" flag is not enough: Wi-Fi with no internet, or data that has run out, still says online.
+ */
+export async function serverReachable(): Promise<boolean> {
+  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  if (!url) return true;
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 2500);
+  try { await fetch(`${url}/rest/v1/`, { method: 'HEAD', mode: 'no-cors', signal: ctl.signal }); return true; } catch { return false; } finally { clearTimeout(timer); }
+}
+
+/**
+ * Resolves with SLOW when the saved copy should be used instead of waiting: after slowMs, or sooner (about a second) if the server cannot be reached at all.
+ * A working but slow connection is still given the full slowMs. Call stop() once the real answer is in so no needless ping is sent.
+ */
+function giveUpTimer(slowMs: number): { promise: Promise<typeof SLOW>; stop: () => void } {
+  let stopped = false;
+  const probe = later(Math.min(700, slowMs)).then(async (): Promise<typeof SLOW> => (stopped || (await serverReachable()) ? never : SLOW));
+  return { promise: Promise.race([later(slowMs), probe]), stop: () => { stopped = true; } };
+}
+
+/**
+ * Network first, but never at the teacher's expense. With a saved copy:
+ *  - a server that has not answered after a few seconds (the SDK retries a dead connection for much longer) gives the saved copy, and a late answer still refreshes it;
+ *  - an empty answer from a server that cannot be reached gives the saved copy too, since a failed request looks like "no classes".
+ * Without a saved copy it simply waits for the network.
+ */
+export async function withCache<T extends unknown[]>(userId: string, key: string, fetcher: () => Promise<T>, slowMs = SLOW_MS): Promise<T> {
+  const old = cacheGet<T>(userId, key);
+  const pending = fetcher();
+  const timer = old ? giveUpTimer(slowMs) : null;
   try {
-    const fresh = await fetcher();
-    if (fresh.length > 0) { cachePut(userId, key, fresh); return fresh; }
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return cacheGet<T>(userId, key) ?? fresh;
-    return fresh;
+    const fresh = timer ? await Promise.race([pending, timer.promise]) : await pending;
+    timer?.stop();
+    if (fresh === SLOW) { pending.then((f) => { if (f.length > 0) cachePut(userId, key, f); }).catch(() => undefined); return old as T; }
+    const list = fresh as T;
+    if (list.length > 0) { cachePut(userId, key, list); return list; }
+    if (old && ((typeof navigator !== 'undefined' && navigator.onLine === false) || !(await serverReachable()))) return old;
+    return list;
   } catch (e) {
-    const old = cacheGet<T>(userId, key); if (old) return old; throw e;
+    timer?.stop(); if (old) return old; throw e;
   }
 }
 /** Same, for a single value such as the current term. */
-export async function withCacheValue<T>(userId: string, key: string, fetcher: () => Promise<T | null>): Promise<T | null> {
+export async function withCacheValue<T>(userId: string, key: string, fetcher: () => Promise<T | null>, slowMs = SLOW_MS): Promise<T | null> {
+  const old = cacheGet<T>(userId, key);
+  const pending = fetcher();
+  const timer = old ? giveUpTimer(slowMs) : null;
   try {
-    const fresh = await fetcher();
-    if (fresh) { cachePut(userId, key, fresh); return fresh; }
-    return typeof navigator !== 'undefined' && navigator.onLine === false ? cacheGet<T>(userId, key) : fresh;
-  } catch (e) { const old = cacheGet<T>(userId, key); if (old) return old; throw e; }
+    const fresh = timer ? await Promise.race([pending, timer.promise]) : await pending;
+    timer?.stop();
+    if (fresh === SLOW) { pending.then((f) => { if (f) cachePut(userId, key, f); }).catch(() => undefined); return old; }
+    if (fresh) { cachePut(userId, key, fresh as T); return fresh as T; }
+    return old && ((typeof navigator !== 'undefined' && navigator.onLine === false) || !(await serverReachable())) ? old : null;
+  } catch (e) { timer?.stop(); if (old) return old; throw e; }
 }
 /** Called on log out so the next person on a shared phone sees nothing. */
-export function clearOffline() { try { localStorage.removeItem(QUEUE); localStorage.removeItem(CACHE); } catch { /* ignore */ } }
+export function clearOffline() { try { localStorage.removeItem(QUEUE); localStorage.removeItem(CACHE); } catch { /* ignore */ } clearWorkspaces(); }
 
 /** For the topbar: how many writes wait, whether the phone is online, and a button to sync now. */
 export function useSync(userId: string | undefined) {

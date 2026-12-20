@@ -6,7 +6,6 @@ import { Runner, type LiveExam } from '../cbt/CbtLab';
 import { lockedForSeconds, recordFailure, recordSuccess } from '../lib/loginGuard';
 import { supabase } from '../lib/supabase';
 import { AuthShell } from '../pages/Brand';
-import '../cbt/cbt.css';
 
 type ExamState = { state: 'closed' | 'waiting' | 'ended' | 'signed_out'; title?: string; instructions?: string | null; submitted?: boolean } | ({ state: 'live' } & LiveExam & { instructions?: string | null });
 interface Session { token: string; name: string; exam_no: string; exam: ExamState }
@@ -74,16 +73,16 @@ function Candidate({ session, onLeave }: { session: Session; onLeave: (msg?: str
   // while waiting for the start, ask again every few seconds
   useEffect(() => { if (exam.state !== 'waiting') return; const t = setInterval(refresh, 4000); return () => clearInterval(t); }, [exam.state, refresh]);
 
-  const head = <p className="muted small" style={{ textAlign: 'center' }}>{session.name} · {session.exam_no} · <button className="linklike" onClick={() => onLeave()}>Sign out</button></p>;
+  const head = <p className="muted small ta-center">{session.name} · {session.exam_no} · <button className="linklike" onClick={() => onLeave()}>Sign out</button></p>;
   if (exam.state === 'live') {
     const api = { save: (a: Record<string, number>) => supabase.rpc('entrance_save', { p_token: session.token, p_answers: a }), submit: (a: Record<string, number>) => supabase.rpc('entrance_submit', { p_token: session.token, p_answers: a }) };
-    return <div style={{ maxWidth: 1100, margin: '16px auto', padding: '0 12px' }}>{head}
-      {exam.instructions && <p className="muted small" style={{ textAlign: 'center' }}>{exam.instructions}</p>}
+    return <div className="exam-wrap">{head}
+      {exam.instructions && <p className="muted small ta-center">{exam.instructions}</p>}
       <Runner key={exam.exam_id} live={exam} me={session.exam_no} api={api} onSignedOut={() => onLeave('Your session ended. Sign in again. Your answers on this computer are kept.')}
         onEnded={(submitted) => setExam({ state: 'ended', title: exam.title, submitted })} /></div>;
   }
   return (
-    <section className="card" style={{ maxWidth: 520, margin: '24px auto' }}>{head}
+    <section className="card center-card lg">{head}
       {exam.state === 'waiting' && <><h3>{exam.title}</h3>{exam.instructions && <p>{exam.instructions}</p>}<p role="status"><strong>Waiting for the exam to start.</strong> Stay on this page. It will open by itself.</p></>}
       {exam.state === 'closed' && <p role="alert" className="error">This exam is not open yet. Ask the person in charge of the lab.</p>}
       {exam.state === 'ended' && <><h3>{exam.title}</h3><p role="status">{exam.submitted ? 'Your exam has been handed in. Thank you. The school will contact your parent about the result.' : 'This exam has ended.'}</p></>}

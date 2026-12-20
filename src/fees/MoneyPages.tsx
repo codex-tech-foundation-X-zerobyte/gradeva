@@ -42,7 +42,7 @@ export function Adjustments({ data, reload }: { data: FeeData; reload: () => voi
       : `Estimated. Last term's invoice was never issued, so this uses today's fees for ${kid.full_name}'s current class: due ${formatNaira(due)}, paid ${formatNaira(paid)}. Check it against your own records before adding.`);
   }
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-16">
       <CarryForward data={data} reload={reload} />
       <section className="card"><h3>Pupil</h3>
         <select aria-label="Pupil" value={kidId} onChange={(e) => { setKidId(e.target.value); setErr(null); setNote(null); }}><option value="">Choose a pupil</option>{[...data.kids].sort((a, b) => a.full_name.localeCompare(b.full_name)).map((k) => <option key={k.id} value={k.id}>{k.full_name} ({k.class_name ?? 'no class'})</option>)}</select>
@@ -105,12 +105,12 @@ export function Invoices({ data, reload }: { data: FeeData; reload: () => void }
     return { lines, adjs, gross, due, paid, balance: due - paid, amounts, history, snap, live };
   }, [kid, data]);
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div className="stack-12">
       <TermInvoices data={data} reload={reload} />
-      <div className="card no-print"><div className="row"><select aria-label="Pupil" value={kidId} onChange={(e) => setKidId(e.target.value)} style={{ maxWidth: 320 }}><option value="">Choose a pupil</option>{[...data.kids].sort((a, b) => a.full_name.localeCompare(b.full_name)).map((k) => <option key={k.id} value={k.id}>{k.full_name} ({k.class_name ?? 'no class'})</option>)}</select>
+      <div className="card no-print"><div className="row"><select aria-label="Pupil" value={kidId} onChange={(e) => setKidId(e.target.value)} className="w-320"><option value="">Choose a pupil</option>{[...data.kids].sort((a, b) => a.full_name.localeCompare(b.full_name)).map((k) => <option key={k.id} value={k.id}>{k.full_name} ({k.class_name ?? 'no class'})</option>)}</select>
         {doc && <button className="btn primary" onClick={() => window.print()}>Print or save as PDF</button>}</div></div>
       {kid && doc && (
-        <article className="receipt card"><h2 style={{ margin: 0 }}>{data.info?.name}</h2>
+        <article className="receipt card"><h2 className="m-0">{data.info?.name}</h2>
           <h3>Invoice and statement, {data.info?.current_session}, term {data.info?.current_term}</h3>
           <p><strong>{kid.full_name}</strong> · {doc.snap ? `Class when issued: ${doc.snap.class_name}` : kid.class_name ?? 'No class'}{kid.parents[0] ? ` · Parent: ${kid.parents[0].full_name}` : ''}</p>
           <p className="muted small">{doc.snap ? `Issued ${dateText(lagosDay(doc.snap.issued_at))}.` : 'Not issued yet. This shows today\'s fees.'}</p>
@@ -168,8 +168,8 @@ export function TermInvoices({ data, reload }: { data: FeeData; reload: () => vo
   }
   return (
     <section className="card no-print">
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <div><h3 style={{ margin: 0 }}>Term invoices: {data.info?.current_session}, term {data.info?.current_term}</h3>
+      <div className="row between">
+        <div><h3 className="m-0">Term invoices: {data.info?.current_session}, term {data.info?.current_term}</h3>
           <p className="muted">{st.latest ? `Issued ${dateText(lagosDay(st.latest))} for ${st.issued} of ${st.total} pupils.` : 'Not issued yet. Pupils are invoiced at today\'s fees until you issue.'}</p></div>
         <div className="row">
           {st.missing > 0 && <button className="btn primary" disabled={busy} onClick={() => issue(false)}>{st.issued === 0 ? `Issue invoices for ${st.missing} pupils` : `Issue for ${st.missing} pupil${st.missing === 1 ? '' : 's'} with none`}</button>}
@@ -179,7 +179,7 @@ export function TermInvoices({ data, reload }: { data: FeeData; reload: () => vo
       {st.changed.length > 0 && (
         <p className="notice" role="alert"><strong>Fees or classes changed after these invoices were issued.</strong> {st.changed.length} pupil{st.changed.length === 1 ? '' : 's'} would now owe a different amount. Issued invoices keep their old amounts until you re-issue.{' '}
           <button className="linkish" onClick={() => setShowList(!showList)}>{showList ? 'Hide the list' : `See the ${st.changed.length} pupil${st.changed.length === 1 ? '' : 's'}`}</button>
-          {showList && <span style={{ display: 'block', marginTop: 6 }}>{st.changed.map((c) => c.name).join(', ')}</span>}</p>
+          {showList && <span className="d-block mt-6">{st.changed.map((c) => c.name).join(', ')}</span>}</p>
       )}
       <Err msg={err} />{msg && <p role="status">{msg}</p>}
     </section>

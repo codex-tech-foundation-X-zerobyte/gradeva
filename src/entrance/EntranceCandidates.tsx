@@ -5,7 +5,6 @@ import { supabase } from '../lib/supabase';
 import { Err } from '../setup/shared';
 import type { EntranceExam } from './EntranceExams';
 import { CANDIDATE_TEMPLATE, parseCandidateSheet, pinCsv, type CandidateRow } from './logic';
-import '../cbt/cbt.css';
 
 interface Row { id: string; exam_no: string; name: string; phone: string; state: 'not_signed_in' | 'writing' | 'submitted' | 'disconnected'; answered: number }
 interface Applicant { id: string; child_name: string; parent_phone: string; class_wanted: string }
@@ -72,29 +71,29 @@ export function EntranceCandidates({ exam }: { exam: EntranceExam }) {
 
   if (!rows) return <p>Loading...</p>;
   return (
-    <div style={{ marginTop: 12 }}>
+    <div className="mt-12">
       {!closed && <div className="row"><button className="btn" onClick={() => setShowPick(!showPick)}>{`Pick from applications (${waiting.length} waiting for ${exam.class_label})`}</button>
-        <label className="btn" style={{ cursor: 'pointer' }}>Upload Excel<input aria-label="Upload candidates" type="file" accept=".csv,.xlsx,text/csv" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} /></label>
+        <label className="btn pointer">Upload Excel<input aria-label="Upload candidates" type="file" accept=".csv,.xlsx,text/csv" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} /></label>
         <button className="btn" onClick={() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([CANDIDATE_TEMPLATE], { type: 'text/csv' })); a.download = 'gradeva-candidates-template.csv'; a.click(); URL.revokeObjectURL(a.href); }}>Download template</button>
         <button className="btn" onClick={() => setShowOne(!showOne)}>Add one candidate</button></div>}
-      {showPick && <section className="card" style={{ marginTop: 12 }}><h3>Applicants for {exam.class_label}</h3>
+      {showPick && <section className="card mt-12"><h3>Applicants for {exam.class_label}</h3>
         {waiting.length === 0 ? <p className="muted">Nobody is waiting. Applications for {exam.class_label} that are new or on the waiting list appear here.</p> : <>
           <table className="table"><tbody>{waiting.map((a) => <tr key={a.id}><td><input type="checkbox" aria-label={`Add ${a.child_name}`} checked={picked.has(a.id)} onChange={(e) => setPicked((s) => { const n = new Set(s); if (e.target.checked) n.add(a.id); else n.delete(a.id); return n; })} /></td><td>{a.child_name}</td><td>{a.parent_phone}</td></tr>)}</tbody></table>
           <div className="row"><button className="btn" onClick={() => setPicked(new Set(waiting.map((a) => a.id)))}>Tick all</button><button className="btn primary" disabled={busy || picked.size === 0} onClick={async () => { if (await add([...picked].map((id) => ({ application_id: id })))) { setPicked(new Set()); setShowPick(false); } }}>{`Add ${picked.size} as candidates`}</button></div></>}
       </section>}
-      {showOne && <section className="card" style={{ marginTop: 12 }}><h3>Add one candidate</h3>
+      {showOne && <section className="card mt-12"><h3>Add one candidate</h3>
         <div className="two"><div><label htmlFor="oc-name">Candidate's name</label><input id="oc-name" value={one.name} maxLength={100} onChange={(e) => setOne({ ...one, name: e.target.value })} /></div><div><label htmlFor="oc-dob">Date of birth (optional, day/month/year)</label><input id="oc-dob" value={one.dob} onChange={(e) => setOne({ ...one, dob: e.target.value })} /></div></div>
         <div className="two"><div><label htmlFor="oc-parent">Parent's name</label><input id="oc-parent" value={one.parent} maxLength={100} onChange={(e) => setOne({ ...one, parent: e.target.value })} /></div><div><label htmlFor="oc-phone">Parent's phone</label><input id="oc-phone" inputMode="tel" value={one.phone} onChange={(e) => setOne({ ...one, phone: e.target.value })} /></div></div>
         <label htmlFor="oc-prev">Previous school (optional)</label><input id="oc-prev" value={one.prev} maxLength={120} onChange={(e) => setOne({ ...one, prev: e.target.value })} />
         <p><button className="btn primary" disabled={busy} onClick={addOne}>Add candidate</button></p></section>}
       <Err msg={error} />{note && <p role="status">{note}</p>}
       {problems.length > 0 && <ul role="alert" className="error small">{problems.map((p, i) => <li key={i}>{p}</li>)}</ul>}
-      {fresh.length > 0 && <section className="card" style={{ marginTop: 12 }}><h3>PINs: shown once</h3>
+      {fresh.length > 0 && <section className="card mt-12"><h3>PINs: shown once</h3>
         <p className="muted small">PINs are stored scrambled, so nobody can read them later. Print the slips or download the list now. If a PIN is lost, press New PIN.</p>
         <div className="row"><button className="btn primary" onClick={() => window.print()}>Print slips</button><button className="btn" onClick={() => download(`${exam.number_prefix.replace(/\//g, '-')}-pins.csv`, pinCsv(fresh))}>Download list</button><button className="btn" onClick={() => setFresh([])}>I have printed them. Hide the PINs</button></div>
         <Slips school={school?.name ?? ''} exam={exam} list={fresh} />
       </section>}
-      <section className="card" style={{ marginTop: 12 }}><h3 style={{ marginTop: 0 }}>{`Candidates for ${exam.title} (${rows.length})`}</h3>
+      <section className="card mt-12"><h3 className="mt-0">{`Candidates for ${exam.title} (${rows.length})`}</h3>
         <table className="table"><thead><tr><th>Exam number</th><th>Name</th><th>Parent phone</th><th>State</th><th /></tr></thead><tbody>
           {rows.map((r) => <tr key={r.id}><td>{r.exam_no}</td><td>{r.name}</td><td>{r.phone}</td><td><span className={`dot ${STATE[r.state][0]}`} />{STATE[r.state][1]}{r.state !== 'not_signed_in' && r.state !== 'submitted' && ` (${r.answered})`}</td>
             <td className="row">{!closed && <button className="btn" aria-label={`New PIN for ${r.name}`} onClick={() => reset(r)}>New PIN</button>}{!closed && r.state === 'not_signed_in' && <button className="btn" aria-label={`Remove ${r.name}`} onClick={() => remove(r)}>Remove</button>}</td></tr>)}
@@ -113,9 +112,9 @@ function Slips({ school, exam, list }: { school: string; exam: EntranceExam; lis
     <div className="cbt-printable slip-sheet" aria-label="Entrance exam slips">
       {list.map((s) => (
         <div className="slip" key={s.id}><div className="muted small">ENTRANCE EXAM SLIP</div><strong>{school}</strong><div>{exam.title}{when ? ` · ${when}` : ''} · {exam.minutes} minutes</div>
-          <div style={{ marginTop: 8 }}>Candidate</div><div style={{ fontSize: 18, fontWeight: 700 }}>{s.name}</div>
-          <div className="row" style={{ gap: 28, marginTop: 8 }}><div><div className="muted small">EXAM NUMBER</div><div className="slip-big">{s.exam_no}</div></div><div><div className="muted small">PIN</div><div className="slip-big" style={{ letterSpacing: '.12em' }}>{s.pin}</div></div></div>
-          <p className="small" style={{ marginBottom: 0 }}>Sign in at {typeof window !== 'undefined' ? `${window.location.origin}/exam` : '/exam'}. Bring this slip to the computer lab. Keep your PIN to yourself.{exam.instructions ? ` ${exam.instructions}` : ''}</p></div>
+          <div className="mt-8">Candidate</div><div className="slip-name">{s.name}</div>
+          <div className="row gap-28 mt-8"><div><div className="muted small">EXAM NUMBER</div><div className="slip-big">{s.exam_no}</div></div><div><div className="muted small">PIN</div><div className="slip-big slip-pin">{s.pin}</div></div></div>
+          <p className="small mb-0">Sign in at {typeof window !== 'undefined' ? `${window.location.origin}/exam` : '/exam'}. Bring this slip to the computer lab. Keep your PIN to yourself.{exam.instructions ? ` ${exam.instructions}` : ''}</p></div>
       ))}
     </div>
   );

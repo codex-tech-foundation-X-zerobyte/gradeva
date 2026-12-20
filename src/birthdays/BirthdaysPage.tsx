@@ -34,12 +34,12 @@ export function BirthdaysPage() {
   );
   return (
     <div>
-      <div className="kpis" style={{ marginBottom: 16 }}>
+      <div className="kpis mb-16">
         <div className="card kpi-card"><div><p className="muted small">Today</p><p className="kpi">{b.today.length}</p></div></div>
         <div className="card kpi-card"><div><p className="muted small">Next 7 days</p><p className="kpi">{b.soon.length}</p></div></div>
         <div className="card kpi-card"><div><p className="muted small">No date of birth yet</p><p className="kpi">{b.missing}</p></div></div>
       </div>
-      <div className="two-col" style={{ marginTop: 0 }}>
+      <div className="two-col mt-0">
         <section className="card"><h3>Today, {dayText(today)}</h3>
           <table className="table"><tbody>{b.today.map((x) => row(x, true))}{b.today.length === 0 && <tr><td>No birthdays today.</td></tr>}</tbody></table>
           {b.today.length > 0 && <button className="btn primary" disabled={busy} onClick={() => greet()}>{`Send greetings to ${b.today.length} parent${b.today.length === 1 ? '' : 's'}`}</button>}

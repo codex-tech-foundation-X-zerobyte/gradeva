@@ -14,9 +14,9 @@ const dateText = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en
 
 function Step({ n, done, title, sub, children }: { n: number; done: boolean; title: string; sub: string; children?: React.ReactNode }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 0', borderBottom: '1px solid var(--line)' }}>
-      <span aria-hidden="true" className="avatar" style={{ background: done ? '#2E9E6B' : undefined, color: done ? '#fff' : undefined, flex: 'none' }}>{done ? '✓' : n}</span>
-      <div style={{ flex: 1 }}><strong>{title}</strong><span className="sr-only">{done ? ' (done)' : ' (to do)'}</span><div className="muted small">{sub}</div></div>
+    <div className="step-row">
+      <span aria-hidden="true" className={done ? 'avatar done' : 'avatar'}>{done ? '✓' : n}</span>
+      <div className="flex-1"><strong>{title}</strong><span className="sr-only">{done ? ' (done)' : ' (to do)'}</span><div className="muted small">{sub}</div></div>
       {children}
     </div>
   );
@@ -73,11 +73,11 @@ export function StartTerm() {
   const toggle = (p: Exclude<Panel, null>) => setPanel(panel === p ? null : p);
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-16">
       <section className="card">
-        <div className="row" style={{ gap: 32 }}>
+        <div className="row gap-32">
           <div><p className="muted small">Now</p><p className="kpi">{session}, term {term}</p></div>
-          <span aria-hidden="true" style={{ fontSize: 26 }}>→</span>
+          <span aria-hidden="true" className="arrow-lg">→</span>
           <div><p className="muted small">Next</p><p className="kpi">{next.session}, term {next.term}</p></div>
         </div>
         <div className="row">
@@ -103,19 +103,19 @@ export function StartTerm() {
           {!feesDone && prevFees ? <button className="btn primary" onClick={copyFees}>Copy {prevFees} fee item{prevFees === 1 ? '' : 's'}</button> : null}
           <button className="btn" aria-expanded={panel === 'fees'} onClick={() => toggle('fees')}>{panel === 'fees' ? 'Close' : feesDone ? 'Review fees' : 'Set fees by hand'}</button>
         </Step>
-        {panel === 'fees' && <div style={{ padding: '12px 0' }}><FeeEditor schoolId={school!.id} session={session} term={term} onSaved={() => { reload(); }} /></div>}
+        {panel === 'fees' && <div className="py-12"><FeeEditor schoolId={school!.id} session={session} term={term} onSaved={() => { reload(); }} /></div>}
         <Step n={3} done={planDone} title="Set the payment plan dates" sub={planDone ? `${data.parts.length} parts are set.` : 'Parts and dates are different every term. Skip this if your school does not use a payment plan.'}>
           <button className="btn" aria-expanded={panel === 'plan'} onClick={() => toggle('plan')}>{panel === 'plan' ? 'Close' : 'Open Instalments'}</button>
         </Step>
-        {panel === 'plan' && <div style={{ padding: '12px 0' }}><InstalmentsPage data={data} reload={reload} /></div>}
+        {panel === 'plan' && <div className="py-12"><InstalmentsPage data={data} reload={reload} /></div>}
         <Step n={4} done={invoicesDone} title="Issue the invoices" sub={!feesDone ? 'Copy or set the fees first.' : `${st.issued} of ${st.total} pupils have a term ${term} invoice.`}>
           <button className="btn" aria-expanded={panel === 'invoices'} onClick={() => toggle('invoices')} disabled={!feesDone}>{panel === 'invoices' ? 'Close' : 'Open Invoices'}</button>
         </Step>
-        {panel === 'invoices' && <div style={{ padding: '12px 0' }}><TermInvoices data={data} reload={reload} /></div>}
+        {panel === 'invoices' && <div className="py-12"><TermInvoices data={data} reload={reload} /></div>}
         <Step n={5} done={carryDone} title="Carry forward unpaid fees" sub={carry === null ? 'Working out last term...' : carry.rows.length === 0 ? 'Nobody has unpaid fees left to carry forward.' : `${carry.rows.length} pupil${carry.rows.length === 1 ? '' : 's'} owe ${formatNaira(owed)} from last term.`}>
           <button className="btn" aria-expanded={panel === 'carry'} onClick={() => toggle('carry')}>{panel === 'carry' ? 'Close' : 'Review and add'}</button>
         </Step>
-        {panel === 'carry' && <div style={{ padding: '12px 0' }}><CarryForward data={data} reload={reload} /></div>}
+        {panel === 'carry' && <div className="py-12"><CarryForward data={data} reload={reload} /></div>}
         <p className="muted small">Each step stays here until it is done. You can do them in any order, but copy the fees before issuing invoices.{st.latest ? ` Invoices last issued ${dateText(lagosDay(st.latest))}.` : ''}</p>
       </section>
     </div>

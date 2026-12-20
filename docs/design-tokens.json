@@ -1,0 +1,227 @@
+{
+  "core": {
+    "color": {
+      "action-default": {
+        "value": "#1553E8",
+        "type": "color",
+        "description": "Used when a school has not set its own colour. A school colour replaces this (--school-brand)."
+      },
+      "marker-default": {
+        "value": "#F2B705",
+        "type": "color",
+        "description": "Active-menu marker and highlight. A school accent replaces this (--school-accent)."
+      }
+    },
+    "radius": {
+      "sm": {
+        "value": "6",
+        "type": "borderRadius"
+      },
+      "md": {
+        "value": "8",
+        "type": "borderRadius"
+      },
+      "lg": {
+        "value": "12",
+        "type": "borderRadius"
+      },
+      "xl": {
+        "value": "16",
+        "type": "borderRadius"
+      }
+    },
+    "font": {
+      "ui": {
+        "value": "Public Sans",
+        "type": "fontFamilies"
+      },
+      "display": {
+        "value": "Bricolage Grotesque",
+        "type": "fontFamilies"
+      }
+    },
+    "layout": {
+      "rail-width": {
+        "value": "272",
+        "type": "sizing"
+      },
+      "rail-width-collapsed": {
+        "value": "76",
+        "type": "sizing"
+      },
+      "topbar-height": {
+        "value": "60",
+        "type": "sizing"
+      },
+      "page-max": {
+        "value": "1240",
+        "type": "sizing"
+      }
+    }
+  },
+  "light": {
+    "color": {
+      "paper": {
+        "value": "#F2F4F8",
+        "type": "color"
+      },
+      "panel": {
+        "value": "#FFFFFF",
+        "type": "color"
+      },
+      "panel-2": {
+        "value": "#F6F8FB",
+        "type": "color"
+      },
+      "rule": {
+        "value": "#DDE2EB",
+        "type": "color"
+      },
+      "rule-2": {
+        "value": "#C4CCD9",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#0C1330",
+        "type": "color"
+      },
+      "ink-2": {
+        "value": "#38425F",
+        "type": "color"
+      },
+      "ink-3": {
+        "value": "#596481",
+        "type": "color"
+      },
+      "ok": {
+        "value": "#0E7A45",
+        "type": "color"
+      },
+      "ok-soft": {
+        "value": "#E2F4EA",
+        "type": "color"
+      },
+      "warn": {
+        "value": "#8A5700",
+        "type": "color"
+      },
+      "warn-soft": {
+        "value": "#FFF3CF",
+        "type": "color"
+      },
+      "bad": {
+        "value": "#C0261C",
+        "type": "color"
+      },
+      "bad-soft": {
+        "value": "#FCE7E5",
+        "type": "color"
+      },
+      "note-bg": {
+        "value": "#FFF7D6",
+        "type": "color"
+      },
+      "note-line": {
+        "value": "#EBCB57",
+        "type": "color"
+      }
+    }
+  },
+  "dark": {
+    "color": {
+      "paper": {
+        "value": "#090E1E",
+        "type": "color"
+      },
+      "panel": {
+        "value": "#111832",
+        "type": "color"
+      },
+      "panel-2": {
+        "value": "#172041",
+        "type": "color"
+      },
+      "rule": {
+        "value": "#232E54",
+        "type": "color"
+      },
+      "rule-2": {
+        "value": "#36447A",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#EEF1FA",
+        "type": "color"
+      },
+      "ink-2": {
+        "value": "#BDC6DC",
+        "type": "color"
+      },
+      "ink-3": {
+        "value": "#94A0BF",
+        "type": "color"
+      },
+      "on-primary": {
+        "value": "#071033",
+        "type": "color"
+      },
+      "ok": {
+        "value": "#4CD08A",
+        "type": "color"
+      },
+      "ok-soft": {
+        "value": "#12301F",
+        "type": "color"
+      },
+      "warn": {
+        "value": "#F2BE55",
+        "type": "color"
+      },
+      "warn-soft": {
+        "value": "#33270B",
+        "type": "color"
+      },
+      "bad": {
+        "value": "#FF8A80",
+        "type": "color"
+      },
+      "bad-soft": {
+        "value": "#3A1714",
+        "type": "color"
+      },
+      "note-bg": {
+        "value": "#2A2410",
+        "type": "color"
+      },
+      "note-line": {
+        "value": "#7A6420",
+        "type": "color"
+      }
+    }
+  },
+  "$themes": [
+    {
+      "id": "light",
+      "name": "Light",
+      "selectedTokenSets": {
+        "core": "enabled",
+        "light": "enabled"
+      }
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "selectedTokenSets": {
+        "core": "enabled",
+        "dark": "enabled"
+      }
+    }
+  ],
+  "$metadata": {
+    "tokenSetOrder": [
+      "core",
+      "light",
+      "dark"
+    ]
+  }
+}

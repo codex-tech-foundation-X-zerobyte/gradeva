@@ -41,9 +41,9 @@ export function PayOnline({ studentId, due, paid, parts, onPaid }: { studentId: 
   if (balance < 100) return <div className="card"><h3>Pay online with Paystack</h3><p>The balance is {formatNaira(balance)}, which is below the online minimum of ₦100. Please pay it at the bursar office.</p></div>;
 
   const row = (key: Choice, title: string, sub: string, right: string) => (
-    <label key={key} className="check" style={{ display: 'flex', gap: 12, alignItems: 'center', minHeight: 56, padding: '10px 12px', border: `${choice === key ? 2 : 1.5}px solid ${choice === key ? '#F59E0B' : 'var(--line)'}`, borderRadius: 14, marginBottom: 8 }}>
+    <label key={key} className={choice === key ? 'check pay-option on' : 'check pay-option'}>
       <input type="radio" name="payamt" value={key} checked={choice === key} onChange={() => setChoice(key)} aria-label={title} />
-      <span style={{ flex: 1 }}><strong>{title}</strong><span className="muted small" style={{ display: 'block' }}>{sub}</span></span><strong>{right}</strong>
+      <span className="flex-1"><strong>{title}</strong><span className="muted small d-block">{sub}</span></span><strong>{right}</strong>
     </label>
   );
 

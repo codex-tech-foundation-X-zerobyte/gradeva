@@ -88,7 +88,7 @@ export function Analytics() {
         <div className="card"><h3>Active schools by plan</h3><table className="table"><tbody>{[...plans.entries()].map(([k, n]) => <tr key={k}><td>{k}</td><td>{n}</td></tr>)}
           {plans.size === 0 && <tr><td className="muted">No active schools yet.</td></tr>}</tbody></table></div>
       </div>
-      <div className="card" style={{ marginTop: 16 }}><h3>Schools by state</h3><table className="table"><tbody>{states.map(([k, n]) => <tr key={k}><td>{k}</td><td>{n}</td></tr>)}</tbody></table></div>
+      <div className="card mt-16"><h3>Schools by state</h3><table className="table"><tbody>{states.map(([k, n]) => <tr key={k}><td>{k}</td><td>{n}</td></tr>)}</tbody></table></div>
     </div>
   );
 }

@@ -80,7 +80,7 @@ http.createServer(async (req, res) => {
       let out = filterRows(scoped(table, rows, userFromToken(req)), params);
       const order = url.searchParams.get('order');
       if (order) for (const spec of order.split(',').reverse()) { const [col, dir = 'asc'] = spec.split('.'); out = [...out].sort((a, b) => (a[col] > b[col] ? 1 : a[col] < b[col] ? -1 : 0) * (dir === 'desc' ? -1 : 1)); }
-      const total = out.length; const lim = Number(url.searchParams.get('limit')); if (lim) out = out.slice(0, lim);
+      const total = out.length; const off = Number(url.searchParams.get('offset')) || 0; const lim = Number(url.searchParams.get('limit')); if (off || lim) out = out.slice(off, lim ? off + lim : undefined);  // paging like PostgREST: fetchAll reads 1000 at a time
       const sel = url.searchParams.get('select') || '*';
       out = out.map((r) => embed(table, r, sel));
       const range = { 'Content-Range': `0-${Math.max(0, total - 1)}/${total}` };
@@ -89,7 +89,16 @@ http.createServer(async (req, res) => {
       return send(res, 200, out, range);
     }
     const payload = await body(req);
-    if (req.method === 'POST') { const list = Array.isArray(payload) ? payload : [payload]; list.forEach((r, i) => rows.push({ id: `new-${rows.length + i}`, ...r })); return send(res, 201, list); }
+    if (req.method === 'POST') {
+      const list = Array.isArray(payload) ? payload : [payload];
+      const keys = (url.searchParams.get('on_conflict') || '').split(',').filter(Boolean);
+      const merge = /resolution=merge-duplicates/.test(String(req.headers.prefer || ''));
+      list.forEach((r, i) => {  // an upsert updates the row that has the same key, as PostgREST does; anything else adds a row
+        const hit = merge && keys.length ? rows.find((x) => keys.every((k) => x[k] === r[k])) : null;
+        if (hit) Object.assign(hit, r); else rows.push({ id: `new-${rows.length + i}`, ...r });
+      });
+      return send(res, 201, list);
+    }
     if (req.method === 'PATCH') { filterRows(rows, params).forEach((r) => Object.assign(r, payload)); return send(res, 200, []); }
     if (req.method === 'DELETE') return send(res, 204);
   }

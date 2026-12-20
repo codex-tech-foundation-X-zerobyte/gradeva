@@ -8,7 +8,6 @@ import { loadClasses, type ClassLite } from '../results/api';
 import { Err } from '../setup/shared';
 import type { EntranceExam } from './EntranceExams';
 import { admissionNumbers, DEFAULT_ABSENT_TEXT, DEFAULT_FAIL_TEXT, DEFAULT_PASS_TEXT, fillMessage, OUTCOME_WORD, outcome, positions, summarise, templateFor, type Outcome, type ResultRow } from './logic';
-import '../cbt/cbt.css';
 
 interface Results { pass_mark: number; class_label: string; title: string; rows: ResultRow[] }
 const DOT: Record<Outcome, string> = { passed: 'ok', below: 'warn', absent: '' };
@@ -32,7 +31,7 @@ export function EntranceResults({ exam, role }: { exam: EntranceExam; role: stri
   useEffect(() => { if (!printing) return; const t = setTimeout(() => { window.print(); setPrinting(false); }, 50); return () => clearTimeout(t); }, [printing]);
 
   const rows = res?.rows ?? []; const pos = useMemo(() => positions(rows), [rows]); const sum = useMemo(() => summarise(rows, res?.pass_mark ?? 50), [rows, res]);
-  if (exam.state !== 'finished') return <section className="card" style={{ marginTop: 12 }}><p className="muted">Results appear when the exam is finished. Open Questions and run, and press Finish exam.</p></section>;
+  if (exam.state !== 'finished') return <section className="card mt-12"><p className="muted">Results appear when the exam is finished. Open Questions and run, and press Finish exam.</p></section>;
   if (!res) return <p>Loading...</p>;
   const out = (r: ResultRow) => outcome(r, res.pass_mark);
   const open = (r: ResultRow) => r.app_status !== 'admitted' && r.app_status !== 'declined';
@@ -76,14 +75,14 @@ export function EntranceResults({ exam, role }: { exam: EntranceExam; role: stri
   const msg = (r: ResultRow) => fillMessage(templateFor(out(r), texts), { child: r.name, school: school?.name ?? '', exam: res.title, score: r.pct });
 
   return (
-    <div style={{ marginTop: 12 }}>
+    <div className="mt-12">
       <div className="kpis">
         <div className="card kpi-card"><div><p className="muted small">Sat the exam</p><p className="kpi">{sum.sat}</p></div></div>
         <div className="card kpi-card"><div><p className="muted small">Average</p><p className="kpi">{sum.average === null ? '-' : `${sum.average}%`}</p></div></div>
         <div className="card kpi-card"><div><p className="muted small">{`Passed (pass mark ${res.pass_mark}%)`}</p><p className="kpi">{sum.passed}</p></div></div>
         <div className="card kpi-card"><div><p className="muted small">Highest</p><p className="kpi">{sum.highest === null ? '-' : `${sum.highest}%`}</p></div></div>
       </div>
-      <section className="card" style={{ marginTop: 12 }}><div className="row" style={{ justifyContent: 'space-between' }}><h3 style={{ margin: 0 }}>Ranked results</h3>
+      <section className="card mt-12"><div className="row between"><h3 className="m-0">Ranked results</h3>
         {canDecide && <button className="btn" onClick={() => setMarked(new Set(rows.filter((r) => out(r) === 'passed' && open(r)).map((r) => r.application_id)))}>Mark everyone who passed to admit</button>}</div>
         <table className="table"><thead><tr><th>Position</th><th>Name</th><th>Exam number</th><th>Score</th><th>Result</th><th>Decision</th></tr></thead><tbody>
           {rows.map((r, i) => {
@@ -97,9 +96,9 @@ export function EntranceResults({ exam, role }: { exam: EntranceExam; role: stri
         {!canDecide && <p className="muted small">The proprietor and the registrar decide who is admitted.</p>}
       </section>
       <Err msg={error} />{note && <p role="status">{note}</p>}
-      {creds.length > 0 && <section className="card" style={{ marginTop: 12 }}><CredentialTable title="Parent logins, shown once" creds={creds} /></section>}
+      {creds.length > 0 && <section className="card mt-12"><CredentialTable title="Parent logins, shown once" creds={creds} /></section>}
       {canDecide && toAdmit.length > 0 && (
-        <section className="card" style={{ marginTop: 12 }}><h3>{`Admit ${toAdmit.length} candidate${toAdmit.length === 1 ? '' : 's'}`}</h3>
+        <section className="card mt-12"><h3>{`Admit ${toAdmit.length} candidate${toAdmit.length === 1 ? '' : 's'}`}</h3>
           <div className="two"><div><label htmlFor="ea-class">Into class</label><select id="ea-class" value={cls} onChange={(e) => setCls(e.target.value)}><option value="">Choose</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
             <div><label htmlFor="ea-first">First admission number</label><input id="ea-first" value={first} maxLength={40} placeholder="GF/2027/101" onChange={(e) => setFirst(e.target.value)} /></div></div>
           <label className="check"><input type="checkbox" checked={withLogin} onChange={(e) => setWithLogin(e.target.checked)} />Create the parents' logins</label>
@@ -108,7 +107,7 @@ export function EntranceResults({ exam, role }: { exam: EntranceExam; role: stri
             <p className="muted small">Nothing is admitted until you confirm.</p><div className="row"><button className="btn primary" disabled={busy} onClick={confirmAdmit}>{busy ? 'Admitting...' : `Confirm and admit ${toAdmit.length}`}</button><button className="btn" onClick={() => setReview(false)}>Go back</button></div></>}
         </section>
       )}
-      <section className="card" style={{ marginTop: 12 }}><h3>Tell the parents</h3>
+      <section className="card mt-12"><h3>Tell the parents</h3>
         <p className="muted small">Write the wording once. {'{child}'}, {'{school}'}, {'{exam}'} and {'{score}'} are filled in for each candidate. It is kept on this computer.</p>
         <label htmlFor="em-pass">For those who passed</label><textarea id="em-pass" rows={3} value={texts.pass} onChange={(e) => saveTexts({ ...texts, pass: e.target.value })} />
         <label htmlFor="em-fail">For those below the pass mark</label><textarea id="em-fail" rows={3} value={texts.fail} onChange={(e) => saveTexts({ ...texts, fail: e.target.value })} />

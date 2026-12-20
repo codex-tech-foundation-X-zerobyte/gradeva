@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { PupilDocuments } from '../storage/PupilDocuments';
 import { useSchool } from '../auth/SchoolContext';
+import { fetchAll } from '../lib/fetchAll';
 import { supabase } from '../lib/supabase';
 import { normalizePhone } from '../lib/identity';
 import { SECTIONS } from '../setup/logic';
@@ -45,7 +46,7 @@ function LeaveCard({ s, classes, onChanged }: { s: StudentRowData; classes: Cls[
     if (error) setErr('Could not bring the pupil back.'); else { setErr(null); onChanged(); }
   }
   return (
-    <div className="card" style={{ marginTop: 12 }}>
+    <div className="card mt-12">
       <h3>School status: {STATUS_LABEL[status]}</h3>
       {status === 'active' ? (<>
         <p className="muted small">The pupil's records and any unpaid fees are kept. The pupil leaves the class lists and the active count.</p>
@@ -54,7 +55,7 @@ function LeaveCard({ s, classes, onChanged }: { s: StudentRowData; classes: Cls[
         {!sure ? <button className="btn" onClick={() => setSure(true)}>Mark as {why}</button>
           : <div className="row"><span>Mark {s.full_name} as {why}?</span><button className="btn primary" onClick={leave}>Yes, confirm</button><button className="btn" onClick={() => setSure(false)}>Cancel</button></div>}
       </>) : (<div className="row">
-        <select aria-label="Class to return to" value={back} onChange={(e) => setBack(e.target.value)} style={{ maxWidth: 240 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <select aria-label="Class to return to" value={back} onChange={(e) => setBack(e.target.value)} className="w-240"><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <button className="btn" onClick={reinstate}>Bring back to school</button></div>)}
       <Err msg={err} />
     </div>
@@ -89,7 +90,7 @@ function StudentProfile({ s, classes, schoolId, onBack, onChanged }: { s: Studen
   return (
     <div>
       <button className="btn" onClick={onBack}>Back to pupils</button>
-      <div className="card" style={{ marginTop: 12 }}>
+      <div className="card mt-12">
         <h2>{s.full_name}</h2>
         <p className="muted">Admission number {s.admission_no}</p>
         <div className="two">
@@ -103,7 +104,7 @@ function StudentProfile({ s, classes, schoolId, onBack, onChanged }: { s: Studen
       </div>
       <PupilDocuments schoolId={schoolId} studentId={s.id} pupilName={s.full_name} />
       <LeaveCard s={s} classes={classes} onChanged={onChanged} />
-      <div className="card" style={{ marginTop: 12 }}>
+      <div className="card mt-12">
         <h3>Parents</h3>
         {parentsOf(s).length === 0 && <p className="muted">No parent added yet.</p>}
         <table className="table"><tbody>
@@ -138,9 +139,9 @@ export function StudentsPage() {
   return (
     <div className="card">
       <div className="row">
-        <input aria-label="Search pupils" placeholder="Search by name, admission number or parent phone" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 380 }} />
-        <select aria-label="Class" value={cls} onChange={(e) => setCls(e.target.value)} style={{ maxWidth: 200 }}><option value="">All classes</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} style={{ maxWidth: 180 }}><option value="active">In school</option><option value="graduated">Graduated</option><option value="withdrawn">Withdrawn</option><option value="transferred">Transferred</option><option value="all">Everyone</option></select>
+        <input aria-label="Search pupils" placeholder="Search by name, admission number or parent phone" value={q} onChange={(e) => setQ(e.target.value)} className="w-380" />
+        <select aria-label="Class" value={cls} onChange={(e) => setCls(e.target.value)} className="w-200"><option value="">All classes</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className="w-180"><option value="active">In school</option><option value="graduated">Graduated</option><option value="withdrawn">Withdrawn</option><option value="transferred">Transferred</option><option value="all">Everyone</option></select>
       </div>
       <p className="muted small">{shown.length} pupils shown, {students.filter((x) => (x.status ?? 'active') === 'active').length} in school</p>
       <table className="table"><thead><tr><th>Pupil</th><th>Class</th><th>Admission no.</th><th>Parent access</th><th /></tr></thead><tbody>
@@ -168,8 +169,8 @@ export function AddStudentPage() {
     const problem = validateNewStudent(f);
     if (problem) { setError(problem); return; }
     setBusy(true); setError(null);
-    const ex = await supabase.from('students').select('admission_no').eq('school_id', school!.id);
-    const adm = f.admission.trim() || nextAdmissionNo((ex.data ?? []).map((r: { admission_no: string }) => r.admission_no), new Date().getFullYear());
+    const ex = await fetchAll((a, b) => supabase.from('students').select('admission_no').eq('school_id', school!.id).order('id').range(a, b));
+    const adm = f.admission.trim() || nextAdmissionNo(ex.map((r: { admission_no: string }) => r.admission_no), new Date().getFullYear());
     const st = await supabase.from('students').insert({ school_id: school!.id, full_name: f.name.trim(), class_id: f.classId, admission_no: adm }).select('id').single();
     if (st.error || !st.data) { setError('Could not save. That admission number may already be used.'); setBusy(false); return; }
     const err = await linkParent(school!.id, st.data.id, f.parentName, f.parentPhone);
@@ -180,7 +181,7 @@ export function AddStudentPage() {
   }
 
   return (
-    <form className="card" onSubmit={submit} noValidate style={{ maxWidth: 780 }}>
+    <form className="card w-780" onSubmit={submit} noValidate>
       <div className="two">
         <Field id="n" label="Pupil's full name"><input id="n" value={f.name} onChange={set('name')} /></Field>
         <Field id="c" label="Class"><select id="c" value={f.classId} onChange={set('classId')}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
@@ -190,7 +191,7 @@ export function AddStudentPage() {
       </div>
       <Err msg={error} />
       {saved && <p role="status">{saved}</p>}
-      <button className="btn primary" disabled={busy} style={{ marginTop: 12 }}>{busy ? 'Saving...' : 'Save pupil'}</button>
+      <button className="btn primary mt-12" disabled={busy}>{busy ? 'Saving...' : 'Save pupil'}</button>
     </form>
   );
 }
@@ -205,8 +206,8 @@ export function ParentsPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
-    const { data } = await supabase.from('parents').select('id,full_name,phone,user_id,student_parents(students(full_name,classes(name)))').eq('school_id', school!.id).order('full_name');
-    setRows((data ?? []) as unknown as ParentRow[]);
+    const data = await fetchAll((a, b) => supabase.from('parents').select('id,full_name,phone,user_id,student_parents(students(full_name,classes(name)))').eq('school_id', school!.id).order('full_name').order('id').range(a, b));
+    setRows(data as unknown as ParentRow[]);
   }, [school]);
   useEffect(() => { load(); }, [load]);
   if (!rows) return <p>Loading...</p>;
@@ -225,9 +226,9 @@ export function ParentsPage() {
   return (
     <div className="card">
       <div className="row">
-        <input aria-label="Search parents" placeholder="Search by name or phone" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 320 }} />
+        <input aria-label="Search parents" placeholder="Search by name or phone" value={q} onChange={(e) => setQ(e.target.value)} className="w-320" />
         <button className="btn primary" disabled={busy || without.length === 0} onClick={() => run('create', without.slice(0, 200).map((p) => p.id))}>
-          Create logins for {Math.min(without.length, 200)} parents without one
+          {without.length > 200 ? `Create logins for the next 200 of ${without.length} parents without one` : `Create logins for ${without.length} parent${without.length === 1 ? '' : 's'} without one`}
         </button>
       </div>
       <Err msg={error} />
@@ -294,7 +295,7 @@ export function ClassesPage() {
           <select aria-label="Section" value={nc.section} onChange={(e) => setNc({ ...nc, section: e.target.value })}>{SECTIONS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</select>
           <button className="btn">Add class</button></form>
       </div>
-      <div className="card" style={{ marginTop: 12 }}><h3>Teachers and their classes</h3>
+      <div className="card mt-12"><h3>Teachers and their classes</h3>
         <p className="muted small">A teacher can only see the classes and subjects assigned here.</p>
         <table className="table"><tbody>
           {assign.map((a) => <tr key={a.id}><td>{tname(a.user_id)}</td><td>{cname(a.class_id)}</td><td>{a.subject ?? 'All subjects'}</td><td><button className="btn" onClick={() => removeAssign(a.id)}>Remove</button></td></tr>)}
@@ -311,7 +312,6 @@ export function ClassesPage() {
   );
 }
 
-export const PEOPLE_BUILT = ['Students', 'Add student', 'Import from Excel', 'Parents', 'Classes'];
 export function PeopleSection({ section }: { section: string }) {
   const { school } = useSchool();
   if (!school) return null;

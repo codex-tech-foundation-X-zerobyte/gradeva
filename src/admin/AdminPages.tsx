@@ -195,7 +195,6 @@ export function AdminSection({ section }: { section: string }) {
     default: return null;
   }
 }
-export const ADMIN_BUILT = ['Overview', 'Schools', 'Approvals', 'Plans and billing', 'Trials', 'Audit log', 'Billing payments', 'Support tickets', 'Analytics', 'Announcements', 'Platform settings'];
 
 /** Packs (never expire) and our share of Paystack payments. The school pays Paystack's own fee. */
 export function PacksAndCommission({ canEdit }: { canEdit: boolean }) {
@@ -263,7 +262,7 @@ export function PackRequests({ canEdit }: { canEdit: boolean }) {
   }
   if (!rows) return null;
   return (
-    <section className="card" style={{ marginTop: 16 }}><h3>Pack requests</h3>
+    <section className="card mt-16"><h3>Pack requests</h3>
       <table className="table"><thead><tr><th>School</th><th>Pack</th><th>Price</th><th /></tr></thead><tbody>
         {rows.map((r) => (
           <tr key={r.id}><td>{r.schools?.name ?? 'Unknown school'}</td><td>{r.packs?.name}<div className="muted small">{r.packs?.kind === 'storage' ? `${r.packs.amount} GB` : `${formatNaira(r.packs?.amount ?? 0)} AI credit`}</div></td><td>{formatNaira(r.packs?.price_naira ?? 0)}</td>
@@ -293,7 +292,7 @@ export function PayoutRequests({ canEdit }: { canEdit: boolean }) {
   }
   if (!rows) return null;
   return (
-    <section className="card" style={{ marginTop: 16 }}><h3>Payout account requests</h3>
+    <section className="card mt-16"><h3>Payout account requests</h3>
       <table className="table"><thead><tr><th>School</th><th>Bank</th><th>Account</th><th /></tr></thead><tbody>
         {rows.map((r) => (
           <tr key={r.school_id}><td><strong>{r.schools?.name}</strong></td><td>{r.bank_name}</td><td>{r.account_number}<div className="muted small">{r.account_name}</div></td>

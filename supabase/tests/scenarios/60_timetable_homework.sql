@@ -44,7 +44,7 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000b3'
 insert into homework(school_id,class_id,subject,title,due_date) values ('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000003','Maths','By parent',current_date+3);
 reset role; select count(*) as homework_rows from homework; select title, user_id is not null as to_a_user from notifications n join (select 1) x on true where n.title like 'New homework%' limit 3;
 select count(*) as parents_notified from notifications where title like 'New homework%' and user_id = '00000000-0000-0000-0000-0000000000b3';
-\echo === 7 parent sees own child's class homework; other class parent does not; done ticks only for own child
+\echo === 7 parent sees own child’s class homework; other class parent does not; done ticks only for own child
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000b3',false) \gset
 select count(*) as parent_sees_homework from homework;
 insert into homework_done(homework_id,student_id) select id,'30000000-0000-0000-0000-000000000001' from homework limit 1;

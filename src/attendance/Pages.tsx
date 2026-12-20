@@ -6,7 +6,7 @@ import { saveOrQueue, withCache } from '../lib/offline';
 import { supabase } from '../lib/supabase';
 import { Err } from '../setup/shared';
 import { loadAssignments, loadClasses, loadPupils, type ClassLite, type Pupil } from '../results/api';
-import { daysAgo, localDate, summarise, type Mark } from './logic';
+import { daysAgo, localDate, percentFromCounts, summarise, type Mark, type OverviewData } from './logic';
 
 const LABEL: Record<Mark, string> = { present: 'Present', late: 'Late', absent: 'Absent' };
 
@@ -28,15 +28,22 @@ export function Register() {
     })();
   }, [school, session]);
 
+  const uid = session?.user.id;
   useEffect(() => {
-    if (!classId) return;
+    if (!classId || !uid) return;
+    let live = true; // a quick change of class or date must not let the old answer land on the new screen
+    setMarks({});
     (async () => {
-      const p = await withCache(session!.user.id, `pupils:${classId}`, () => loadPupils(school!.id, classId));
+      const p = await withCache(uid, `pupils:${classId}`, () => loadPupils(school!.id, classId));
+      if (!live) return;
+      setPupils(p); setNote(null); // show the pupils now; the marks already saved for today follow when the server answers
       const { data } = await supabase.from('attendance').select('student_id,status').eq('class_id', classId).eq('day', day);
-      setPupils(p); setNote(null);
-      setMarks(Object.fromEntries(((data ?? []) as { student_id: string; status: Mark }[]).map((r) => [r.student_id, r.status])));
+      if (!live) return;
+      const saved = Object.fromEntries(((data ?? []) as { student_id: string; status: Mark }[]).map((r) => [r.student_id, r.status]));
+      setMarks((mine) => ({ ...saved, ...mine })); // what the teacher has tapped meanwhile wins
     })();
-  }, [school, session, classId, day]);
+    return () => { live = false; };
+  }, [school, uid, classId, day]);
 
   if (!classes) return <p>Loading...</p>;
   if (classes.length === 0) return <div className="card"><p>You have no classes yet. Ask the school to assign you to a class.</p></div>;
@@ -57,8 +64,8 @@ export function Register() {
   return (
     <div>
       <div className="row">
-        <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} style={{ maxWidth: 240 }}><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        <input aria-label="Date" type="date" value={day} max={localDate()} onChange={(e) => setDay(e.target.value)} style={{ maxWidth: 190 }} />
+        <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} className="w-240"><option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <input aria-label="Date" type="date" value={day} max={localDate()} onChange={(e) => setDay(e.target.value)} className="w-190" />
       </div>
       {classId && (
         <div className="card">
@@ -67,7 +74,7 @@ export function Register() {
           <table className="table"><tbody>
             {pupils.map((p) => (
               <tr key={p.id}><td><strong>{p.full_name}</strong></td>
-                <td className="row">{(['present', 'late', 'absent'] as Mark[]).map((m) => (
+                <td className="row nowrap">{(['present', 'late', 'absent'] as Mark[]).map((m) => (
                   <button key={m} type="button" aria-pressed={marks[p.id] === m} className={marks[p.id] === m ? 'btn primary' : 'btn'} onClick={() => setMarks({ ...marks, [p.id]: m })}>{LABEL[m]}</button>))}</td></tr>
             ))}
             {pupils.length === 0 && <tr><td>No pupils in this class yet.</td></tr>}
@@ -82,24 +89,31 @@ export function Register() {
 
 export function Overview() {
   const { school } = useSchool();
-  const [d, setD] = useState<{ classes: ClassLite[]; pupils: Pupil[]; rows: { student_id: string; class_id: string; status: Mark }[] } | null>(null);
+  const [d, setD] = useState<{ classes: ClassLite[]; data: OverviewData } | null>(null);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    let live = true;
     (async () => {
-      const [classes, pupils, att] = await Promise.all([loadClasses(school!.id), loadPupils(school!.id), supabase.from('attendance').select('student_id,class_id,status').eq('school_id', school!.id).gte('day', daysAgo(30))]);
-      setD({ classes, pupils, rows: (att.data ?? []) as { student_id: string; class_id: string; status: Mark }[] });
+      // The server adds up the last 30 days (thousands of marks for a school) and sends only the totals.
+      const [classes, res] = await Promise.all([loadClasses(school!.id), supabase.rpc('attendance_overview', { p_school: school!.id, p_days: 30 })]);
+      if (!live) return;
+      if (res.error || !res.data) { setError('Could not load the attendance overview. Check your connection and try again.'); return; }
+      setError(null); setD({ classes, data: res.data as OverviewData });
     })();
+    return () => { live = false; };
   }, [school]);
+  if (error) return <div className="card"><Err msg={error} /></div>;
   if (!d) return <p>Loading...</p>;
-  const often = d.pupils.map((p) => ({ p, n: d.rows.filter((r) => r.student_id === p.id && r.status === 'absent').length })).filter((x) => x.n >= 3).sort((a, b) => b.n - a.n);
+  const counts = new Map(d.data.classes.map((c) => [c.class_id, c]));
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className="stack-16">
       <div className="card"><h3>Last 30 days, by class</h3><table className="table"><tbody>
-        {d.classes.map((c) => { const s = summarise(d.rows.filter((r) => r.class_id === c.id).map((r) => r.status));
-          return <tr key={c.id}><td><strong>{c.name}</strong></td><td style={{ width: '50%' }}>{s.percent === null ? <span className="muted">No register yet</span> : <div className="bar"><i style={{ width: `${s.percent}%` }} /></div>}</td><td>{s.percent === null ? '' : `${s.percent}%`}</td></tr>; })}
+        {d.classes.map((c) => { const pct = counts.has(c.id) ? percentFromCounts(counts.get(c.id)!) : null;
+          return <tr key={c.id}><td><strong>{c.name}</strong></td><td className="half">{pct === null ? <span className="muted">No register yet</span> : <div className="bar"><i style={{ width: `${pct}%` }} /></div>}</td><td>{pct === null ? '' : `${pct}%`}</td></tr>; })}
       </tbody></table></div>
       <div className="card"><h3>Often absent (3 or more days)</h3><table className="table"><tbody>
-        {often.map((x) => <tr key={x.p.id}><td>{x.p.full_name}</td><td>{d.classes.find((c) => c.id === x.p.class_id)?.name}</td><td>{x.n} days</td></tr>)}
-        {often.length === 0 && <tr><td>No one yet.</td></tr>}
+        {d.data.often.map((x) => <tr key={x.student_id}><td>{x.full_name}</td><td>{d.classes.find((c) => c.id === x.class_id)?.name}</td><td>{x.days} days</td></tr>)}
+        {d.data.often.length === 0 && <tr><td>No one yet.</td></tr>}
       </tbody></table></div>
     </div>
   );
@@ -119,7 +133,7 @@ export function MyAttendance() {
   if (!kids) return <p>Loading...</p>;
   if (kids.length === 0) return <div className="card"><p>No pupil is linked to your account yet.</p></div>;
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div className="stack-12">
       {kids.map((k) => { const mine = rows.filter((r) => r.student_id === k.id); const s = summarise(mine.map((r) => r.status)); return (
         <div className="card" key={k.id}><strong>{k.full_name}</strong><div className="muted small">Last 90 days</div>
           <p className="kpi">{s.percent === null ? '-' : `${s.percent}%`}</p><p className="small">{s.present} present, {s.late} late, {s.absent} absent</p>

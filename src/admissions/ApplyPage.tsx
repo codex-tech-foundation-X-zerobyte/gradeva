@@ -38,7 +38,7 @@ export function ApplyPage() {
         <label>Parent's name<input autoComplete="name" value={f.parent} onChange={set('parent')} maxLength={100} /></label>
         <label>Phone number<input type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} placeholder="08031234567" /></label>
         <label>Anything we should know (optional)<textarea value={f.note} onChange={set('note')} maxLength={500} rows={3} /></label>
-        <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }}><label>Website<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label></div>
+        <div aria-hidden="true" className="hp"><label>Website<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label></div>
         {err && <p className="error" role="alert">{err}</p>}
         <button className="btn primary" disabled={busy}>{busy ? 'Sending...' : 'Send application'}</button>
       </form>

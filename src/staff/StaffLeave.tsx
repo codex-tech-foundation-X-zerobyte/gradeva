@@ -57,7 +57,7 @@ export function StaffLeave({ role }: { role: string }) {
   }
 
   return (
-    <div className="two-col" style={{ marginTop: 0, alignItems: 'start' }}>
+    <div className="two-col mt-0 ai-start">
       <section className="card"><h3>Request leave</h3>
         <div className="row">
           <label>Type<select aria-label="Type of leave" value={kind} onChange={(e) => setKind(e.target.value)}>{LEAVE_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}</select></label>
@@ -79,7 +79,7 @@ export function StaffLeave({ role }: { role: string }) {
       {decider && (
         <section className="card"><h3>Waiting for approval</h3>
           {waiting.map((r) => (
-            <div key={r.id} style={{ borderBottom: '1px solid var(--line)', padding: '10px 0' }}>
+            <div key={r.id} className="note-row">
               <strong>{names[r.user_id] ?? 'Unnamed'}</strong>
               <div className="muted small">{kindLabel(r.kind)} · {dText(r.from_day)}{r.to_day !== r.from_day ? ` to ${dText(r.to_day)}` : ''}, {leaveDays(r.from_day, r.to_day)} day{leaveDays(r.from_day, r.to_day) === 1 ? '' : 's'}</div>
               {r.reason && <div className="small">{r.reason}</div>}

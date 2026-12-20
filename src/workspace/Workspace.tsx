@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, CornerDownLeft, FileText, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import { useStackTables } from '../components/stackTables';
 import { useSchool } from '../auth/SchoolContext';
 import { useModules, visibleItems } from '../lib/modules';
 import { NAV, ROLE_LABEL, toPath, type WorkspaceKey } from '../lib/roles';
 import { initials } from '../lib/brand';
 import { SchoolTile } from '../pages/Brand';
-import { renderSection } from './registry';
+import { renderSection, warmOfflineScreens } from './registry';
 import { groupNav, groupOf, iconFor } from './navMeta';
 import { NotificationBell } from '../notices/Bell';
 import { PolicyNotice } from '../legal/PolicyNotice';
@@ -116,7 +117,7 @@ function JumpPalette({ items, base, role, onClose }: { items: string[]; base: st
               return (
                 <li key={i} role="option" aria-selected={n === at}>
                   <button type="button" onClick={() => go(i)} onMouseEnter={() => setAt(n)}>
-                    <Icon aria-hidden="true" />{i}<small>{groupOf(role, i) ?? ''}{n === at && <CornerDownLeft size={13} style={{ marginLeft: 8, verticalAlign: -2 }} aria-hidden="true" />}</small>
+                    <Icon aria-hidden="true" />{i}<small>{groupOf(role, i) ?? ''}{n === at && <CornerDownLeft size={13} aria-hidden="true" />}</small>
                   </button>
                 </li>
               );
@@ -131,6 +132,8 @@ function JumpPalette({ items, base, role, onClose }: { items: string[]; base: st
 export function Workspace({ app, allowed }: { app: AppKey; allowed: WorkspaceKey[] }) {
   const { school } = useSchool();
   const navigate = useNavigate();
+  const pageRef = useRef<HTMLElement>(null);
+  useStackTables(pageRef); // list tables read as cards on a phone
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [jump, setJump] = useState(false);
@@ -144,6 +147,12 @@ export function Workspace({ app, allowed }: { app: AppKey; allowed: WorkspaceKey
     return () => window.removeEventListener('keydown', k);
   }, []);
   useEffect(() => { setOpen(false); }, [pathname]);
+  const roleKey = pathname.split('/')[1] === 'staff' ? pathname.split('/')[2] : undefined;
+  useEffect(() => {
+    if (roleKey !== 'teacher') return;
+    const t = window.setTimeout(() => warmOfflineScreens('teacher'), 1500); // after the first screen has settled
+    return () => window.clearTimeout(t);
+  }, [roleKey]);
   // In a long menu, keep the current screen in view without moving the page itself.
   useEffect(() => {
     const t = requestAnimationFrame(() => {
@@ -194,7 +203,7 @@ export function Workspace({ app, allowed }: { app: AppKey; allowed: WorkspaceKey
           <UserMenu app={app} allowed={allowed} role={key} onSwitch={(w) => navigate(basePath(app, w))} />
         </header>
 
-        <main className="page">
+        <main className="page" ref={pageRef}>
           {school?.is_demo && <div className="notice demo-banner" role="note"><strong>Demo school.</strong> You are looking at sample data. You can open everything, but nothing is saved.</div>}
           <PolicyNotice />
           <SyncStatus />
@@ -204,12 +213,12 @@ export function Workspace({ app, allowed }: { app: AppKey; allowed: WorkspaceKey
               <h1>{current}</h1>
             </div>
           </div>
-          {renderSection(key, current) ?? (
+          <Suspense fallback={<p className="center" role="status">Loading...</p>}>{renderSection(key, current) ?? (
             <section className="card">
               <p><strong>{current}</strong> is the next screen to build.</p>
               <p className="muted">This screen will follow the approved design.</p>
             </section>
-          )}
+          )}</Suspense>
         </main>
       </div>
 

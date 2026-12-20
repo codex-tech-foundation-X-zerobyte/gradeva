@@ -14,19 +14,19 @@ const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', '
 
 function ChildPicker({ data, value, onChange }: { data: FeeData; value: string; onChange: (id: string) => void }) {
   if (data.kids.length < 2) return null;
-  return <select aria-label="Child" value={value} onChange={(e) => onChange(e.target.value)} style={{ maxWidth: 320, marginBottom: 12 }}>{data.kids.map((k) => <option key={k.id} value={k.id}>{k.full_name}</option>)}</select>;
+  return <select aria-label="Child" value={value} onChange={(e) => onChange(e.target.value)} className="w-320 mb-12">{data.kids.map((k) => <option key={k.id} value={k.id}>{k.full_name}</option>)}</select>;
 }
 
 function Home({ data }: { data: FeeData }) {
   if (data.kids.length === 0) return <div className="card"><p>No children are linked to your account yet. Please ask the school.</p></div>;
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div className="stack-12">
       {data.kids.map((k) => {
         const r = data.rows.find((x) => x.id === k.id)!;
         const waiting = data.pays.filter((p) => p.student_id === k.id && p.status === 'awaiting').length;
         return (
           <div className="card" key={k.id}><strong>{k.full_name}</strong><div className="muted small">{k.class_name}</div>
-            <p className="muted small" style={{ marginBottom: 0 }}>Fee balance this term</p><p className="kpi">{formatNaira(Math.max(r.balance, 0))}</p>
+            <p className="muted small mb-0">Fee balance this term</p><p className="kpi">{formatNaira(Math.max(r.balance, 0))}</p>
             {waiting > 0 && <p className="small">{waiting} payment(s) waiting for the school to confirm.</p>}
             <Link className="btn primary" to="/parent/fees">View and pay</Link></div>
         );
@@ -65,7 +65,7 @@ function Fees({ data, reload, schoolId }: { data: FeeData; reload: () => void; s
   }
 
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div className="stack-12">
       <ChildPicker data={data} value={kidId} onChange={setKidId} />
       <div className="card"><h3>{kid.full_name}: fees this term</h3>
         <table className="table"><tbody>
@@ -90,7 +90,7 @@ function Fees({ data, reload, schoolId }: { data: FeeData; reload: () => void; s
           <label htmlFor="amt">Amount paid (₦)</label><input id="amt" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
           <label htmlFor="proof">Photo or PDF of the receipt</label><input id="proof" type="file" accept={ALLOWED.join(',')} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           <Err msg={error} />{ok && <p role="status">Sent. The school will confirm it and your receipt will appear here.</p>}
-          <button className="btn primary" disabled={busy} style={{ marginTop: 12 }}>{busy ? 'Sending...' : 'Send proof of payment'}</button></form>
+          <button className="btn primary mt-12" disabled={busy}>{busy ? 'Sending...' : 'Send proof of payment'}</button></form>
       )}
       <div className="card"><h3>Your payments</h3>
         <table className="table"><tbody>
@@ -105,7 +105,7 @@ function Fees({ data, reload, schoolId }: { data: FeeData; reload: () => void; s
 function Receipts({ data }: { data: FeeData }) {
   const list = data.pays.filter((p) => p.status === 'confirmed');
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div className="stack-12">
       {list.map((p) => { const k = data.kids.find((x) => x.id === p.student_id)!; return (
         <ReceiptCard key={p.id} school={data.info?.name ?? ''} pupil={k.full_name} className={k.class_name} pay={p} balance={data.rows.find((r) => r.id === k.id)?.balance ?? 0} />); })}
       {list.length === 0 && <div className="card"><p>Receipts appear here after the school confirms a payment.</p></div>}
