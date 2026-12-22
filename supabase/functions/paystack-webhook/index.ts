@@ -2,6 +2,7 @@
 // Deploy: supabase functions deploy paystack-webhook --no-verify-jwt     (Paystack cannot send a login token)
 // Put this function's URL in the Paystack dashboard under Settings, API Keys and Webhooks (the school's own account for fees; Gradeva's account for billing).
 import { clients, hmacSha512, settle } from '../_shared/paystack.ts';
+import { constantTimeEqual } from '../_shared/signature.ts';
 import { settlesWithPlatform } from '../_shared/subaccount.ts';
 
 const ok = () => new Response('ok', { status: 200 });
@@ -9,6 +10,7 @@ const ok = () => new Response('ok', { status: 200 });
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
   const raw = await req.text();
+  if (raw.length > 200_000) return new Response('too large', { status: 413 });
   const signature = req.headers.get('x-paystack-signature') ?? '';
   let event: { event?: string; data?: { reference?: string } };
   try { event = JSON.parse(raw); } catch { return new Response('bad request', { status: 400 }); }
@@ -24,7 +26,7 @@ Deno.serve(async (req) => {
     if (p) secret = (await admin.from('school_secrets').select('paystack_secret').eq('school_id', p.school_id).maybeSingle()).data?.paystack_secret ?? null;
   }
   if (!secret) return ok(); // unknown reference: nothing to do, and no reason to make Paystack retry
-  if ((await hmacSha512(secret, raw)) !== signature) return new Response('bad signature', { status: 401 });
+  if (!constantTimeEqual(await hmacSha512(secret, raw), signature)) return new Response('bad signature', { status: 401 });
 
   // Never trust the message alone: settle() asks Paystack itself.
   const result = await settle(admin, billing, ref, secret);

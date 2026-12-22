@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { reportMonitor } from './monitor.ts';
 
 export const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -39,6 +40,16 @@ export async function settle(admin: Admin, billing: boolean, ref: string, secret
   const v = await paystack(secret, `/transaction/verify/${encodeURIComponent(ref)}`);
   if (!v.status) return 'paystack_error';
   if (v.data.status !== 'success') return 'not_paid';
+  // The amount is only meaningful for this reference in naira: a verified
+  // transaction for another reference or currency must never settle this one.
+  if ((v.data.reference !== undefined && v.data.reference !== ref)
+    || (v.data.currency !== undefined && v.data.currency !== 'NGN')
+    || !(Number(v.data.amount) > 0)) return 'amount_mismatch';
   const { data, error } = await admin.rpc(billing ? 'confirm_billing' : 'confirm_paystack', { p_ref: ref, p_paid: Math.floor(Number(v.data.amount) / 100) });
+  // Tell the ADITH Super Dashboard about Gradeva plan money (billing only, never school fees).
+  // 'paid' comes back only on first recording, and the event id makes retries safe.
+  if (!error && billing && String(data) === 'paid') {
+    await reportMonitor([{ type: 'revenue', id: `rev-${ref}`, amount_kobo: Number(v.data.amount) }]);
+  }
   return error ? 'error' : String(data);
 }
