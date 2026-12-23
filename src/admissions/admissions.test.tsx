@@ -4,11 +4,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { friendlyApplyError, validateApplication } from './logic';
 
-const rpc = vi.fn(); const update = vi.fn(); const del = vi.fn();
+const rpc = vi.fn(); const update = vi.fn(); const del = vi.fn(); const invoke = vi.fn();
 let INFO: unknown = [{ name: 'Alpha School', admissions_open: true, classes: ['Primary 1', 'Primary 3'] }];
 let APPS: unknown[] = []; let OPEN = true; let LINK: unknown[] = [{ parent_id: 'p1', parents: { id: 'p1', user_id: null } }];
 const MAKE = vi.fn();
 vi.mock('../lib/supabase', () => ({ ROOT_DOMAIN: 'gradeva.example', supabase: {
+  functions: { invoke: (n: string, o: unknown) => { invoke(n, o); return Promise.resolve((invoke as unknown as { next?: unknown }).next ?? { data: { ok: true }, error: null }); } },
   rpc: (n: string, a: unknown) => { rpc(n, a); return Promise.resolve(n === 'get_apply_info' ? { data: INFO, error: null } : (rpc as unknown as { next?: unknown }).next ?? { error: null }); },
   from: (t: string) => { const c: Record<string, unknown> = {}; for (const k of ['select', 'eq', 'order', 'limit']) c[k] = () => c;
     c.single = () => Promise.resolve({ data: { admissions_open: OPEN } });
@@ -19,7 +20,7 @@ const SCHOOL = { slug: 'alpha', school: { id: 's1', slug: 'alpha', name: 'Alpha 
 vi.mock('../auth/SchoolContext', () => ({ useSchool: () => SCHOOL }));
 vi.mock('../pages/Brand', () => ({ AuthShell: ({ title, subtitle, children }: { title: string; subtitle?: string; children: unknown }) => <div><h1>{title}</h1><p>{subtitle}</p>{children as never}</div> }));
 vi.mock('../people/api', () => ({ loadClasses: async () => [{ id: 'c1', name: 'Primary 1' }, { id: 'c3', name: 'Primary 3' }], loadStudents: async () => [{ admission_no: `ADM/${new Date().getFullYear()}/007` }, { admission_no: `ADM/${new Date().getFullYear()}/010` }, { admission_no: 'ADM/1999/099' }], makeLogins: (...a: unknown[]) => MAKE(...a) }));
-beforeEach(() => { MAKE.mockReset(); MAKE.mockResolvedValue({ creds: [{ id: 'p1', login: '2348031234567', secret: 'Zq7mKp2x' }], error: null }); LINK = [{ parent_id: 'p1', parents: { id: 'p1', user_id: null } }]; rpc.mockReset(); update.mockReset(); del.mockReset(); (rpc as unknown as { next?: unknown }).next = undefined; OPEN = true; INFO = [{ name: 'Alpha School', admissions_open: true, classes: ['Primary 1', 'Primary 3'] }]; }); afterEach(cleanup);
+beforeEach(() => { MAKE.mockReset(); MAKE.mockResolvedValue({ creds: [{ id: 'p1', login: '2348031234567', secret: 'Zq7mKp2x' }], error: null }); LINK = [{ parent_id: 'p1', parents: { id: 'p1', user_id: null } }]; rpc.mockReset(); invoke.mockReset(); (invoke as unknown as { next?: unknown }).next = undefined; update.mockReset(); del.mockReset(); (rpc as unknown as { next?: unknown }).next = undefined; OPEN = true; INFO = [{ name: 'Alpha School', admissions_open: true, classes: ['Primary 1', 'Primary 3'] }]; }); afterEach(cleanup);
 
 describe('checks before sending', () => {
   const ok = { child: 'Ada Obi', dob: '2020-05-01', className: 'Primary 1', parent: 'Mrs Obi', phone: '0803 123 4567', note: '' };
@@ -44,18 +45,19 @@ describe('the public form', () => {
   it('sends the application with the school, and thanks the parent', async () => {
     await open(); fill(); fireEvent.click(screen.getByRole('button', { name: 'Send application' }));
     await waitFor(() => screen.getByText(/Thank you/));
-    expect(rpc).toHaveBeenCalledWith('submit_application', { p_slug: 'alpha', p_child: 'Ada Obi', p_dob: null, p_class: 'Primary 1', p_parent: 'Mrs Obi', p_phone: '08031234567', p_note: null });
+    expect(invoke).toHaveBeenCalledWith('submit-application', { body: { slug: 'alpha', child: 'Ada Obi', dob: null, class_wanted: 'Primary 1', parent: 'Mrs Obi', phone: '08031234567', note: null, captcha: null } });
+    expect(rpc).not.toHaveBeenCalledWith('submit_application', expect.anything());   // the database function is no longer reachable from the browser
   });
   it('stops a mistake before it reaches the server', async () => {
     await open(); fill(); fireEvent.change(screen.getByLabelText(/Phone number/), { target: { value: '123' } }); fireEvent.click(screen.getByRole('button', { name: 'Send application' }));
-    expect(screen.getByRole('alert').textContent).toMatch(/valid phone/); expect(rpc).not.toHaveBeenCalledWith('submit_application', expect.anything());
+    expect(screen.getByRole('alert').textContent).toMatch(/valid phone/); expect(invoke).not.toHaveBeenCalled();
   });
   it('a robot that fills the hidden box is thanked but nothing is sent', async () => {
     await open(); fill(); fireEvent.change(screen.getByLabelText('Website'), { target: { value: 'http://spam' } }); fireEvent.click(screen.getByRole('button', { name: 'Send application' }));
-    await waitFor(() => screen.getByText(/Thank you/)); expect(rpc).not.toHaveBeenCalledWith('submit_application', expect.anything());
+    await waitFor(() => screen.getByText(/Thank you/)); expect(invoke).not.toHaveBeenCalled();
   });
   it('shows the school message when the server says too many tries', async () => {
-    (rpc as unknown as { next?: unknown }).next = { error: { message: 'This phone number has applied a few times today. Please wait, or call the school.' } };
+    (invoke as unknown as { next?: unknown }).next = { data: { error: 'This phone number has applied a few times today. Please wait, or call the school.' }, error: null };
     await open(); fill(); fireEvent.click(screen.getByRole('button', { name: 'Send application' })); await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/few times today/)); expect(screen.queryByText(/Thank you/)).toBeNull();
   });
   it('says plainly when the school is not taking applications', async () => {

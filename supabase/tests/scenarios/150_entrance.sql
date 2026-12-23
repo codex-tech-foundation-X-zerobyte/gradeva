@@ -19,13 +19,13 @@ select set_config('request.jwt.claim.sub',:'REG',false) \gset
 insert into cbt_questions(exam_id,school_id,position,body,options,answer,marks) values (:'exam',:'S',1,'What is 2+2?','["3","4","5","6"]',1,2),(:'exam',:'S',2,'Which is prime?','["15","21","17","27"]',2,1),(:'exam',:'S',3,'Hexagon sides?','["5","6","7","8"]',1,1);
 select cbt_make_ready(:'exam'); select state from cbt_exams where id = :'exam';
 reset role;
-\echo === 2 adding candidates: two new, one already an applicant, and bad rows (no name, bad phone, no parent name, a repeat). Exam numbers count up. PINs are 6 digits and come back only now
+\echo === 2 adding candidates: two new, one already an applicant, and bad rows (no name, bad phone, no parent name, a repeat). Exam numbers count up. PINs are 8 digits and come back only now
 insert into applications(id,school_id,child_name,class_wanted,parent_name,parent_phone) values ('a0000000-0000-0000-0000-000000000001',:'S','Dayo Bello','JSS 1','Mrs Bello','2348030000009');
 set role authenticated; select set_config('request.jwt.claim.sub',:'REG',false) \gset
 select r->'added'->0->>'exam_no' as no1, r->'added'->0->>'pin' as pin1, r->'added'->1->>'exam_no' as no2, r->'added'->1->>'pin' as pin2, r->'added'->2->>'exam_no' as no3, r->'added'->2->>'pin' as pin3, jsonb_array_length(r->'added') as added, r->'skipped' as skipped
 from (select entrance_add_candidates(:'exam', '[{"name":"Amaka Eze","parent_name":"Mrs Eze","parent_phone":"2348030000001","previous_school":"Kairos"},{"name":"Bayo Ade","parent_name":"Mr Ade","parent_phone":"2348030000002","date_of_birth":"2015-03-04"},{"application_id":"a0000000-0000-0000-0000-000000000001"},{"name":"","parent_name":"X Y","parent_phone":"2348030000003"},{"name":"Bad Phone","parent_name":"X Y","parent_phone":"08030000003"},{"name":"No Parent","parent_name":"","parent_phone":"2348030000004"},{"name":"amaka eze","parent_name":"Mrs Eze","parent_phone":"2348030000001"}]'::jsonb) r) x \gset
 \echo skipped rows: :skipped
-select :'pin1' ~ '^[0-9]{6}$' as pin_is_6_digits;
+select :'pin1' ~ '^[0-9]{8}$' as pin_is_8_digits;
 select count(*) as applicants_now from applications where school_id = :'S';
 select class_wanted, note from applications where child_name = 'Amaka Eze';
 \echo === 2b nobody can read the PIN back: not the registrar, not even the scrambled form. A teacher sees no candidates. Only managers can add or reset

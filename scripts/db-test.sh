@@ -17,6 +17,7 @@ fresh() {
     psql postgres -q -v ON_ERROR_STOP=1 -f /tmp/cur.sql >/dev/null 2>&1 || { echo "MIGRATION FAILED: $f"; psql postgres -q -v ON_ERROR_STOP=1 -f /tmp/cur.sql 2>&1 | grep ERROR | head -3; exit 1; }
   done
   psql postgres -q -v ON_ERROR_STOP=1 -f supabase/tests/function_privileges.sql 2>&1 | grep -E "ERROR|OK"
+  psql postgres -q -v ON_ERROR_STOP=1 -f supabase/tests/tenant_integrity.sql 2>&1 | grep -E "ERROR|OK"
 }
 echo "== migrations ($(ls supabase/migrations/*.sql | wc -l) files) and function privileges"; fresh
 for s in supabase/tests/scenarios/[1-9]*.sql; do

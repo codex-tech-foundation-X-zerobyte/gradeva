@@ -88,7 +88,7 @@ export function fillMessage(template: string, v: { child: string; school: string
 export const templateFor = (o: Outcome, t: { pass: string; fail: string; absent: string }) => (o === 'passed' ? t.pass : o === 'below' ? t.fail : t.absent);
 
 /** The candidate list with PINs as a file the school can keep safely. Only made right after the candidates are added, when the PINs are known. */
+import { csvCell } from '../results/logic';
 export function pinCsv(rows: { exam_no: string; name: string; parent_phone: string; pin: string }[]): string {
-  const q = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-  return ['Exam number,Name,Parent phone,PIN', ...rows.map((r) => [r.exam_no, r.name, r.parent_phone, r.pin].map(q).join(','))].join('\n') + '\n';
+  return ['Exam number,Name,Parent phone,PIN', ...rows.map((r) => [r.exam_no, r.name, r.parent_phone, r.pin].map(csvCell).join(','))].join('\n') + '\n';
 }

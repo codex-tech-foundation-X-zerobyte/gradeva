@@ -2,11 +2,18 @@
 
 Work top to bottom. Do not take real schools until every box is ticked.
 
+## 0. One command that checks the list below
+- [ ] `npm run preflight` (add `DB_URL=postgres://...` to check the live database too). It prints what is not ready. Do not launch while it shows a red cross. The Supabase, Paystack and Vercel dashboard items it lists cannot be checked from code, so tick them here by hand.
+- [ ] `npm test`, `npm run db:test`, `npm run functions:check` and `npm run functions:test` (the last two need Deno) all pass on your machine.
+
 ## 1. Supabase
 - [ ] Create the project. Turn email confirmation OFF (Authentication, Providers, Email).
 - [ ] Apply the database with `npm run db:push` (runs every migration in order, including the storage buckets).
 - [ ] Deploy `create-login` with `npm run functions:deploy`, then the Paystack functions as in the README's Paystack section. Deploy `paystack-webhook` with `--no-verify-jwt`.
-- [ ] Set secrets: `PLATFORM_PAYSTACK_SECRET`, `LOGIN_DOMAIN`.
+- [ ] Set secrets: `PLATFORM_PAYSTACK_SECRET`, `LOGIN_DOMAIN`, `SECRETS_ENCRYPTION_KEY` (make one with `openssl rand -base64 32`, keep a copy somewhere safe: without it the saved Paystack keys cannot be read), `ALLOWED_ORIGIN_SUFFIX` (for example `.yourdomain.com`), and `TURNSTILE_SECRET`.
+- [ ] Tell the database your login domain once: `update platform_settings set value = 'login.yourdomain.com' where key = 'login_domain';` (same as `VITE_LOGIN_DOMAIN`). This stops anyone pre-registering a parent's or pupil's login address.
+- [ ] Authentication, Providers, Email: minimum password length 8 or more. Authentication, Attack Protection: turn CAPTCHA on (Cloudflare Turnstile) and review the sign-in rate limits.
+- [ ] Cloudflare Turnstile: make a free site, put the site key in `VITE_TURNSTILE_SITE_KEY` and the secret in Supabase (Attack Protection) and in `TURNSTILE_SECRET`.
 - [ ] Make yourself a platform admin: steps 6 and 7 of "Run it" in the README.
 
 ## 2. Vercel and domain
@@ -34,9 +41,8 @@ Work top to bottom. Do not take real schools until every box is ticked.
 
 ## 5. Before the public sees it
 - [ ] Fill in every [square bracket] in `src/legal/company.ts` (business name, CAC number, address, support email and phone, data protection email, state for disputes, NDPC status, data region, retention, refund days, effective date).
-- [ ] A Nigerian lawyer reads all five legal pages and the pricing/refund choices; then set `LAWYER_REVIEWED = true`.
+- [ ] A Nigerian lawyer reads all five legal pages and the pricing/refund choices; then run `npm run preflight` (it checks the company details are filled in).
 - [ ] Check whether the business must register with the NDPC (data controller or processor of major importance) and appoint a data protection contact.
-- [ ] Optional: host the fonts yourself so Google receives no visitor addresses (then update the Cookie policy).
 - [ ] Tell each school, during setup, that THEY choose who pays Paystack's fee in their own Paystack dashboard.
 
 ## 6. Switching on AI and Paystack subaccounts (both are built and OFF)

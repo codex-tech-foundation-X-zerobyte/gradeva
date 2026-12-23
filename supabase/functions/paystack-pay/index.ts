@@ -1,6 +1,7 @@
 // A parent starts a Paystack payment for one child. We record it as waiting, then Paystack's webhook confirms it.
 // Deploy: supabase functions deploy paystack-pay      Secret: LOGIN_DOMAIN (used for Paystack's required email)
-import { clients, cors, json, newRef, paystack } from '../_shared/paystack.ts';
+import { clients, cors, json, logError, newRef, paystack, schoolSecret } from '../_shared/paystack.ts';
+import { safeReturnUrl } from '../_shared/urls.ts';
 import { checkAmount, checkAmountWithPending, PENDING_WINDOW_MINUTES } from '../_shared/limits.ts';
 import { commissionKobo, SUB_PREFIX } from '../_shared/subaccount.ts';
 
@@ -20,10 +21,11 @@ Deno.serve(async (req) => {
     if ((await caller.rpc('school_writable', { sid: st.school_id })).data !== true) return json({ error: 'This school cannot take payments right now.' }, 403);
 
     const { data: school } = await admin.from('schools').select('paystack_enabled,paystack_subaccount_enabled,current_session,current_term').eq('id', st.school_id).single();
-    const { data: sec } = await admin.from('school_secrets').select('paystack_secret').eq('school_id', st.school_id).maybeSingle();
+    if (!school) return json({ error: 'School not found.' }, 404);
+    const ownSecret = school?.paystack_enabled ? await schoolSecret(admin, st.school_id) : null;
     // The school's own Paystack comes first. Otherwise a subaccount, if the platform has opened them and this school's account was approved.
-    const ownKeys = Boolean(school?.paystack_enabled && sec);
-    let subCode: string | null = null; let secret = sec?.paystack_secret ?? '';
+    const ownKeys = Boolean(ownSecret);
+    let subCode: string | null = null; let secret = ownSecret ?? '';
     if (!ownKeys && school?.paystack_subaccount_enabled && (await admin.rpc('subaccounts_open')).data === true) {
       const { data: pa } = await admin.from('payout_accounts').select('subaccount_code').eq('school_id', st.school_id).eq('status', 'active').maybeSingle();
       secret = Deno.env.get('PLATFORM_PAYSTACK_SECRET') ?? ''; subCode = secret ? (pa?.subaccount_code ?? null) : null;
@@ -41,9 +43,10 @@ Deno.serve(async (req) => {
     if (tooMuch) return json({ error: tooMuch }, 400);
 
     const reference = newRef(subCode ? SUB_PREFIX : 'GF');
-    const ins = await admin.from('payments').insert({ school_id: st.school_id, student_id: st.id, amount, method: 'paystack', status: 'awaiting',
-      reference, session: school.current_session, term: school.current_term, created_by: u.user.id });
-    if (ins.error) return json({ error: 'Could not start the payment.' }, 500);
+    // The balance check is repeated inside the database under a lock, so two taps at the same moment cannot both fit.
+    const ins = await admin.rpc('reserve_online_payment', { p_student: st.id, p_amount: amount, p_reference: reference, p_user: u.user.id });
+    if (ins.error) return json({ error: ins.error.message.includes('over_balance') ? 'That is more than the balance, or a payment is already waiting to finish. Please check the amount and try again.' : 'Could not start the payment.' }, ins.error.message.includes('over_balance') ? 400 : 500);
+    const returnUrl = safeReturnUrl(b.return_url, req.headers.get('origin'), Deno.env.get('ALLOWED_ORIGIN_SUFFIX') ?? '');
 
     const domain = Deno.env.get('LOGIN_DOMAIN') ?? 'example.com';
     // Subaccount payments: the school pays Paystack's fee (bearer: subaccount) and Gradeva keeps its percentage, set on the admin page.
@@ -51,11 +54,12 @@ Deno.serve(async (req) => {
     const split = subCode ? { subaccount: subCode, bearer: 'subaccount', transaction_charge: commissionKobo(amount, pct) } : {};
     const init = await paystack(secret, '/transaction/initialize', {
       email: `parent-${st.id.slice(0, 8)}@${domain}`, amount: amount * 100, reference, currency: 'NGN',
-      callback_url: String(b.return_url ?? ''), metadata: { student_id: st.id, school_id: st.school_id }, ...split,
+      ...(returnUrl ? { callback_url: returnUrl } : {}), metadata: { student_id: st.id, school_id: st.school_id }, ...split,
     });
     if (!init.status) return json({ error: 'Paystack could not start this payment. Please try again.' }, 502);
     return json({ url: init.data.authorization_url, reference });
-  } catch (_e) {
+  } catch (e) {
+    logError('paystack-pay', e);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 });

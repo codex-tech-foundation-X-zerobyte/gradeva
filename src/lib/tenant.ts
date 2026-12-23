@@ -2,8 +2,17 @@ export type AppKey = 'admin' | 'staff' | 'parent' | 'student';
 export const SCHOOL_APPS: AppKey[] = ['staff', 'parent', 'student'];
 
 const SLUG = /^[a-z0-9][a-z0-9-]{2,29}$/;
-const RESERVED = new Set(['www', 'app', 'admin', 'api', 'mail', 'support']);
-export const isSlug = (s: string) => SLUG.test(s) && !RESERVED.has(s);
+// Keep in step with slug_available() in supabase/migrations/20261223100000_security_hardening.sql (a test compares the two).
+export const RESERVED = new Set(['www','app','admin','api','mail','support','login','logout','signin','signup','register','staff','parent','parents','student','students',
+  'exam','apply','find','legal','billing','pay','payment','payments','paystack','secure','security','status','help','docs','blog','static','assets','cdn','files',
+  'storage','auth','oauth','dashboard','portal','owner','super','root','system','test','staging','dev','beta','ftp','smtp','imap','pop','ns1','ns2','webmail',
+  'email','noreply','supabase','vercel','official','demo','sandbox']);
+export const BRAND_WORDS = /(gradeva|sephry)/;
+/** Recognising a school from a web address. The demo school lives at demo., so this stays loose. */
+const HOST_RESERVED = new Set(['www', 'app', 'admin', 'api', 'mail', 'support']);
+export const isSlug = (s: string) => SLUG.test(s) && !HOST_RESERVED.has(s);
+/** Choosing the link for a NEW school: stricter (reserved names, brand names, no double dash). The database repeats the same rule. */
+export const isRegistrableSlug = (s: string) => SLUG.test(s) && !s.includes('--') && !RESERVED.has(s) && !BRAND_WORDS.test(s);
 
 export interface Resolved { slug: string | null; via: 'host' | 'query' | null }
 

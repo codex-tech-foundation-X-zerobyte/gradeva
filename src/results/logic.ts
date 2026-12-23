@@ -97,7 +97,12 @@ export function broadsheet(pupils: { id: string; full_name: string }[], scores: 
 }
 
 /** CSV that opens in Excel. Quotes anything with a comma, quote or line break, and stops cells from running as formulas. */
+/** One CSV cell. Text that starts with = + - @ (or a tab/return) would run as a formula when the file is opened in Excel, so it gets a leading apostrophe. Names can come from the public application form, so every export must use this. */
+export function csvCell(v: string | number | null): string {
+  let t = v === null ? '' : String(v);
+  if (/^[=+\-@\t\r]/.test(t) && Number.isNaN(Number(t))) t = `'${t}`;
+  return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+}
 export function toCsv(rows: (string | number | null)[][]): string {
-  const cell = (v: string | number | null) => { let t = v === null ? '' : String(v); if (/^[=+\-@]/.test(t) && Number.isNaN(Number(t))) t = `'${t}`; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-  return rows.map((r) => r.map(cell).join(',')).join('\r\n');
+  return rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
 }

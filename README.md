@@ -101,6 +101,12 @@ Set it up once, after `npm run db:push`:
    `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... DEMO_PASSWORD='...' npm run demo:seed`
 4. Run step 3 again any time to refresh the sample data to the current term.
 
+## Security checks (run before every release)
+- `npm run db:test` builds a throwaway Postgres from the migrations and runs every scenario, including `95_hardening.sql` (attacks on each audit fix) and `tenant_integrity.sql` (a table that links to another school-scoped table without a same-school guard fails the build).
+- `npm run db:check` runs the function-permission test and the tenant-integrity test against your real database.
+- `npm run functions:check` type-checks every edge function with Deno. `npm run functions:test` runs the real payment, key and admissions handlers against a faked Paystack and database.
+- `npm run preflight` lists what is not ready for launch. `SECURITY-AUDIT.md` has the audit this all came from.
+
 ## Checking function permissions
 
 `npm run db:check` (with `DB_URL` set to your database connection string) fails if a visitor who is not signed in can run anything beyond the three public lookups, or if a signed-in user can run an internal function. Run it after every `db push`.

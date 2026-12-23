@@ -1,6 +1,7 @@
 // A school owner pays Gradeva for a plan, using the PLATFORM's Paystack account.
 // Deploy: supabase functions deploy billing-pay      Secrets: PLATFORM_PAYSTACK_SECRET, LOGIN_DOMAIN
-import { clients, cors, json, newRef, paystack } from '../_shared/paystack.ts';
+import { clients, cors, json, logError, newRef, paystack } from '../_shared/paystack.ts';
+import { safeReturnUrl } from '../_shared/urls.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -22,16 +23,18 @@ Deno.serve(async (req) => {
     const { data: limit } = await admin.from('plans').select('student_limit').eq('id', plan.id).single();
     if ((count ?? 0) > (limit?.student_limit ?? 0)) return json({ error: `You have more pupils than the ${plan.name} plan allows. Choose a bigger plan.` }, 400);
 
+    const returnUrl = safeReturnUrl(b.return_url, req.headers.get('origin'), Deno.env.get('ALLOWED_ORIGIN_SUFFIX') ?? '');
     const reference = newRef('GB');
     const ins = await admin.from('billing_payments').insert({ school_id: sid, plan_id: plan.id, period: b.period, amount, reference });
     if (ins.error) return json({ error: 'Could not start the payment.' }, 500);
     const init = await paystack(secret, '/transaction/initialize', {
       email: u.user.email ?? `owner-${sid.slice(0, 8)}@${Deno.env.get('LOGIN_DOMAIN') ?? 'example.com'}`, amount: amount * 100, reference, currency: 'NGN',
-      callback_url: String(b.return_url ?? ''), metadata: { school_id: sid, plan_id: plan.id, period: b.period },
+      ...(returnUrl ? { callback_url: returnUrl } : {}), metadata: { school_id: sid, plan_id: plan.id, period: b.period },
     });
     if (!init.status) return json({ error: 'Paystack could not start this payment. Please try again.' }, 502);
     return json({ url: init.data.authorization_url, reference });
-  } catch (_e) {
+  } catch (e) {
+    logError('billing-pay', e);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 });

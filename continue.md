@@ -88,6 +88,11 @@ The test Postgres has no pgcrypto, so `supabase/tests/stub-supabase.sql` has TES
 5. SMS, email, automatic WhatsApp (only if free), alumni, payroll, multi-campus, library, transport, uniform shop, e-learning. Admissions has no CAPTCHA, no SMS to the parent and no document upload (admitting DOES create the parent login now).
 6. A lawyer must still review the legal pages (children's data, AI, refunds). He asked for no parent-teacher chat (schools use WhatsApp).
 
+## SECURITY AUDIT AND FIXES (22 Dec 2026): read `SECURITY-AUDIT.md`
+- Migration `20261223100000_security_hardening.sql` (same-school triggers, proof upload policy, school registration limits, 8-digit PINs, entrance lockout row lock, AI credit reservation, atomic online payment reservation, admissions through an edge function, login-domain sign-up guard). Tests: scenario `95_hardening.sql`, `tenant_integrity.sql`, `functions/tests/handlers.test.ts` (Deno), `src/lib/hardening.test.ts`, `src/registerpage.test.tsx`.
+- New edge function `submit-application` (CAPTCHA). `submit_application` is now service-role only. Stored Paystack keys are encrypted (`SECRETS_ENCRYPTION_KEY`). New secrets and settings are in `GO-LIVE.md` section 1. `npm run preflight` lists what is not ready.
+- Edge functions now import `npm:@supabase/supabase-js@2.120.0` (not esm.sh). `deno check` passes on all of them.
+
 ## SECURITY: read before deploying
 - A real hole was found and fixed on 2 Dec 2026: the old line meant to stop visitors running database functions did nothing, so functions created after `20261115100300_grants.sql` could be run by anyone, signed in or not. Fixed in `20261202100100_function_privileges.sql` (a global default revoke). `supabase/tests/function_privileges.sql` (`npm run db:check` with `DB_URL` set) fails if it comes back. Visitors may run only: get_school_public, slug_available, search_schools, get_apply_info, submit_application. If you add a function visitors must run, add it to that test's allowed list on purpose.
 - After any migration that runs `create extension`, grant that extension's functions to `authenticated` yourself (new functions no longer run for everyone by default).

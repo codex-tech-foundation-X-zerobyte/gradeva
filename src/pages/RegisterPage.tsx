@@ -5,6 +5,7 @@ import { schoolUrl } from '../lib/tenant';
 import { supabase } from '../lib/supabase';
 import { passwordProblem } from '../lib/password';
 import { AuthShell } from './Brand';
+import { Captcha, captchaOn } from '../components/Captcha';
 import { explainAuthError, isAlreadyRegistered } from '../lib/registerErrors';
 
 const SLUG_OK = /^[a-z0-9][a-z0-9-]{2,29}$/;
@@ -16,6 +17,8 @@ export function RegisterPage() {
   const [link, setLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [agree, setAgree] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null); const [captchaKey, setCaptchaKey] = useState(0);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
   useEffect(() => {
@@ -30,10 +33,12 @@ export function RegisterPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (captchaOn && !captcha) { setError('Please complete the security check first.'); return; }
     setBusy(true); setError(null);
     const email = f.email.trim();
-    const up = await supabase.auth.signUp({ email, password: f.password, options: { data: { full_name: f.owner } } });
-    if (up.error && !isAlreadyRegistered(up.error.message)) { setError(explainAuthError(up.error.message)); setBusy(false); return; }
+    const captchaOpt = captcha ? { captchaToken: captcha } : {};
+    const up = await supabase.auth.signUp({ email, password: f.password, options: { data: { full_name: f.owner }, ...captchaOpt } });
+    if (up.error && !isAlreadyRegistered(up.error.message)) { setError(explainAuthError(up.error.message)); setBusy(false); setCaptchaKey((k) => k + 1); return; }
     let session = up.data?.session ?? null;
     if (!session) {
       // The account may already exist (an earlier try that stopped half way), or the project may still send confirmation emails. Sign in and carry on.
@@ -52,7 +57,6 @@ export function RegisterPage() {
     {link && <p>Your school link (staff log in here):<br /><strong>{link}</strong></p>}
     <Link className="btn primary" to="/">Back to home</Link></></AuthShell>;
 
-  const [agree, setAgree] = useState(false);
   const ready = f.school && f.owner && f.email && !passwordProblem(f.password) && slugState === 'ok' && agree;
   return (
     <AuthShell title="Create your school's account" subtitle="Takes about 3 minutes. Your 30-day free trial starts when setup is complete.">
@@ -81,6 +85,7 @@ export function RegisterPage() {
         {f.password && passwordProblem(f.password) && <p className="small muted">{passwordProblem(f.password)}</p>}
         {error && <p role="alert" className="error">{error}</p>}
         <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> I agree to the <Link to="/legal/terms-of-service" target="_blank">Terms of Service</Link>, <Link to="/legal/privacy-policy" target="_blank">Privacy Policy</Link> and <Link to="/legal/billing-and-refunds" target="_blank">Billing and refunds</Link>.</label>
+        <Captcha onToken={setCaptcha} resetKey={captchaKey} />
         <button className="btn primary" disabled={!ready || busy}>{busy ? 'Creating...' : 'Create account and continue'}</button>
       </form>
     </AuthShell>

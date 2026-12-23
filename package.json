@@ -11,12 +11,15 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:push": "supabase db push",
-    "db:check": "psql \"$DB_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/function_privileges.sql",
+    "db:check": "psql \"$DB_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/function_privileges.sql && psql \"$DB_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/tenant_integrity.sql",
     "demo:seed": "node scripts/seed-demo.mjs",
     "db:test": "bash scripts/db-test.sh",
-    "functions:deploy": "supabase functions deploy create-login && supabase functions deploy ai-assist && supabase functions deploy billing-pay && supabase functions deploy paystack-keys && supabase functions deploy paystack-pay && supabase functions deploy paystack-refund && supabase functions deploy paystack-subaccount && supabase functions deploy paystack-verify && supabase functions deploy paystack-webhook --no-verify-jwt",
+    "functions:deploy": "supabase functions deploy create-login && supabase functions deploy ai-assist && supabase functions deploy billing-pay && supabase functions deploy paystack-keys && supabase functions deploy paystack-pay && supabase functions deploy paystack-refund && supabase functions deploy paystack-subaccount && supabase functions deploy paystack-verify && supabase functions deploy paystack-webhook --no-verify-jwt && supabase functions deploy submit-application --no-verify-jwt",
     "mock": "node scripts/mock/server.mjs",
-    "shots": "python3 scripts/mock/shots.py"
+    "shots": "python3 scripts/mock/shots.py",
+    "functions:check": "deno check supabase/functions/*/index.ts",
+    "functions:test": "deno test -A supabase/functions/tests/handlers.test.ts",
+    "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

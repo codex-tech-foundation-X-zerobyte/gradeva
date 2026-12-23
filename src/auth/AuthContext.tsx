@@ -14,7 +14,7 @@ interface AuthState {
   workspaces: WorkspaceKey[];
   /** False until we have worked out which workspaces this person has. */
   ready: boolean;
-  signIn: (kind: LoginKind, identifier: string, password: string) => Promise<string | null>;
+  signIn: (kind: LoginKind, identifier: string, password: string, captchaToken?: string) => Promise<string | null>;
   signOut: () => Promise<void>;
 }
 
@@ -41,7 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
     // The SDK repeats the session on every tab focus and token refresh. Keep the same object when nothing changed, or every screen restarts.
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession((prev) => (sameSession(prev, s) ? prev : s)));
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'SIGNED_OUT') clearOffline();   // the session ended (logged out, expired, or revoked): no pupil data stays on this device
+      setSession((prev) => (sameSession(prev, s) ? prev : s));
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -80,9 +83,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; };
   }, [uid, schoolId]);
 
-  const signIn = useCallback(async (kind: LoginKind, identifier: string, password: string) => {
+  const signIn = useCallback(async (kind: LoginKind, identifier: string, password: string, captchaToken?: string) => {
     const email = toAuthEmail(kind, slug, identifier, LOGIN_DOMAIN);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email, password, ...(captchaToken ? { options: { captchaToken } } : {}) });
     // One message for every failure so nobody can probe which accounts exist.
     return error ? 'Those details do not match. Please check and try again.' : null;
   }, [slug]);

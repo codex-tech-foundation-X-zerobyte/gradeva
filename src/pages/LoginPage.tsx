@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Captcha, captchaOn } from '../components/Captcha';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useSchool } from '../auth/SchoolContext';
@@ -22,14 +23,16 @@ export function LoginPage({ kind }: { kind: LoginKind }) {
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null); const [captchaKey, setCaptchaKey] = useState(0);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     const wait = lockedForSeconds(id);
     if (wait > 0) { setError(`Too many wrong tries. Please wait ${wait} seconds and try again.`); return; }
+    if (captchaOn && !captcha) { setError('Please complete the security check first.'); return; }
     setBusy(true);
-    const err = await signIn(kind, id, secret);
-    if (err) recordFailure(id); else recordSuccess(id);
+    const err = await signIn(kind, id, secret, captcha ?? undefined);
+    if (err) { recordFailure(id); setCaptchaKey((k) => k + 1); } else recordSuccess(id);
     setError(err);
     setBusy(false);
   }
@@ -43,6 +46,7 @@ export function LoginPage({ kind }: { kind: LoginKind }) {
         <input id="secret" type={show ? 'text' : 'password'} inputMode={c.inputMode} autoComplete="current-password"
           value={secret} onChange={(e) => setSecret(e.target.value)} required />
         <label className="check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show {c.secret}</label>
+        <Captcha onToken={setCaptcha} resetKey={captchaKey} />
         {error && <p role="alert" className="error">{error}</p>}
         <button className="btn primary" disabled={busy || !id || !secret}>{busy ? 'Logging in...' : 'Log in'}</button>
       </form>

@@ -2,7 +2,7 @@
 // Deploy: supabase functions deploy paystack-subaccount
 // Actions: banks (the proprietor picks a bank), approve and reject (super admin only).
 // Off until the super admin sets the "paystack_subaccounts_on" setting to true.
-import { clients, cors, json, paystack } from '../_shared/paystack.ts';
+import { clients, cors, json, logError, paystack } from '../_shared/paystack.ts';
 import { namesLookAlike, validAccountNumber } from '../_shared/subaccount.ts';
 
 Deno.serve(async (req) => {
@@ -16,6 +16,9 @@ Deno.serve(async (req) => {
     const b = await req.json();
 
     if (b.action === 'banks') {
+      // the list costs a call on Gradeva's Paystack account, so only proprietors (who need it) and the platform team may ask
+      const owns = ((await caller.from('members').select('school_id').eq('role', 'owner').eq('active', true).limit(1)).data ?? []).length > 0;
+      if (!owns && (await caller.rpc('is_super')).data !== true) return json({ error: 'Only a proprietor can do that.' }, 403);
       const r = await paystack(secret, '/bank?country=nigeria&perPage=200&use_cursor=false');
       if (!r.status || !Array.isArray(r.data)) return json({ error: 'Could not load the list of banks. Try again.' }, 502);
       return json({ banks: (r.data as unknown as { name: string; code: string; active?: boolean }[]).filter((x) => x.active !== false).map((x) => ({ name: x.name, code: x.code })) });
@@ -32,6 +35,7 @@ Deno.serve(async (req) => {
     }
     if (b.action !== 'approve') return json({ error: 'Unknown action.' }, 400);
     if (!validAccountNumber(acct.account_number)) return json({ error: 'The account number is not valid.' }, 400);
+    if (!/^[0-9]{3,6}$/.test(String(acct.bank_code))) return json({ error: 'The bank is not valid. Ask the school to choose it again.' }, 400);
 
     // 1. ask the bank who owns the account. If the name does not look like the school, a person must confirm with override.
     const res = await paystack(secret, `/bank/resolve?account_number=${acct.account_number}&bank_code=${acct.bank_code}`);
@@ -49,7 +53,8 @@ Deno.serve(async (req) => {
     const { error } = await admin.rpc('finish_payout_account', { p_school: sid, p_grant: true, p_code: code, p_reason: null });
     if (error) return json({ error: 'The subaccount was created at Paystack but could not be saved. Contact the developer with this code: ' + code }, 500);
     return json({ ok: true, bank_name: bankName });
-  } catch (_e) {
+  } catch (e) {
+    logError('paystack-subaccount', e);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 });

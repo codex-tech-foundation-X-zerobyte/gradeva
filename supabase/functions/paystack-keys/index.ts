@@ -1,6 +1,7 @@
 // The school owner saves their own Paystack keys. The secret key is checked with Paystack, then stored where only the server can read it.
 // Deploy: supabase functions deploy paystack-keys
-import { clients, cors, json, paystack } from '../_shared/paystack.ts';
+import { clients, cors, json, logError, paystack } from '../_shared/paystack.ts';
+import { encryptSecret } from '../_shared/crypto.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -25,12 +26,16 @@ Deno.serve(async (req) => {
     const check = await paystack(sec, '/balance');
     if (!check.status) return json({ error: 'Paystack did not accept that secret key. Please copy it again.' }, 400);
 
-    const s = await admin.from('school_secrets').upsert({ school_id: sid, paystack_secret: sec });
+    // the secret key is stored encrypted: a copy of the database alone does not reveal it
+    const encKey = Deno.env.get('SECRETS_ENCRYPTION_KEY');
+    if (!encKey) { logError('paystack-keys', 'SECRETS_ENCRYPTION_KEY is not set'); return json({ error: 'The server is not ready to store keys safely yet. Please contact Gradeva support.' }, 500); }
+    const s = await admin.from('school_secrets').upsert({ school_id: sid, paystack_secret: await encryptSecret(sec, encKey, sid) });
     if (s.error) return json({ error: 'Could not save the key.' }, 500);
     await admin.from('schools').update({ paystack_public_key: pub, paystack_enabled: true }).eq('id', sid);
     await admin.from('audit_log').insert({ school_id: sid, actor: u.user.id, action: 'paystack:keys_saved' });
     return json({ ok: true });
-  } catch (_e) {
+  } catch (e) {
+    logError('paystack-keys', e);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 });

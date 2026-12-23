@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { toCsv } from '../results/logic';
 import { useAuth } from '../auth/AuthContext';
 import { useSchool } from '../auth/SchoolContext';
 import { fetchAll } from '../lib/fetchAll';
@@ -149,8 +150,7 @@ export function SchoolSettings() {
   async function exportCsv() {
     const [students, classes] = await Promise.all([loadStudents(school!.id), loadClassList(school!.id)]);
     const cn = new Map(classes.map((c) => [c.id, c.name]));
-    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const csv = ['admission_no,full_name,class,parent_phone', ...students.map((s) => [s.admission_no, s.full_name, cn.get(s.class_id ?? '') ?? '', s.student_parents[0]?.parents?.phone ?? ''].map((v) => esc(String(v))).join(','))].join('\n');
+    const csv = toCsv([['admission_no', 'full_name', 'class', 'parent_phone'], ...students.map((s) => [s.admission_no, s.full_name, cn.get(s.class_id ?? '') ?? '', s.student_parents[0]?.parents?.phone ?? ''])]);
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `${school!.slug}-pupils.csv`; a.click(); URL.revokeObjectURL(a.href);
   }
   async function raise(e: FormEvent) {

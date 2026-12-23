@@ -1,20 +1,16 @@
 // Creates and resets logins for staff, parents and students. Runs on the server with the service key,
 // after checking the caller's role with their own token. Deploy: supabase functions deploy create-login
 // Secret needed: supabase secrets set LOGIN_DOMAIN=login.yourdomain.com
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { clients, cors, json, logError } from '../_shared/paystack.ts';
 import { toAuthEmail } from '../_shared/identity.ts';
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+// Logins made here carry this flag. The database refuses sign-ups on the login domain without it, so nobody can pre-register a parent's or pupil's login address.
+const APP_META = { gradeva_login: true };
 
 function secret(kind: 'parent' | 'student' | 'staff'): string {
   const a = new Uint32Array(10);
   crypto.getRandomValues(a);
-  if (kind === 'student') return Array.from(a.slice(0, 6), (n) => n % 10).join(''); // 6-digit PIN
+  if (kind === 'student') return Array.from(a.slice(0, 8), (n) => n % 10).join(''); // 8-digit PIN
   const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no look-alike characters
   return Array.from(a.slice(0, 8), (n) => chars[n % chars.length]).join('');
 }
@@ -22,18 +18,17 @@ function secret(kind: 'parent' | 'student' | 'staff'): string {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
-    const url = Deno.env.get('SUPABASE_URL')!;
     const loginDomain = Deno.env.get('LOGIN_DOMAIN');
     if (!loginDomain) return json({ error: 'LOGIN_DOMAIN is not set' }, 500);
-    const auth = req.headers.get('Authorization') ?? '';
-    const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
-    const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const { caller, admin } = clients(req);
 
     const { data: u } = await caller.auth.getUser();
     if (!u.user) return json({ error: 'Please log in again.' }, 401);
 
     const b = await req.json();
     const sid: string = b.school_id;
+    if (typeof sid !== 'string' || !/^[0-9a-f-]{36}$/i.test(sid)) return json({ error: 'Unknown school.' }, 400);
+    if (b.target_ids !== undefined && (!Array.isArray(b.target_ids) || b.target_ids.some((x: unknown) => typeof x !== 'string'))) return json({ error: 'Choose who to do this for.' }, 400);
     const allowed = async (roles: string[]) => (await caller.rpc('has_role', { sid, roles })).data === true;
     const writable = (await caller.rpc('school_writable', { sid })).data === true;
     if (!writable) return json({ error: 'This school is read-only. Please renew to make changes.' }, 403);
@@ -45,12 +40,15 @@ Deno.serve(async (req) => {
     if (b.action === 'staff') {
       if (!(await allowed(['owner']))) return json({ error: 'Only the proprietor can add staff.' }, 403);
       if (!['principal', 'bursar', 'registrar', 'teacher'].includes(b.role)) return json({ error: 'Choose a role.' }, 400);
+      const ident = String(b.identifier ?? '').trim(); const fullName = String(b.full_name ?? '').trim();
+      if (ident.length < 5 || ident.length > 100 || fullName.length < 2 || fullName.length > 100) return json({ error: 'Enter the person\'s name and phone number or email.' }, 400);
       const pw = secret('staff');
-      const email = toAuthEmail('staff', school.slug, String(b.identifier), loginDomain);
-      const { data, error } = await admin.auth.admin.createUser({ email, password: pw, email_confirm: true, user_metadata: { full_name: b.full_name } });
+      const email = toAuthEmail('staff', school.slug, ident, loginDomain);
+      const { data, error } = await admin.auth.admin.createUser({ email, password: pw, email_confirm: true, user_metadata: { full_name: fullName }, app_metadata: APP_META });
       if (error || !data.user) return json({ error: 'That phone number or email already has an account.' }, 409);
-      await admin.from('members').insert({ school_id: sid, user_id: data.user.id, role: b.role, full_name: b.full_name });
-      return json({ results: [{ id: data.user.id, login: String(b.identifier), secret: pw }] });
+      const added = await admin.from('members').insert({ school_id: sid, user_id: data.user.id, role: b.role, full_name: fullName });
+      if (added.error) { await admin.auth.admin.deleteUser(data.user.id); logError('create-login', added.error.message); return json({ error: 'Could not add this person. Nothing was created. Please try again.' }, 500); }
+      return json({ results: [{ id: data.user.id, login: ident, secret: pw }] });
     }
 
     if (b.action === 'reset' && b.kind === 'staff') {
@@ -65,6 +63,7 @@ Deno.serve(async (req) => {
     }
 
     if (b.action === 'create' || b.action === 'reset') {
+      if (b.kind !== 'parent' && b.kind !== 'student') return json({ error: 'Choose parents or pupils.' }, 400);
       const kind: 'parent' | 'student' = b.kind;
       const table = kind === 'parent' ? 'parents' : 'students';
       const ids: string[] = (b.target_ids as string[]).slice(0, 200);
@@ -80,7 +79,7 @@ Deno.serve(async (req) => {
           await admin.auth.admin.updateUserById(r.user_id, { password: pw });
         } else if (!r.user_id) {
           const email = toAuthEmail(kind, school.slug, login, loginDomain);
-          const { data, error } = await admin.auth.admin.createUser({ email, password: pw, email_confirm: true, user_metadata: { full_name: r.full_name } });
+          const { data, error } = await admin.auth.admin.createUser({ email, password: pw, email_confirm: true, user_metadata: { full_name: r.full_name }, app_metadata: APP_META });
           if (error || !data.user) continue; // already has an account: skip, use reset instead
           await admin.from(table).update({ user_id: data.user.id }).eq('id', r.id);
         } else continue;
@@ -89,7 +88,8 @@ Deno.serve(async (req) => {
       return json({ results });
     }
     return json({ error: 'Unknown action.' }, 400);
-  } catch (_e) {
+  } catch (e) {
+    logError('create-login', e);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 });

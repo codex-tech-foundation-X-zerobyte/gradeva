@@ -17,5 +17,5 @@ export function validateApplication(f: ApplyForm, today = new Date().toISOString
 }
 
 /** Messages the database sends on purpose are safe to show. Anything else becomes a plain sentence. */
-const KNOWN = ['This school is not taking', "Enter the child", "Enter the parent", 'Choose the class', 'Check the date', 'Keep the note', 'Enter a valid phone', 'This phone number has applied', 'The school has many applications'];
+const KNOWN = ['This school is not taking', "Enter the child", "Enter the parent", 'Choose the class', 'Check the date', 'Keep the note', 'Enter a valid phone', 'This phone number has applied', 'The school has many applications', 'The school has had a lot of applications', 'Please complete the check'];
 export const friendlyApplyError = (message: string | undefined): string => (message && KNOWN.some((k) => message.startsWith(k)) ? message : 'Could not send your application. Please try again, or call the school.');
