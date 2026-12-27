@@ -145,13 +145,13 @@ export function PricingPage() {
     <Shell
       seo={{
         title: 'Gradeva Pricing | School Management Plans in Naira',
-        description: 'Gradeva pricing for Nigerian private schools, billed per term with a 30-day free trial and no card needed. Final plan prices are confirmed at launch on 7 January 2027.',
+        description: 'Gradeva pricing for Nigerian private schools, billed per term with a 30-day free trial and no card needed. Starter is ₦45,000 a term, Growth ₦90,000 a term and Premium ₦150,000 a term; paying for a year costs two and a half terms.',
         path: '/pricing',
         breadcrumb: 'Pricing',
       }}
       eyebrow="Pricing"
       heading="Simple pricing, billed per term"
-      lede="30 days free. Pick a plan by school size, and save when you pay for the full year."
+      lede="30 days free. Pick a plan by school size. Pay for a full year (three terms) for the price of two and a half terms."
     >
       <section className="l-sec alt">
         <div className="l-wrap">
@@ -167,7 +167,7 @@ export function PricingPage() {
               ))}
             </div>
           ) : (
-            <p className="sub">Final plan prices are being confirmed for launch on {LAUNCH_DATE}. Every school starts with a 30-day free trial, and no card is needed to register.</p>
+            <p className="sub">Starter ₦45,000 a term, Growth ₦90,000 a term, Premium ₦150,000 a term. A full year costs two and a half terms. Every school starts with a 30-day free trial, and no card is needed to register.</p>
           )}
           <p className="sub">Every plan includes <Link to="/features">fee tracking, results, attendance and the parent portal</Link>. Billing and refund rules are in our <Link to="/legal/billing-and-refunds">Billing and refunds</Link> policy.</p>
         </div>

@@ -71,7 +71,7 @@ export function Landing() {
         <ol className="l-steps">{STEPS.map(([t, d], i) => <li key={t}><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{d}</p></li>)}</ol></div></section>
       <section className="l-sec alt"><div className="l-wrap"><h2>Everyone sees what they need. Nothing more.</h2><p className="sub">Each role gets its own workspace, locked in the system, not just hidden behind a menu. Every score and payment change leaves a record.</p>
         <div className="l-roles">{ROLES.map(([t, d]) => <article key={t}><h3>{t}</h3><p>{d}</p></article>)}</div></div></section>
-      <section id="pricing" className="l-sec"><div className="l-wrap"><h2>Simple pricing, billed per term</h2><p className="sub">30 days free. Pick a plan by school size, and save when you pay for the full year.</p>
+      <section id="pricing" className="l-sec"><div className="l-wrap"><h2>Simple pricing, billed per term</h2><p className="sub">30 days free. Pick a plan by school size. A full year (three terms) costs two and a half terms.</p>
         <div className="l-plans">{plans.map((p) => <article key={p.id}><h3>{p.name}</h3><p className="muted">Up to {p.student_limit} pupils</p>
           <p className="price">{formatNaira(p.price_term)} <small>a term</small></p><p className="muted small">or {formatNaira(p.price_year)} a year</p></article>)}</div></div></section>
       <section className="l-sec cta-band"><div className="l-wrap"><h2>Ready to run your school the easy way?</h2><p>Register in minutes and try everything free for 30 days.</p><Link className="btn primary lg" to="/register">Start your free trial</Link></div></section>
