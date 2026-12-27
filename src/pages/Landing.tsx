@@ -5,13 +5,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatNaira, type Plan } from '../admin/logic';
 import { supabase } from '../lib/supabase';
-import { COMPANY } from '../legal/company';
-import { LEGAL } from '../workspace/Workspace';
-import { toPath } from '../lib/roles';
 import { Demos } from './Demos';
 import { BadgeCheck, CalendarCheck, Globe, GraduationCap, Smartphone, Wallet } from 'lucide-react';
-import { Wordmark } from './Brand';
-import { ThemeToggle } from '../components/ThemeToggle';
+import { Seo, LAUNCH_DATE } from '../lib/seo';
+import { SiteFooter, SiteHeader } from './PublicPages';
 
 const FEATURES = [
   [Wallet, 'Fee tracking and receipts', 'Set fees per class, record bank transfers and cash, confirm proof of payment, and see who owes what in one list.'],
@@ -32,20 +29,20 @@ export function Landing() {
 
   return (
     <div className="landing">
-      <header className="l-nav">
-        <div className="l-wrap">
-          <Wordmark />
-          <nav aria-label="Site"><a href="#features">Features</a><a href="#pricing">Pricing</a><ThemeToggle /><Link to="/find" className="btn ghost">Log in</Link><Link to="/register" className="btn primary">Register your school</Link></nav>
-        </div>
-      </header>
+      <Seo
+        title="Gradeva | School Management for Nigerian Private Schools"
+        description="Gradeva helps small private schools in Nigeria track school fees, produce report cards, take attendance and keep parents informed. Launching 7 January 2027."
+        path="/"
+      />
+      <SiteHeader />
       <section className="l-hero">
         <div className="l-wrap">
           <div>
-            <p className="eyebrow">Built for small private schools in Nigeria</p>
+            <p className="eyebrow">Built for small private schools in Nigeria · Launching {LAUNCH_DATE}</p>
             <h1>Fees, results and parents. One calm place.</h1>
             <p className="lede">Track school fees, produce report cards in minutes and keep every parent informed. Your school gets its own portal link, and every staff member gets a workspace made for their role.</p>
             <div className="l-cta"><Link className="btn primary lg" to="/register">Start your 30-day free trial</Link><a className="btn lg" href="#how">See how it works</a><a className="btn ghost lg" href={demoHref}>Open the demo school</a></div>
-            <p className="l-fine">No card needed. Set up in an afternoon.</p>
+            <p className="l-fine">Launching {LAUNCH_DATE}. Register ahead of launch. No card needed.</p>
           </div>
           <div className="shot">
             <div className="frame">
@@ -79,7 +76,7 @@ export function Landing() {
           <p className="price">{formatNaira(p.price_term)} <small>a term</small></p><p className="muted small">or {formatNaira(p.price_year)} a year</p></article>)}</div></div></section>
       <section className="l-sec cta-band"><div className="l-wrap"><h2>Ready to run your school the easy way?</h2><p>Register in minutes and try everything free for 30 days.</p><Link className="btn primary lg" to="/register">Start your free trial</Link></div></section>
       <section className="l-sec"><div className="l-wrap"><h2>Already have a school here?</h2><p className="sub">Find it by name and log in as staff, parent or student.</p><div className="l-cta"><Link className="btn primary" to="/find">Log in</Link><a className="btn" href={demoHref}>Try the demo school</a></div></div></section>
-      <footer className="l-foot"><div className="l-wrap"><p>© 2026 Gradeva. Built by {COMPANY.legalName}. All rights reserved.{(COMPANY.supportEmail || COMPANY.supportPhone) && <><br />{[COMPANY.supportEmail, COMPANY.supportPhone].filter(Boolean).join(' · ')}</>}</p><p>{LEGAL.map((l) => <Link key={l} to={`/legal/${toPath(l)}`}>{l}</Link>)}<Link to="/admin">Admin</Link></p></div></footer>
+      <SiteFooter />
     </div>
   );
 }

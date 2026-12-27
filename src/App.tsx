@@ -13,6 +13,11 @@ const ApplyPage = lazy(() => import('./admissions/ApplyPage').then((m) => ({ def
 const ExamSignIn = lazy(() => import('./entrance/ExamSignIn').then((m) => ({ default: m.ExamSignIn })));
 const SchoolHome = lazy(() => import('./pages/SchoolHome').then((m) => ({ default: m.SchoolHome })));
 const AppRoot = lazy(() => import('./workspace/AppRoot').then((m) => ({ default: m.AppRoot })));
+const FeaturesPage = lazy(() => import('./pages/PublicPages').then((m) => ({ default: m.FeaturesPage })));
+const PricingPage = lazy(() => import('./pages/PublicPages').then((m) => ({ default: m.PricingPage })));
+const AboutPage = lazy(() => import('./pages/PublicPages').then((m) => ({ default: m.AboutPage })));
+const SupportPage = lazy(() => import('./pages/PublicPages').then((m) => ({ default: m.SupportPage })));
+
 
 export function App() {
   const { slug, loading, notFound, unreachable } = useSchool();
@@ -27,6 +32,10 @@ export function App() {
     <Suspense fallback={<p className="center" role="status">Loading...</p>}>
     <Routes>
       <Route path="/" element={slug ? <SchoolHome /> : <Landing />} />
+      <Route path="/features" element={slug ? <SchoolHome /> : <FeaturesPage />} />
+      <Route path="/pricing" element={slug ? <SchoolHome /> : <PricingPage />} />
+      <Route path="/about" element={slug ? <SchoolHome /> : <AboutPage />} />
+      <Route path="/support" element={slug ? <SchoolHome /> : <SupportPage />} />
       <Route path="/find" element={slug ? <SchoolHome /> : <FindSchool />} />
       <Route path="/apply" element={slug ? <ApplyPage /> : <NotFound message="Page not found." />} />
       <Route path="/exam" element={slug ? <ExamSignIn /> : <NotFound message="Page not found." />} />

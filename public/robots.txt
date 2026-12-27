@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /staff
+Disallow: /parent
+Disallow: /student
+Disallow: /find
+Disallow: /register
+Disallow: /apply
+Disallow: /exam
+
+Sitemap: https://gradeva-kremz.vercel.app/sitemap.xml
