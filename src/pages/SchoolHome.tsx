@@ -4,16 +4,13 @@ import { DEMO_ACCOUNTS, signInAsDemo, type DemoRole } from '../lib/demo';
 import { useSchool } from '../auth/SchoolContext';
 import { AuthShell } from './Brand';
 
-/** A school's own front door: pick staff, parent or student. */
+/** A school's own front door: Parent, Student and School tabs at the top, like Zerøbyte's login tabs. */
 export function SchoolHome() {
   const { school } = useSchool();
   if (school?.is_demo) return <DemoHome name={school.name} />;
   return (
-    <AuthShell title={school?.name ?? 'Welcome'} subtitle="Choose how you want to log in.">
+    <AuthShell title={school?.name ?? 'Welcome'} subtitle="Parents, students and school staff: pick your tab above to log in." tabs="none">
       <div className="choose">
-        <Link to="/staff"><strong>Staff</strong><span>Proprietor, principal, bursar, registrar, teachers</span></Link>
-        <Link to="/parent"><strong>Parent</strong><span>Fees, results, attendance and notices</span></Link>
-        <Link to="/student"><strong>Student</strong><span>Results, attendance and notices</span></Link>
         <Link to="/exam"><strong>Computer exam</strong><span>Pupils and entrance exam candidates: sign in with your number and PIN</span></Link>
         {school?.admissions_open && <Link to="/apply"><strong>Apply for admission</strong><span>New pupils: send an application online</span></Link>}
       </div>

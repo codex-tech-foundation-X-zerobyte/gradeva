@@ -9,7 +9,7 @@ const signIn = vi.fn();
 vi.mock('./lib/supabase', () => ({ ROOT_DOMAIN: 'gradeva.example', supabase: { auth: { signInWithPassword: (a: unknown) => signIn(a) }, rpc: vi.fn() } }));
 let SCHOOL: { school: { id: string; name: string; is_demo?: boolean } } = { school: { id: 's1', name: 'Greenfield (Demo)', is_demo: true } };
 vi.mock('./auth/SchoolContext', () => ({ useSchool: () => SCHOOL }));
-vi.mock('./pages/Brand', () => ({ Wordmark: () => <span>Gradeva</span>, AuthShell: ({ title, subtitle, children }: { title: string; subtitle?: string; children: unknown }) => <div><h1>{title}</h1><p>{subtitle}</p>{children as never}</div> }));
+vi.mock('./pages/Brand', () => ({ Wordmark: () => <span>Gradeva</span>, AuthShell: ({ title, subtitle, children, tabs }: { title: string; subtitle?: string; children: unknown; tabs?: string }) => <div>{tabs && <nav><a href="/parent">Parent</a><a href="/student">Student</a><a href="/staff">School</a></nav>}<h1>{title}</h1><p>{subtitle}</p>{children as never}</div> }));
 beforeEach(() => { signIn.mockReset(); vi.unstubAllEnvs(); }); afterEach(cleanup);
 
 describe('demo logins', () => {
@@ -54,9 +54,9 @@ describe('school front door', () => {
     await home(); fireEvent.click(screen.getByRole('button', { name: /Enter as Owner|Enter as Proprietor/ }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Could not open the demo/)); expect(screen.queryByText('STAFF APP')).toBeNull();
   });
-  it('a normal school still offers Staff, Parent and Student, and no demo buttons', async () => {
+  it('a normal school still offers Parent, Student and School tabs, and no demo buttons', async () => {
     SCHOOL = { school: { id: 's2', name: 'Real School' } };
-    await home(); expect(screen.queryByRole('button', { name: /Enter as/ })).toBeNull(); expect(screen.getByText('Staff')).toBeTruthy(); expect(screen.getByText('Student')).toBeTruthy();
+    await home(); expect(screen.queryByRole('button', { name: /Enter as/ })).toBeNull(); expect(screen.getByText('Parent')).toBeTruthy(); expect(screen.getByText('Student')).toBeTruthy(); expect(screen.getByText('School')).toBeTruthy();
     SCHOOL = { school: { id: 's1', name: 'Greenfield (Demo)', is_demo: true } };
   });
 });

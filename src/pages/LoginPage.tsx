@@ -8,7 +8,7 @@ import { lockedForSeconds, recordFailure, recordSuccess } from '../lib/loginGuar
 import { AuthShell } from './Brand';
 
 const COPY: Record<LoginKind, { title: string; subtitle: string; idLabel: string; idType: string; secret: string; inputMode?: 'numeric' | 'text' }> = {
-  staff: { title: 'Staff log in', subtitle: 'Use your phone number or email.', idLabel: 'Phone number or email', idType: 'text', secret: 'Password' },
+  staff: { title: 'School log in', subtitle: 'Proprietor, principal, bursar, registrar and teachers: use your phone number or email.', idLabel: 'Phone number or email', idType: 'text', secret: 'Password' },
   parent: { title: 'Parent log in', subtitle: 'Use the phone number your school registered.', idLabel: 'Phone number', idType: 'tel', secret: 'Password' },
   student: { title: 'Student log in', subtitle: 'Your school gave you an admission number and a PIN.', idLabel: 'Admission number', idType: 'text', secret: 'PIN', inputMode: 'numeric' },
   super: { title: 'Platform admin', subtitle: 'Super admin sign in.', idLabel: 'Email', idType: 'email', secret: 'Password' },
@@ -38,7 +38,7 @@ export function LoginPage({ kind }: { kind: LoginKind }) {
   }
 
   return (
-    <AuthShell title={c.title} subtitle={c.subtitle} dark={kind === 'super'}>
+    <AuthShell title={c.title} subtitle={c.subtitle} dark={kind === 'super'} tabs={kind !== 'super' && slug ? kind : undefined}>
       <form onSubmit={submit} noValidate>
         <label htmlFor="id">{c.idLabel}</label>
         <input id="id" type={c.idType} autoComplete="username" value={id} onChange={(e) => setId(e.target.value)} required />
@@ -51,13 +51,8 @@ export function LoginPage({ kind }: { kind: LoginKind }) {
         <button className="btn primary" disabled={busy || !id || !secret}>{busy ? 'Logging in...' : 'Log in'}</button>
       </form>
       {kind === 'student' && <p className="muted small">Forgot your PIN? Ask your class teacher to reset it.</p>}
-      {slug && (
-        <p className="small links">
-          {kind !== 'staff' && <Link to="/staff">I am staff</Link>}
-          {kind !== 'parent' && <Link to="/parent">I am a parent</Link>}
-          {kind !== 'student' && <Link to="/student">I am a student</Link>}
-          <Link to="/">School home</Link>
-        </p>
+      {slug && kind !== 'super' && (
+        <p className="small links"><Link to="/">School home</Link></p>
       )}
       {kind === 'super' && <p className="small links"><Link to="/">Back to Gradeva</Link></p>}
     </AuthShell>

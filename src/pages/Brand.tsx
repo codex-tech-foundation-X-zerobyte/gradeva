@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useSchool } from '../auth/SchoolContext';
 import { initials } from '../lib/brand';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -27,7 +27,28 @@ export function Logo({ height = 48 }: { height?: number }) {
   return <img src="/logo.png" alt="Gradeva School Management System" style={{ height }} />;
 }
 
-export function AuthShell({ title, subtitle, children, dark = false }: { title: string; subtitle: string; children: ReactNode; dark?: boolean }) {
+export type LoginTab = 'parent' | 'student' | 'staff';
+
+/** The three logins as one tab bar at the top, like Zerøbyte's owner / worker / promoter tabs. */
+export function LoginTabs({ active }: { active?: LoginTab }) {
+  const { search } = useLocation();
+  const school = new URLSearchParams(search).get('school');
+  const q = school ? `?school=${encodeURIComponent(school)}` : '';
+  const tabs: { key: LoginTab; label: string; to: string }[] = [
+    { key: 'parent', label: 'Parent', to: `/parent${q}` },
+    { key: 'student', label: 'Student', to: `/student${q}` },
+    { key: 'staff', label: 'School', to: `/staff${q}` },
+  ];
+  return (
+    <nav className="login-tabs" aria-label="Choose how to log in">
+      {tabs.map((t) => (
+        <Link key={t.key} to={t.to} className={active === t.key ? 'on' : undefined} aria-current={active === t.key ? 'page' : undefined}>{t.label}</Link>
+      ))}
+    </nav>
+  );
+}
+
+export function AuthShell({ title, subtitle, children, dark = false, tabs }: { title: string; subtitle: string; children: ReactNode; dark?: boolean; tabs?: LoginTab | 'none' }) {
   const { school } = useSchool();
   return (
     <div className={dark ? 'auth dark' : 'auth'}>
@@ -44,6 +65,7 @@ export function AuthShell({ title, subtitle, children, dark = false }: { title: 
       <main className="auth-main">
         <div className="corner"><ThemeToggle /></div>
         <div className="auth-card">
+          {tabs && <LoginTabs active={tabs === 'none' ? undefined : tabs} />}
           <h1>{title}</h1>
           <p className="muted">{subtitle}</p>
           {children}
