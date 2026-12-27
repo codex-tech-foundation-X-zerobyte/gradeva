@@ -67,7 +67,13 @@
   .item { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--rule); }
   .item:last-child { border-bottom: 0; }
   .item p { margin: 2px 0; }
-  @media (max-width: 640px) { .two, .three { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .two, .three { grid-template-columns: 1fr; }
+    .row > select, .row > input { flex: 1 1 140px; }
+    .row > input[type='search'], .row > input[type='text']:first-child { flex-basis: 100%; }
+    .item { gap: 8px 12px; }
+    fieldset { padding-inline: 12px; }
+  }
 
   /* Soft cross-fade when the theme is switched */
   .theme-anim, .theme-anim *, .theme-anim *::before, .theme-anim *::after {

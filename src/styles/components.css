@@ -62,8 +62,8 @@
   .legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 
   /* ---------- Misc small parts ---------- */
-  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: .875rem; font-weight: 650; color: var(--primary-ink); margin: 0 0 10px; }
-  .eyebrow::before { content: ''; width: 22px; height: 3px; border-radius: 2px; background: var(--marker); }
+  .eyebrow { display: inline-flex; align-items: flex-start; gap: 10px; font-size: .875rem; font-weight: 650; color: var(--primary-ink); margin: 0 0 10px; }
+  .eyebrow::before { content: ''; flex: none; margin-top: .55em; width: 22px; height: 3px; border-radius: 2px; background: var(--marker); }
   .eyebrow.dark { color: #fff; }
   .choose { display: grid; gap: 10px; margin: 18px 0; padding: 0; list-style: none; }
   .choose a, .choose .demo-pick {
@@ -105,6 +105,23 @@
   .table[data-stack] tr[data-message] { border: 0; padding: 0; background: none; margin: 0; }
   .table[data-stack] tr[data-message] td { display: block; text-align: left; border: 0; font-weight: 400; }
   .table[data-stack] tr[data-message] td::before { content: none; }
+}
+
+@media screen and (max-width: 640px) {
+  .card { padding: 16px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis > .card { padding: 14px 16px 16px; }
+  .kpis > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .kpi { font-size: 1.45rem; overflow-wrap: anywhere; }
+  .bar-row { grid-template-columns: minmax(72px, 96px) 1fr 44px; gap: 10px; }
+  .stepper { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .stepper::-webkit-scrollbar { display: none; }
+  .stepper button { flex: none; white-space: nowrap; }
+  .donut-row { gap: 14px; }
+  .kpi-card { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .kpi-ico { width: 36px; height: 36px; }
+  .table td:first-child { min-width: 140px; }
+  .receipt dl { grid-template-columns: 110px 1fr; }
 }
 
 /* A long button label wraps on a phone instead of running past the edge of its card. */

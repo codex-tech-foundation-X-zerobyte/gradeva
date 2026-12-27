@@ -55,7 +55,7 @@ function Shell({ seo, eyebrow, heading, lede, children }: {
       <Seo {...seo} />
       <SiteHeader />
       <main>
-        <section className="l-sec">
+        <section className="l-sec l-page-head">
           <div className="l-wrap">
             <p className="eyebrow">{eyebrow}</p>
             <h1>{heading}</h1>
@@ -169,7 +169,7 @@ export function PricingPage() {
           ) : (
             <p className="sub">Starter ₦45,000 a term, Growth ₦90,000 a term, Premium ₦150,000 a term. A full year costs two and a half terms. Every school starts with a 30-day free trial, and no card is needed to register.</p>
           )}
-          <p className="sub">Every plan includes <Link to="/features">fee tracking, results, attendance and the parent portal</Link>. Billing and refund rules are in our <Link to="/legal/billing-and-refunds">Billing and refunds</Link> policy.</p>
+          <p className="sub l-plans-note">Every plan includes <Link to="/features">fee tracking, results, attendance and the parent portal</Link>. Billing and refund rules are in our <Link to="/legal/billing-and-refunds">Billing and refunds</Link> policy.</p>
         </div>
       </section>
     </Shell>
