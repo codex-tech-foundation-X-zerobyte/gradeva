@@ -150,3 +150,45 @@
   .legal .notice { margin: 14px 0 22px; }
   .l-find { display: grid; gap: 14px; max-width: 520px; margin: 0 auto; padding: clamp(28px, 8vw, 80px) 20px; }
 }
+
+/* Sign in with Dex (additional sign-in beside email/password) */
+.dex-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 10px;
+  color: var(--muted, #6b7280);
+  font-size: 13px;
+}
+.dex-divider::before,
+.dex-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line, #e5e7eb);
+}
+.dex-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+  font-weight: 600;
+}
+.dex-button:disabled { opacity: 0.65; }
+.dex-button .dex-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #fff;
+  color: #111;
+  font-weight: 800;
+  line-height: 1;
+}

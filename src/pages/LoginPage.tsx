@@ -6,6 +6,7 @@ import { useSchool } from '../auth/SchoolContext';
 import type { LoginKind } from '../lib/identity';
 import { lockedForSeconds, recordFailure, recordSuccess } from '../lib/loginGuard';
 import { AuthShell } from './Brand';
+import { DexSignInButton } from '../components/DexSignIn';
 
 const COPY: Record<LoginKind, { title: string; subtitle: string; idLabel: string; idType: string; secret: string; inputMode?: 'numeric' | 'text' }> = {
   staff: { title: 'School log in', subtitle: 'Proprietor, principal, bursar, registrar and teachers: use your phone number or email.', idLabel: 'Phone number or email', idType: 'text', secret: 'Password' },
@@ -50,6 +51,8 @@ export function LoginPage({ kind }: { kind: LoginKind }) {
         {error && <p role="alert" className="error">{error}</p>}
         <button className="btn primary" disabled={busy || !id || !secret}>{busy ? 'Logging in...' : 'Log in'}</button>
       </form>
+      {kind === 'staff' && <DexSignInButton returnPath={slug ? `/staff?school=${encodeURIComponent(slug)}` : '/staff'} />}
+      {kind === 'super' && <DexSignInButton returnPath="/admin/" />}
       {kind === 'student' && <p className="muted small">Forgot your PIN? Ask your class teacher to reset it.</p>}
       {slug && kind !== 'super' && (
         <p className="small links"><Link to="/">School home</Link></p>

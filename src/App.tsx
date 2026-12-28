@@ -16,6 +16,7 @@ const AppRoot = lazy(() => import('./workspace/AppRoot').then((m) => ({ default:
 const FeaturesPage = lazy(() => import('./pages/PublicPages').then((m) => ({ default: m.FeaturesPage })));
 const PricingPage = lazy(() => import('./pages/PublicPages').then((m) => ({ default: m.PricingPage })));
 const AboutPage = lazy(() => import('./pages/PublicPages').then((m) => ({ default: m.AboutPage })));
+const DexCallbackPage = lazy(() => import('./components/DexSignIn').then((m) => ({ default: m.DexCallbackPage })));
 const SupportPage = lazy(() => import('./pages/PublicPages').then((m) => ({ default: m.SupportPage })));
 
 
@@ -40,6 +41,7 @@ export function App() {
       <Route path="/apply" element={slug ? <ApplyPage /> : <NotFound message="Page not found." />} />
       <Route path="/exam" element={slug ? <ExamSignIn /> : <NotFound message="Page not found." />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/auth/callback" element={<DexCallbackPage />} />
       <Route path="/legal/:doc" element={<LegalPage />} />
       <Route path="/admin/*" element={<AppRoot app="admin" />} />
       <Route path="/staff/*" element={<AppRoot app="staff" />} />

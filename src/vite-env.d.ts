@@ -5,4 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_ROOT_DOMAIN?: string;
   readonly VITE_LOGIN_DOMAIN?: string;
   readonly VITE_TURNSTILE_SITE_KEY?: string;
+  readonly VITE_DEX_ENABLED?: string;
+  readonly VITE_DEX_ISSUER?: string;
+  readonly VITE_DEX_CLIENT_ID?: string;
+  readonly VITE_DEX_REDIRECT_URI?: string;
 }
