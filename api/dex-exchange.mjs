@@ -2,14 +2,13 @@
 // Holds DEX_CLIENT_SECRET (Vercel sensitive env, never in browser code),
 // exchanges the authorization code at Dex with PKCE, verifies the ID token
 // with @adithid/dex-client (signature, issuer, audience, nonce, expiry),
-// then mints this app's normal Supabase session directly: the verified Dex
-// email is linked to the existing Supabase account with that email (or a new
-// confirmed account is created), and a one-time magic-link token hash is
-// returned for the browser to redeem via verifyOtp. No Supabase custom OIDC
-// provider is involved. Login alone grants nothing: RLS, profiles, staff
-// rows and role grants work exactly as for email sign-in.
-// Records a user.signed_in event to the Dex Console (DEX_CONSOLE_API_KEY).
-// No DOB/profile extras are requested: scopes are openid profile email only.
+// requires a verified Dex email, records a user.signed_in event to the Dex
+// Console (DEX_CONSOLE_API_KEY), and returns only the ID token so the browser
+// can open its normal Supabase session via the custom:dex OIDC provider
+// (signInWithIdToken). Supabase links the Dex identity to the existing
+// account with that verified email; login alone grants nothing — profiles,
+// memberships and role grants work exactly as for email sign-in.
+// Scopes are openid profile email only; no DOB/profile extras are requested.
 import { createDexClient } from '@adithid/dex-client';
 
 const ISSUER = process.env.DEX_ISSUER || 'https://adith-id.onrender.com';
@@ -19,8 +18,6 @@ const REDIRECT_URI = process.env.DEX_REDIRECT_URI || '';
 const CONSOLE_API_KEY = process.env.DEX_CONSOLE_API_KEY || '';
 const CONSOLE_EVENTS_URL =
   process.env.DEX_CONSOLE_EVENTS_URL || 'https://adith-console-kremz.vercel.app/api/v1/events';
-const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -40,52 +37,9 @@ async function readJson(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
-async function supabaseAdmin(path, body) {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1${path}`, {
-    method: 'POST',
-    headers: {
-      apikey: SUPABASE_SERVICE_ROLE_KEY,
-      authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, data };
-}
-
-/** One-time token hash for the verified email, creating the account if new. */
-async function mintSessionToken(identity) {
-  const email = identity.email.trim().toLowerCase();
-  let link = await supabaseAdmin('/admin/generate_link', { type: 'magiclink', email });
-  if (!link.ok) {
-    // No account with this verified email yet: create a confirmed one.
-    // Privileges are never attached here — grants stay explicit.
-    const created = await supabaseAdmin('/admin/users', {
-      email,
-      email_confirm: true,
-      user_metadata: {
-        dex_sub: identity.sub,
-        ...(identity.name ? { full_name: identity.name } : {}),
-      },
-    });
-    if (!created.ok) {
-      console.error('dex session create failed', created.status, created.data?.msg || created.data?.message || '');
-      return null;
-    }
-    link = await supabaseAdmin('/admin/generate_link', { type: 'magiclink', email });
-  }
-  const tokenHash = link.data?.hashed_token || link.data?.properties?.hashed_token || '';
-  if (!link.ok || !tokenHash) {
-    console.error('dex session link failed', link.status, link.data?.msg || link.data?.message || '');
-    return null;
-  }
-  return { email, token_hash: tokenHash };
-}
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { message: 'Method not allowed.' });
-  if (!CLIENT_ID || !CLIENT_SECRET || !REDIRECT_URI || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  if (!CLIENT_ID || !CLIENT_SECRET || !REDIRECT_URI) {
     return send(res, 503, { message: 'Dex sign-in is not configured on this deployment yet. Please use email sign-in.' });
   }
   let body;
@@ -131,10 +85,6 @@ export default async function handler(req, res) {
         message: 'Your Dex account email is not verified yet. Verify it in Dex, then try Sign in with Dex again — or use email sign-in.',
       });
     }
-    const session = await mintSessionToken(identity);
-    if (!session) {
-      return send(res, 502, { message: 'Dex verified you, but your session could not be opened. Please try again or use email sign-in.' });
-    }
     if (CONSOLE_API_KEY) {
       // Console chart event; user_ref is the pairwise Dex subject for this
       // app only — no email, no DOB, nothing cross-app.
@@ -148,7 +98,7 @@ export default async function handler(req, res) {
         }),
       }).catch(() => {});
     }
-    return send(res, 200, session);
+    return send(res, 200, { id_token: tokens.id_token });
   } catch (err) {
     console.error('dex exchange error', err && err.code ? err.code : 'unknown');
     return send(res, 401, { message: 'Dex sign-in could not be verified. Please try again or use email sign-in.' });
