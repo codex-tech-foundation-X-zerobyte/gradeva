@@ -1,6 +1,6 @@
 // Service worker. Caches only the app itself (page shell and built files) so teachers can open the app with no network.
 // It never caches Supabase data, fees, results or other people's records: those come from the network only.
-const SHELL = 'gradeva-shell-v3';
+const SHELL = 'gradeva-shell-v4';
 const OFFLINE = '/offline.html';
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll([OFFLINE, '/']).catch(() => c.add(OFFLINE)))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((res) => { if (res.ok) caches.open(SHELL).then((c) => c.put('/', res.clone())); return res; })
+    e.respondWith(fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(SHELL).then((c) => c.put('/', copy)); } return res; })
       .catch(async () => (await caches.match('/')) || (await caches.match(OFFLINE))));
   }
 });
