@@ -192,3 +192,22 @@
   .drawer .rail-scroll { padding-top: 12px; }
   .drawer .nav-link.active::before { left: -12px; }
 }
+
+/* Inside matches outside (30 Dec): Gradeva lockup, setup alert, notebook touches */
+@layer shell {
+  .rail-brand { display: flex; align-items: center; gap: 8px; padding: 10px 16px 2px; font: 750 1.05rem var(--font-display); letter-spacing: -.02em; color: var(--ink); }
+  .rail-brand img { height: 26px; width: auto; }
+  .rail-brand b { color: var(--primary-ink); font-weight: inherit; }
+  .app[data-collapsed='true'] .rail-brand { justify-content: center; padding-inline: 0; }
+  .app[data-collapsed='true'] .rail-brand span { display: none; }
+  .setup-alert { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--r-lg); background: var(--note-bg); border: 1px solid var(--note-line); border-left: 4px solid var(--marker); }
+  .setup-alert strong { display: block; font-family: var(--font-display); font-size: 1rem; }
+  .setup-alert span { color: var(--ink-2); font-size: .9375rem; }
+  .page-head h1 { position: relative; padding-bottom: 8px; }
+  .page-head h1::after { content: ''; position: absolute; left: 0; bottom: 0; width: 34px; height: 4px; border-radius: 2px; background: var(--marker); }
+  .crumb { color: var(--primary-ink); }
+  @media (max-width: 640px) {
+    .page { gap: 18px; padding-top: 20px; }
+    .setup-alert .btn { width: 100%; }
+  }
+}

@@ -8,7 +8,7 @@ export const ROLE_LABEL: Record<WorkspaceKey, string> = {
 
 /** Sidebar and tab items per workspace. Matches the approved design. */
 export const NAV: Record<WorkspaceKey, string[]> = {
-  owner: ['Setup', 'Overview', 'Finance summary', 'Daily collection', 'Bank reconciliation', 'Invoices', 'Results', 'Promotion', 'Report layout', 'Broadsheet', 'Print report cards', 'Attendance', 'Staff attendance', 'Staff leave', 'Lesson plans', 'CBT exams', 'Entrance exam', 'Birthdays', 'Students', 'ID cards', 'Admissions', 'Timetable', 'Reports', 'Staff and roles', 'Payment settings', 'Messages', 'Audit log', 'Start a new term', 'Storage and AI', 'Modules', 'School settings'],
+  owner: ['Overview', 'Finance summary', 'Daily collection', 'Bank reconciliation', 'Invoices', 'Results', 'Promotion', 'Report layout', 'Broadsheet', 'Print report cards', 'Attendance', 'Staff attendance', 'Staff leave', 'Lesson plans', 'CBT exams', 'Entrance exam', 'Birthdays', 'Students', 'ID cards', 'Admissions', 'Timetable', 'Reports', 'Staff and roles', 'Payment settings', 'Messages', 'Audit log', 'Start a new term', 'Storage and AI', 'Modules', 'School settings'],
   principal: ['Result approvals', 'Class overview', 'Report card comments', 'Promotion', 'Report layout', 'Broadsheet', 'Print report cards', 'Timetable', 'Attendance', 'Staff attendance', 'Staff leave', 'Lesson plans', 'CBT exams', 'Entrance exam', 'Birthdays', 'Reports', 'Notices'],
   bursar: ['Fees overview', 'Awaiting confirmation', 'Bank reconciliation', 'Record payment', 'Debtors', 'Messages', 'Receipts', 'Reports', 'Staff leave', 'Fee structure'],
   registrar: ['Students', 'Add student', 'Import from Excel', 'Admissions', 'Entrance exam', 'ID cards', 'Parents', 'Classes', 'Reports', 'Staff leave', 'Notices'],

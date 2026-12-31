@@ -15,7 +15,6 @@ const AdminSection = screen(() => import('../admin/AdminPages'), 'AdminSection')
 const BursarSection = screen(() => import('../fees/BursarPages'), 'BursarSection');
 const ParentSection = screen(() => import('../fees/ParentPages'), 'ParentSection');
 const PeopleSection = screen(() => import('../people/PeoplePages'), 'PeopleSection');
-const SetupWizard = screen(() => import('../setup/SetupWizard'), 'SetupWizard');
 const PrincipalResults = screen(() => import('../results/PrincipalPages'), 'PrincipalResults');
 const ResultsPage = screen(() => import('../results/ReportCard'), 'ResultsPage');
 const AttendanceRegister = screen(() => import('../attendance/Pages'), 'Register');
@@ -61,7 +60,6 @@ const PARENT = ['Home', 'Fees', 'Receipts'];
 
 /** The screens that exist. Anything not listed shows the "next screen to build" card. */
 export function renderSection(key: WorkspaceKey, section: string): ReactNode | null {
-  if (key === 'owner' && section === 'Setup') return <SetupWizard />;
   if (key === 'super' && ADMIN_BUILT.includes(section)) return <AdminSection section={section} />;
   if ((key === 'registrar' || key === 'owner') && PEOPLE_BUILT.includes(section)) return <PeopleSection section={section} />;
   if (key === 'bursar' && BURSAR.includes(section)) return <BursarSection section={section} />;

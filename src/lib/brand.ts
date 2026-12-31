@@ -35,8 +35,11 @@ const DARK_ON_ACTION = '#071033';
  * Returns null when the colour cannot be read, so the built-in colours stay.
  */
 export function actionColours(brand: string): { light: string; dark: string } | null {
-  const base = parseHex(brand);
-  if (!base) return null;
+  const parsed = parseHex(brand);
+  if (!parsed) return null;
+  // Inside must match the outside: a navy/near-black brand is pulled halfway to Gradeva blue, so it can
+  // no longer turn the whole app navy-dead. A normal school colour keeps its hue. Tile/logo keep the raw brand.
+  const base = contrastRatio(toHex(parsed), '#FFFFFF') > 7 ? mix(parsed, [0x15, 0x53, 0xE8], 0.5) : parsed;
   let light = base;
   for (let t = 0; t <= 1 && contrastRatio(toHex(light), '#FFFFFF') < 4.5; t += 0.02) light = mix(base, BLACK, t);
   let dark = mix(base, WHITE, 0.28);

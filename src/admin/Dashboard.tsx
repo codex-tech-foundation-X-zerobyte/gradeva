@@ -47,8 +47,8 @@ export function BarChart({ data }: { data: { label: string; n: number }[] }) {
   return (
     <svg viewBox="0 0 300 140" role="img" aria-label={`New schools per month: ${data.map((d) => `${d.label} ${d.n}`).join(', ')}`} className="chart">
       {data.map((d, i) => { const h = (d.n / max) * 90; return (
-        <g key={d.label}><rect x={14 + i * 47} y={104 - h} width="30" height={h} rx="9" fill="#6D7FEA" /><text x={29 + i * 47} y={98 - h} textAnchor="middle" fontSize="11" fill="#334155">{d.n}</text>
-          <text x={29 + i * 47} y="124" textAnchor="middle" fontSize="11" fill="#64748B">{d.label}</text></g>); })}
+        <g key={d.label}><rect x={14 + i * 47} y={104 - h} width="30" height={h} rx="9" fill="var(--primary)" /><text x={29 + i * 47} y={98 - h} textAnchor="middle" fontSize="11" fill="var(--ink-2)">{d.n}</text>
+          <text x={29 + i * 47} y="124" textAnchor="middle" fontSize="11" fill="var(--ink-3)">{d.label}</text></g>); })}
     </svg>
   );
 }
@@ -59,9 +59,9 @@ export function Donut({ parts }: { parts: { label: string; n: number; color: str
   return (
     <div className="donut-row">
       <svg viewBox="0 0 120 120" width="140" height="140" role="img" aria-label={parts.map((p) => `${p.label} ${p.n}`).join(', ')}>
-        <circle cx="60" cy="60" r={R} fill="none" stroke="#EEF1FE" strokeWidth="16" />
+        <circle cx="60" cy="60" r={R} fill="none" stroke="var(--panel-2)" strokeWidth="16" />
         {total > 0 && parts.map((p) => { const len = (p.n / total) * C; const el = <circle key={p.label} cx="60" cy="60" r={R} fill="none" stroke={p.color} strokeWidth="16" strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-off} transform="rotate(-90 60 60)" />; off += len; return el; })}
-        <text x="60" y="66" textAnchor="middle" fontSize="20" fontWeight="700" fill="#1F2547">{total}</text>
+        <text x="60" y="66" textAnchor="middle" fontSize="20" fontWeight="700" fill="var(--ink)">{total}</text>
       </svg>
       <ul className="legend">{parts.map((p) => <li key={p.label}><i style={{ background: p.color }} />{p.label}: {p.n}</li>)}</ul>
     </div>
@@ -81,7 +81,7 @@ export function Dashboard() {
   const ended = list.filter((x) => x.status === 'trial' && (daysLeft(x.trial_ends_at) ?? 0) <= 0);
   const first = (session?.user.email ?? '').split('@')[0];
   const parts = [
-    { label: 'Active', n: s.active, color: '#4457D6' }, { label: 'Trial', n: s.trials, color: '#F6B042' },
+    { label: 'Active', n: s.active, color: 'var(--primary)' }, { label: 'Trial', n: s.trials, color: 'var(--marker)' },
     { label: 'Waiting', n: s.waiting, color: '#9AA3C7' }, { label: 'Ended', n: s.ended, color: '#D0463B' },
   ];
   return (

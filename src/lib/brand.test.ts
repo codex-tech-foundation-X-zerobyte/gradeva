@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { actionColours, contrastRatio, initials } from './brand';
 
 describe('actionColours', () => {
-  it('leaves a normal brand colour alone on the light theme', () => {
+  it('keeps Gradeva blue exact and pulls a navy school brand toward it, so inside matches outside', () => {
     expect(actionColours('#1553E8')!.light).toBe('#1553E8');
-    expect(actionColours('#1E3A8A')!.light).toBe('#1E3A8A');
+    const navy = actionColours('#1E3A8A')!.light;
+    expect(navy).not.toBe('#1E3A8A');
+    expect(contrastRatio(navy, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('darkens a pale brand colour until white text on it is readable', () => {

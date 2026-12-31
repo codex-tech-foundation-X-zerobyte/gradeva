@@ -121,8 +121,8 @@
   .auth-card { width: min(420px, 100%); }
   .auth-card h1 { margin: 0 0 6px; }
   /* Parent / Student / School tabs, sitting at the top of the sign-in card */
-  .login-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 22px; background: var(--panel-2); border: 1px solid var(--rule); border-radius: var(--r-lg); }
-  .login-tabs a { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 6px; border-radius: calc(var(--r-lg) - 4px); color: var(--ink-2); font-weight: 650; font-size: .9375rem; text-decoration: none; white-space: nowrap; transition: background-color .12s, color .12s; }
+  .login-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 22px; background: var(--panel-2); border: 1px solid var(--rule); border-radius: var(--r-md); }
+  .login-tabs a { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 6px; border-radius: 6px; color: var(--ink-2); font-weight: 650; font-size: .9375rem; text-decoration: none; white-space: nowrap; transition: background-color .12s, color .12s; }
   .login-tabs a:hover { color: var(--ink); background: var(--panel); }
   .login-tabs a.on { background: var(--primary); color: var(--on-primary); }
   .login-tabs a.on:hover { background: var(--primary); color: var(--on-primary); }
@@ -135,7 +135,8 @@
     .auth-side { padding: 22px 22px 18px; gap: 6px; border-right: 0; border-bottom: 1px solid var(--rule); background-image: none; }
     .auth-side::before { display: none; }
     .auth-side { justify-content: flex-start; }
-    .auth-side > div:not(.auth-brand), .auth-side > p { display: none; }
+    .auth-side > div:not(.auth-brand):not(.auth-brand-stack), .auth-side > p { display: none; }
+    .auth-brand-stack { gap: 10px; }
     .auth-main { place-items: start center; padding: 26px 20px 44px; }
     .auth-main .corner { top: 10px; right: 10px; }
     .login-tabs { margin-top: 20px; }
@@ -191,4 +192,10 @@
   color: #111;
   font-weight: 800;
   line-height: 1;
+}
+
+@layer site {
+  .auth-brand-stack { display: grid; gap: 18px; justify-items: start; }
+  .auth-card h1 { position: relative; padding-bottom: 10px; }
+  .auth-card h1::after { content: ''; position: absolute; left: 0; bottom: 0; width: 34px; height: 4px; border-radius: 2px; background: var(--marker); }
 }

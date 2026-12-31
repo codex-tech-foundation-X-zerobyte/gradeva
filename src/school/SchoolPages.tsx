@@ -12,6 +12,7 @@ import { loadClasses as loadClassList, loadStudents } from '../people/api';
 import type { SchoolRow } from '../setup/shared';
 import { Branding, ClassesAndTerms } from '../setup/StepsA';
 import { Payments } from '../setup/StepsB';
+import { SetupWizard } from '../setup/SetupWizard';
 import { PaystackCard } from './PaystackCard';
 import { PayoutCard } from './PayoutCard';
 import { Billing } from './Billing';
@@ -140,7 +141,7 @@ interface Ticket { id: string; subject: string; status: string }
 export function SchoolSettings() {
   const { school } = useSchool();
   const { row, reload } = useSchoolRow();
-  const [tab, setTab] = useState<'profile' | 'term' | 'billing' | 'export' | 'support'>(new URLSearchParams(window.location.search).has('reference') ? 'billing' : 'profile');
+  const [tab, setTab] = useState<'setup' | 'profile' | 'term' | 'billing' | 'export' | 'support'>(new URLSearchParams(window.location.search).get('tab') === 'setup' ? 'setup' : new URLSearchParams(window.location.search).has('reference') ? 'billing' : 'profile');
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [subject, setSubject] = useState(''); const [body, setBody] = useState(''); const [msg, setMsg] = useState<string | null>(null);
   const loadT = useCallback(async () => { const { data } = await supabase.from('tickets').select('id,subject,status').order('created_at', { ascending: false }); setTickets((data ?? []) as Ticket[]); }, []);
@@ -160,11 +161,12 @@ export function SchoolSettings() {
     await supabase.from('ticket_messages').insert({ ticket_id: t.data.id, school_id: school!.id, from_platform: false, body: body.trim() || subject.trim() });
     setSubject(''); setBody(''); setMsg('Sent. We will reply here.'); loadT();
   }
-  const tabs: [typeof tab, string][] = [['profile', 'School profile'], ['term', 'Term and classes'], ['billing', 'Plan and billing'], ['export', 'Export pupils'], ['support', 'Support']];
+  const tabs: [typeof tab, string][] = [['setup', 'Setup'], ['profile', 'School profile'], ['term', 'Term and classes'], ['billing', 'Plan and billing'], ['export', 'Export pupils'], ['support', 'Support']];
   return (
     <div>
       <div className="row">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'btn primary' : 'btn'} onClick={() => setTab(k)}>{l}</button>)}</div>
       <div className="card">
+        {tab === 'setup' && <SetupWizard />}
         {tab === 'profile' && <Branding school={row} refresh={reload} next={noop} />}
         {tab === 'term' && <ClassesAndTerms school={row} refresh={reload} next={noop} />}
         {tab === 'billing' && <Billing row={row} reload={reload} />}

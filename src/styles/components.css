@@ -139,3 +139,16 @@ td.nowrap { white-space: nowrap; }
 td.row > *:last-child { margin-right: 0; }
 td.row.jc-end > *:last-child { margin-right: 0; }
 @media screen and (max-width: 640px) { td.nowrap .btn { padding-inline: 11px; min-height: 38px; } td.nowrap > * { margin-right: 6px; } td.nowrap > *:last-child { margin-right: 0; } }
+
+/* Inside matches outside (30 Dec): breathing room, calmer stat grid */
+@layer components {
+  .card { padding: 22px 24px; }
+  .kpis { gap: 14px; background: none; border: 0; overflow: visible; }
+  .kpis > .card { border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 20px 22px; }
+  .btn.primary:disabled { opacity: .62; }
+  @media (max-width: 640px) {
+    .card { padding: 18px; }
+    .kpis { gap: 12px; }
+    .kpis > .card { padding: 16px 18px; }
+  }
+}

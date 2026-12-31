@@ -53,9 +53,10 @@ export function AuthShell({ title, subtitle, children, dark = false, tabs }: { t
   return (
     <div className={dark ? 'auth dark' : 'auth'}>
       <aside className="auth-side">
-        {school ? (
-          <div className="auth-brand"><SchoolTile name={school.name} logo={school.logo_url} /><span>{school.name}</span></div>
-        ) : <Wordmark />}
+        <div className="auth-brand-stack">
+          <Wordmark />
+          {school && <div className="auth-brand"><SchoolTile name={school.name} logo={school.logo_url} /><span>{school.name}</span></div>}
+        </div>
         <div>
           <h2>{school ? `Welcome to ${school.name}` : 'School management made simple.'}</h2>
           <p>Fees, results, attendance and parents in one place.</p>

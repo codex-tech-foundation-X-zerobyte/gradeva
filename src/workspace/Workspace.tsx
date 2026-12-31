@@ -4,6 +4,7 @@ import { ChevronDown, CornerDownLeft, FileText, LogOut, Menu, PanelLeftClose, Pa
 import { useAuth } from '../auth/AuthContext';
 import { useStackTables } from '../components/stackTables';
 import { useSchool } from '../auth/SchoolContext';
+import { supabase } from '../lib/supabase';
 import { useModules, visibleItems } from '../lib/modules';
 import { NAV, ROLE_LABEL, toPath, type WorkspaceKey } from '../lib/roles';
 import { initials } from '../lib/brand';
@@ -139,6 +140,16 @@ export function Workspace({ app, allowed }: { app: AppKey; allowed: WorkspaceKey
   const [jump, setJump] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const { off } = useModules();
+  const [setupDone, setSetupDone] = useState<boolean | null>(null);
+  // Real completion state from the school row (setup_completed_at, set by complete_setup). No dismiss:
+  // the alert shows while setup is unfinished and is gone for good once it is finished.
+  useEffect(() => {
+    if (!school || school.is_demo) { setSetupDone(true); return; }
+    let live = true;
+    supabase.from('schools').select('setup_completed_at').eq('id', school.id).single()
+      .then(({ data }) => { if (live) setSetupDone(Boolean((data as { setup_completed_at: string | null } | null)?.setup_completed_at)); });
+    return () => { live = false; };
+  }, [school, pathname]);
 
   useEffect(() => { try { localStorage.setItem(RAIL_KEY, collapsed ? 'collapsed' : 'open'); } catch { /* storage blocked: it just will not be remembered */ } }, [collapsed]);
   useEffect(() => {
@@ -168,6 +179,7 @@ export function Workspace({ app, allowed }: { app: AppKey; allowed: WorkspaceKey
   const key = (wsSeg && allowed.includes(wsSeg as WorkspaceKey) ? wsSeg : allowed[0]) as WorkspaceKey;
   const base = basePath(app, key);
   const items = visibleItems(NAV[key], off);
+  if (section === 'setup') return <Navigate to={`${base}/school-settings?tab=setup`} replace />;
   if (!section || (app === 'staff' && wsSeg !== key)) return <Navigate to={`${base}/${toPath(items[0])}${window.location.search}`} replace />;
   const current = items.find((i) => toPath(i) === section) ?? items[0];
   const crumb = groupOf(key, current);
@@ -184,6 +196,7 @@ export function Workspace({ app, allowed }: { app: AppKey; allowed: WorkspaceKey
     <div className="app" data-collapsed={collapsed}>
       <aside className="rail" aria-label="Sidebar">
         <div className="rail-head">{identity}</div>
+        {school && <div className="rail-brand" aria-label="Gradeva"><img src="/mark.png" alt="" /><span>Grade<b>va</b></span></div>}
         <div className="rail-scroll"><NavList role={key} items={items} base={base} collapsed={collapsed} /></div>
         <div className="rail-foot">
           <button type="button" className="rail-btn" onClick={() => setCollapsed(!collapsed)} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} data-tip={collapsed ? 'Expand sidebar' : undefined}>
@@ -205,6 +218,12 @@ export function Workspace({ app, allowed }: { app: AppKey; allowed: WorkspaceKey
 
         <main className="page" ref={pageRef}>
           {school?.is_demo && <div className="notice demo-banner" role="note"><strong>Demo school.</strong> You are looking at sample data. You can open everything, but nothing is saved.</div>}
+          {key === 'owner' && setupDone === false && current !== 'School settings' && (
+            <div className="setup-alert" role="alert">
+              <div><strong>You have not finished setting up your school.</strong><span>Complete setup so fees, classes and parents work properly.</span></div>
+              <Link className="btn primary" to={`${base}/school-settings?tab=setup`}>Complete setup</Link>
+            </div>
+          )}
           <PolicyNotice />
           <SyncStatus />
           <div className="page-head">
@@ -234,6 +253,7 @@ export function Workspace({ app, allowed }: { app: AppKey; allowed: WorkspaceKey
         <div className="drawer-scrim" onClick={() => setOpen(false)}>
           <aside className="drawer" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
             <div className="rail-head">{identity}<button className="icon-btn" aria-label="Close menu" onClick={() => setOpen(false)}><X aria-hidden="true" /></button></div>
+            {school && <div className="rail-brand" aria-label="Gradeva"><img src="/mark.png" alt="" /><span>Grade<b>va</b></span></div>}
             <div className="rail-scroll"><NavList role={key} items={items} base={base} collapsed={false} onGo={() => setOpen(false)} /></div>
           </aside>
         </div>
