@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSchool } from '../auth/SchoolContext';
 import { initials } from '../lib/brand';
@@ -50,6 +50,7 @@ export function LoginTabs({ active }: { active?: LoginTab }) {
 
 export function AuthShell({ title, subtitle, children, dark = false, tabs }: { title: string; subtitle: string; children: ReactNode; dark?: boolean; tabs?: LoginTab | 'none' }) {
   const { school } = useSchool();
+  useEffect(() => { document.title = `${title} | Gradeva`; }, [title]);
   return (
     <div className={dark ? 'auth dark' : 'auth'}>
       <aside className="auth-side">
@@ -60,6 +61,11 @@ export function AuthShell({ title, subtitle, children, dark = false, tabs }: { t
         <div>
           <h2>{school ? `Welcome to ${school.name}` : 'School management made simple.'}</h2>
           <p>Fees, results, attendance and parents in one place.</p>
+          <ul className="auth-points">
+            <li>School fees and debtors, without the ledger book</li>
+            <li>Report cards parents can open on their phone</li>
+            <li>Attendance, notices and homework in one place</li>
+          </ul>
         </div>
         <p className="small muted m-0">{school ? 'Powered by Gradeva' : 'Built for small private schools in Nigeria'}</p>
       </aside>

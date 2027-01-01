@@ -27,7 +27,8 @@
   .nav-link:hover { background: var(--panel-2); color: var(--ink); }
   .nav-link.active { background: var(--primary-soft); color: var(--primary-ink); font-weight: 650; }
   .nav-link.active::before { content: ''; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: var(--marker); }
-  .nav-text { overflow: hidden; text-overflow: ellipsis; transition: opacity .15s; }
+  .nav-text { overflow: hidden; text-overflow: ellipsis; transition: opacity .15s; line-height: 1.25; }
+  .nav-link { white-space: normal; } /* a long label (Discounts and carry-forward) wraps instead of truncating */
 
   .rail-foot { flex: none; border-top: 1px solid var(--rule); padding: 10px 12px; display: grid; gap: 4px; }
   .rail-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 0 12px; border: 0; border-radius: var(--r-md); background: none; color: var(--ink-3); font-size: .875rem; font-weight: 500; text-align: left; white-space: nowrap; }
@@ -43,7 +44,7 @@
   .app[data-collapsed='true'] .nav-label { height: 1px; padding: 0; margin: 10px 8px; background: var(--rule); font-size: 0; }
   .app[data-collapsed='true'] .nav-group + .nav-group { margin-top: 0; }
   .app[data-collapsed='true'] .nav-link, .app[data-collapsed='true'] .rail-btn { justify-content: center; padding: 0; }
-  .app[data-collapsed='true'] .nav-link.active::before { left: -14px; }
+  .app[data-collapsed='true'] .nav-link.active::before { left: -10px; }
   .app[data-collapsed='true'] .rail { overflow: visible; }
   .app[data-collapsed='true'] .rail-scroll { overflow-y: auto; }
   [data-tip] { position: relative; }
@@ -58,6 +59,7 @@
     position: sticky; top: 0; z-index: 15; height: var(--bar-h); display: flex; align-items: center; gap: 8px; padding: 0 clamp(14px, 3vw, 32px);
     background: color-mix(in oklab, var(--paper) 86%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--rule);
   }
+  @media (min-width: 901px) { .app:not([data-collapsed='true']) .topbar-where { display: none; } } /* the rail already names the school and role */
   .topbar-where { min-width: 0; display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: .875rem; }
   .topbar-where strong { color: var(--ink-2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar-where span { flex: none; white-space: nowrap; } /* a long school name gives way, the role never wraps under it */
@@ -75,7 +77,7 @@
   .jump-btn kbd, .jump kbd { margin-left: auto; font: 600 .6875rem var(--font-ui); padding: 2px 6px; border: 1px solid var(--rule-2); border-bottom-width: 2px; border-radius: 5px; color: var(--ink-3); background: var(--panel-2); }
   .badge {
     position: absolute; top: 3px; right: 3px; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 9px;
-    background: var(--bad); color: #fff; font-size: .6875rem; font-weight: 700; line-height: 1; border: 2px solid var(--paper);
+    background: var(--bad); color: var(--paper); font-size: .6875rem; font-weight: 700; line-height: 1; border: 2px solid var(--paper);
   }
   .avatar { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-ink); font: 700 .8125rem var(--font-display); border: 1px solid var(--primary-line); }
   .user-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 6px 0 4px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--ink-2); }
@@ -110,8 +112,8 @@
   .theme-toggle { flex: none; position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid transparent; border-radius: var(--r-md); background: none; color: var(--ink-2); }
   .theme-toggle:hover { background: var(--panel); border-color: var(--rule); color: var(--ink); }
   .theme-toggle svg { grid-area: 1 / 1; width: 20px; height: 20px; transition: transform .5s var(--ease), opacity .35s; }
-  [data-theme='light'] .tt-moon { opacity: 0; transform: rotate(-120deg) scale(.3); }
-  [data-theme='dark'] .tt-sun { opacity: 0; transform: rotate(120deg) scale(.3); }
+  [data-theme='light'] .tt-sun { opacity: 0; transform: rotate(120deg) scale(.3); }
+  [data-theme='dark'] .tt-moon { opacity: 0; transform: rotate(-120deg) scale(.3); }
 
   /* ---------- Page ---------- */
   .page { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: clamp(18px, 3vw, 34px) clamp(14px, 3vw, 32px) 64px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
@@ -196,9 +198,9 @@
 /* Inside matches outside (30 Dec): Gradeva lockup, setup alert, notebook touches */
 @layer shell {
   .rail-brand { display: flex; align-items: center; gap: 8px; padding: 10px 16px 2px; font: 750 1.05rem var(--font-display); letter-spacing: -.02em; color: var(--ink); }
-  .rail-brand img { height: 26px; width: auto; }
+  .rail-brand img { height: 26px; width: auto; background: #fff; border-radius: 6px; padding: 2px; }
   .rail-brand b { color: var(--primary-ink); font-weight: inherit; }
-  .app[data-collapsed='true'] .rail-brand { justify-content: center; padding-inline: 0; }
+  .app[data-collapsed='true'] .rail-brand { display: none; } /* collapsed: the school tile alone, not two logos */
   .app[data-collapsed='true'] .rail-brand span { display: none; }
   .setup-alert { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--r-lg); background: var(--note-bg); border: 1px solid var(--note-line); border-left: 4px solid var(--marker); }
   .setup-alert strong { display: block; font-family: var(--font-display); font-size: 1rem; }

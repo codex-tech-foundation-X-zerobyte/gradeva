@@ -8,9 +8,9 @@ vi.mock('./lib/supabase', () => ({ supabase: { from: (t: string) => (h.db.client
 vi.mock('./auth/SchoolContext', () => ({ useSchool: () => ({ school: { id: 's1', name: 'Greenfield' } }) }));
 vi.mock('./auth/AuthContext', () => ({ useAuth: () => ({ session: { user: { id: h.me } } }) }));
 const stu = (id: string, name: string, dob: string | null, status = 'active') => ({ id, admission_no: 'A' + id, full_name: name, class_id: 'c3', user_id: null, status, date_of_birth: dob, classes: { name: 'Primary 3' }, student_parents: [] });
-const iso = (d: Date) => d.toISOString().slice(0, 10); const lag = () => new Date(Date.now() + 3600_000); // Lagos is one hour ahead of UTC
-const todayStr = () => iso(lag()); const plusDays = (n: number) => iso(new Date(lag().getTime() + n * 86400000));
-vi.mock('./people/api', () => ({ loadStudents: async () => { const t = iso(new Date(Date.now() + 3600_000)); const y = Number(t.slice(0, 4)); const md = (n: number) => iso(new Date(new Date(Date.now() + 3600_000).getTime() + n * 86400000)).slice(4);
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const todayStr = () => iso(new Date()); const plusDays = (n: number) => iso(new Date(Date.now() + n * 86400000)); // staff register reads the device date
+vi.mock('./people/api', () => ({ loadStudents: async () => { const t = new Date(Date.now() + 3600_000).toISOString().slice(0, 10); const y = Number(t.slice(0, 4)); const md = (n: number) => new Date(Date.now() + 3600_000 + n * 86400000).toISOString().slice(4, 10);
   return [stu('1', 'Amaka Eze', `${y - 9}${md(0)}`), stu('2', 'Bayo Ade', `${y - 10}${md(2)}`), stu('3', 'Nodate Kid', null), stu('4', 'Gone Kid', `${y - 8}${md(0)}`, 'withdrawn')]; } }));
 vi.mock('./results/api', () => ({ loadClasses: async () => [{ id: 'c3', name: 'Primary 3', section: 'primary' }, { id: 'c4', name: 'Primary 4', section: 'primary' }], loadSubjects: async () => [{ section: 'primary', name: 'English' }, { section: 'primary', name: 'Mathematics' }] }));
 beforeEach(() => { h.db = fakeDb({}); h.rpc.mockReset(); h.rpcResult = { data: 1, error: null }; h.me = 'u-teacher';

@@ -70,7 +70,7 @@
   .meter.full i { background: var(--warn); }
   .step-row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
   .step-row:last-child { border-bottom: 0; }
-  .avatar.done { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .avatar.done { background: var(--ok); color: var(--paper); border-color: var(--ok); }
   .arrow-lg { font-size: 26px; }
   .note-row { padding: 12px 0; border-bottom: 1px solid var(--rule); }
   .note-row:last-child { border-bottom: 0; }
@@ -95,6 +95,7 @@
   .bell-empty { padding: 8px 8px 12px; }
   .jump li button small svg { margin-left: 8px; vertical-align: -2px; }
 
+  .team-slot { min-height: 120px; } /* the team table reserves its space, so the card does not jump when it loads */
   code { font: 500 .875em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--panel-2); border: 1px solid var(--rule); border-radius: 5px; padding: .1em .4em; }
   option { background: var(--panel); color: var(--ink); }
   /* Wizard and editor steps hold wide tables; let them scroll inside themselves, never the whole page */

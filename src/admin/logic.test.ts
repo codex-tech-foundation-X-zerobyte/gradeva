@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysLeft, formatNaira, statusLabel, summarise, validatePack, validateCommission, validatePlan, type AdminSchool } from './logic';
+import { actionLabel, daysLeft, formatNaira, statusLabel, summarise, validatePack, validateCommission, validatePlan, type AdminSchool } from './logic';
 
 const base: AdminSchool = { id: '1', name: 'A', slug: 'a', state: 'Enugu', type: 'all', status: 'pending', plan_id: null, plan_name: null, approved_at: null, setup_completed_at: null, trial_ends_at: null, created_at: '', owner_email: null, student_count: 0 };
 const now = new Date('2026-11-15T12:00:00Z');
@@ -58,5 +58,11 @@ describe('trial status', () => {
       base,
     ];
     expect(summarise(list, now)).toEqual({ active: 1, trials: 1, waiting: 1, ended: 1, students: 150 });
+  });
+  it('humanises audit action codes', () => {
+    expect(actionLabel('school:approved')).toBe('School approved');
+    expect(actionLabel('members:INSERT')).toBe('Staff added');
+    expect(actionLabel('fee_adjustments:DELETE')).toBe('Fee adjustment removed');
+    expect(actionLabel('results:released')).toBe('Results released');
   });
 });

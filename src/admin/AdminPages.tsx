@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useSchools } from './hooks';
 import { Dashboard } from './Dashboard';
 import { Analytics, Announcements, BillingPayments, PlatformSettings, SupportTickets } from './MorePages';
-import { daysLeft, formatNaira, statusLabel, summarise, validatePack, validateCommission, validateAiPrice, validatePlan, type AdminSchool, type Pack, type Plan } from './logic';
+import { actionLabel, daysLeft, formatNaira, statusLabel, summarise, validatePack, validateCommission, validateAiPrice, validatePlan, type AdminSchool, type Pack, type Plan } from './logic';
 
 function usePlans() {
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -173,7 +173,7 @@ export function AuditLog() {
   const name = new Map((list ?? []).map((s) => [s.id, s.name]));
   return (
     <div className="card"><table className="table"><thead><tr><th>When</th><th>School</th><th>Action</th></tr></thead><tbody>
-      {rows.map((r) => <tr key={r.id}><td>{new Date(r.created_at).toLocaleString('en-GB')}</td><td>{r.school_id ? name.get(r.school_id) ?? r.school_id : 'Platform'}</td><td>{r.action}</td></tr>)}
+      {rows.map((r) => <tr key={r.id}><td>{new Date(r.created_at).toLocaleString('en-GB')}</td><td>{r.school_id ? name.get(r.school_id) ?? r.school_id : 'Platform'}</td><td>{actionLabel(r.action)}</td></tr>)}
       {rows.length === 0 && <tr><td colSpan={3}>Nothing recorded yet.</td></tr>}
     </tbody></table></div>
   );

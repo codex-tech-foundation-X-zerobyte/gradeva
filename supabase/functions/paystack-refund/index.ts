@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
     const reason = String(b.reason ?? '').trim();
     if (reason.length < 5) return json({ error: 'Please give a reason of at least 5 letters.' }, 400);
 
-    const { data: p } = await admin.from('payments').select('id,school_id,reference,method,status,amount,refunded_at,refunded_amount').eq('id', b.payment_id).maybeSingle();
+    const { data: p } = await admin.from('payments').select('id,school_id,reference,method,status,amount,refunded_at,refunded_amount,refund_note').eq('id', b.payment_id).maybeSingle();
     if (!p || p.method !== 'paystack' || !p.reference) return json({ error: 'Payment not found.' }, 404);
     if ((await caller.rpc('has_role', { sid: p.school_id, roles: ['owner', 'bursar'] })).data !== true) return json({ error: 'Not allowed.' }, 403);
     if ((await caller.rpc('school_writable', { sid: p.school_id })).data !== true) return json({ error: 'This school is read-only.' }, 403);
@@ -28,12 +28,23 @@ Deno.serve(async (req) => {
     if (!Number.isInteger(amount) || amount < 1 || amount > p.amount) return json({ error: `Enter an amount from ₦1 to ₦${p.amount}.` }, 400);
     const full = amount === p.amount;
 
+    // Claim the refund in the database BEFORE asking Paystack, with a
+    // conditional update that only succeeds if the row is still exactly as we
+    // read it. Two refund taps at the same moment cannot both pass: the second
+    // claim matches no row and stops here, so Paystack is never asked twice.
+    const claim = await admin.from('payments').update(full ? { refunded_at: new Date().toISOString(), refunded_amount: p.refunded_amount + amount, refund_note: reason }
+      : { amount: p.amount - amount, refunded_amount: p.refunded_amount + amount, refund_note: reason })
+      .eq('id', p.id).eq('amount', p.amount).is('refunded_at', null).select('id');
+    if (claim.error || !claim.data?.length) return json({ error: 'This payment is already being refunded. Please check it again in a moment.' }, 409);
+
     const r = await paystack(secret, '/refund', { transaction: p.reference, amount: amount * 100, merchant_note: reason });
-    if (!r.status) return json({ error: `Paystack did not start the refund: ${r.message}` }, 502);
+    if (!r.status) {
+      // Paystack refused: put the row back exactly as it was.
+      await admin.from('payments').update({ amount: p.amount, refunded_at: null, refunded_amount: p.refunded_amount, refund_note: p.refund_note }).eq('id', p.id);
+      return json({ error: `Paystack did not start the refund: ${r.message}` }, 502);
+    }
 
     const note = `${full ? 'Refunded' : `Part refund of ₦${amount}`} on Paystack: ${reason}`;
-    await admin.from('payments').update(full ? { refunded_at: new Date().toISOString(), refunded_amount: p.refunded_amount + amount, refund_note: reason }
-      : { amount: p.amount - amount, refunded_amount: p.refunded_amount + amount, refund_note: reason }).eq('id', p.id);
     await admin.from('audit_log').insert({ school_id: p.school_id, actor: u.user.id, action: 'payment:refund', detail: { payment_id: p.id, amount, full, reason } });
     if (full) {
       const rev = await caller.rpc('reverse_payment', { pid: p.id, p_reason: note });

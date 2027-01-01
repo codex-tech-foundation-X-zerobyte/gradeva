@@ -20,7 +20,7 @@ export function ImportPupils({ school }: { school: Pick<SchoolRow, 'id'> }) {
 
   useEffect(() => {
     supabase.from('classes').select('id,name').eq('school_id', school.id).then(({ data }) => setClasses(data ?? []));
-    fetchAll((a, b) => supabase.from('students').select('admission_no').eq('school_id', school.id).order('id').range(a, b)).then((data) => setExisting(data.map((r: { admission_no: string }) => r.admission_no)));
+    fetchAll((a, b) => supabase.from('students').select('admission_no').eq('school_id', school.id).order('id').range(a, b)).then((data) => setExisting(data.map((r: { admission_no: string }) => r.admission_no))).catch(() => setError('Could not load the existing admission numbers, so duplicates cannot be checked. Check your connection and reload before importing.'));
   }, [school.id, imported]);
 
   const headers = firstRowCells(text);

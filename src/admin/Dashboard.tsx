@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useSchools } from './hooks';
-import { daysLeft, summarise, type AdminSchool } from './logic';
+import { actionLabel, daysLeft, summarise, type AdminSchool } from './logic';
 
 /** Counts up from 0 to n. Jumps straight to n when the person prefers reduced motion. */
 function useCount(n: number) {
@@ -90,7 +90,7 @@ export function Dashboard() {
         <p>{s.waiting > 0 ? `${s.waiting} school${s.waiting === 1 ? ' is' : 's are'} waiting for your approval.` : 'No schools are waiting for approval.'}</p></section>
       <div className="kpis">
         <Kpi label="Active schools" n={s.active} icon="school" /><Kpi label="Trials running" n={s.trials} icon="clock" />
-        <Kpi label="Waiting for approval" n={s.waiting} icon="wait" /><Kpi label="Trials ended" n={s.ended} icon="stop" /><Kpi label="Pupils" n={s.students} icon="users" />
+        <Kpi label="Waiting approval" n={s.waiting} icon="wait" /><Kpi label="Trials ended" n={s.ended} icon="stop" /><Kpi label="Pupils" n={s.students} icon="users" />
       </div>
       <div className="two-col">
         <div className="card"><h3>New schools per month</h3><BarChart data={monthlyCounts(list)} /></div>
@@ -104,7 +104,7 @@ export function Dashboard() {
           {ended.map((x) => <p key={x.id}><span className="dot bad" />{x.name}: trial ended</p>)}</div>
         <div className="card"><h3>Recent activity</h3>
           {activity.length === 0 && <p className="muted">Nothing recorded yet.</p>}
-          {activity.map((a) => <p key={a.id} className="small"><strong>{a.action}</strong> · {a.school_id ? name.get(a.school_id) ?? '' : 'Platform'} · {new Date(a.created_at).toLocaleDateString('en-GB')}</p>)}</div>
+          {activity.map((a) => <p key={a.id} className="small"><strong>{actionLabel(a.action)}</strong> · {a.school_id ? name.get(a.school_id) ?? '' : 'Platform'} · {new Date(a.created_at).toLocaleDateString('en-GB')}</p>)}</div>
       </div>
     </div>
   );

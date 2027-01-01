@@ -63,3 +63,22 @@ export function summarise(list: AdminSchool[], now: Date = new Date()) {
     students: list.reduce((n, s) => n + Number(s.student_count), 0),
   };
 }
+
+/** Audit codes ('school:approved', 'members:INSERT') in plain words for the dashboard and audit log. */
+export function actionLabel(action: string): string {
+  const [area, verb = ''] = action.split(':');
+  const areas: Record<string, string> = {
+    school: 'School', scores: 'Scores', results: 'Results', students: 'Pupils', applications: 'Admissions',
+    leave: 'Staff leave', members: 'Staff', fee_adjustments: 'Fee adjustment', payments: 'Payment',
+    parents: 'Parent', classes: 'Class', subjects: 'Subject',
+  };
+  const verbs: Record<string, string> = {
+    approved: 'approved', suspended: 'suspended', activated: 'activated', trial_extended: 'trial extended',
+    paid: 'paid', released: 'released', withdrawn: 'withdrawn', graduate: 'graduated', promote: 'promoted',
+    reinstate: 'reinstated', admit: 'admitted', approve: 'approved', decline: 'declined',
+    INSERT: 'added', UPDATE: 'changed', DELETE: 'removed',
+  };
+  const a = areas[area] ?? area.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  const v = verbs[verb] ?? verb.replace(/_/g, ' ').toLowerCase();
+  return v ? `${a} ${v}` : a;
+}

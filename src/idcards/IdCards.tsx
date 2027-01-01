@@ -58,7 +58,7 @@ export function IdCards() {
     if (!withQr || !school) return;
     let live = true;
     Promise.all(shown.filter((c) => !qrs[c.id]).map(async (c) => [c.id, await qrImage(qrPayload(school.slug, c.admissionNo))] as const))
-      .then((pairs) => { if (live && pairs.length) setQrs((q) => ({ ...q, ...Object.fromEntries(pairs) })); });
+      .then((pairs) => { if (live && pairs.length) setQrs((q) => ({ ...q, ...Object.fromEntries(pairs) })); }).catch(() => { /* cards still print without the QR code */ });
     return () => { live = false; };
   }, [withQr, shown, school, qrs]);
 

@@ -37,7 +37,8 @@
   .kpis > .card p:first-child { font-size: .875rem; font-weight: 600; color: var(--ink-3); margin: 0; }
   .kpi { font: 700 clamp(1.7rem, 1.3rem + 1.2vw, 2.15rem)/1.1 var(--font-display); letter-spacing: -.02em; margin: 8px 0 6px; font-variant-numeric: tabular-nums; color: var(--ink); }
   .kpis > .card .small { margin: 0; }
-  .kpi-card { display: flex; gap: 14px; align-items: center; }
+  .kpi-card { display: flex; gap: 14px; align-items: center; height: 100%; }
+  .kpi-card .muted.small { white-space: nowrap; }
   .kpi-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); background: var(--primary-soft); color: var(--primary-ink); flex: none; }
 
   /* ---------- Tables ---------- */
@@ -145,7 +146,7 @@ td.row.jc-end > *:last-child { margin-right: 0; }
   .card { padding: 22px 24px; }
   .kpis { gap: 14px; background: none; border: 0; overflow: visible; }
   .kpis > .card { border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 20px 22px; }
-  .btn.primary:disabled { opacity: .62; }
+  .btn.primary:disabled { opacity: 1; background: color-mix(in oklab, var(--primary) 42%, var(--panel)); border-color: transparent; color: var(--ink-2); }
   @media (max-width: 640px) {
     .card { padding: 18px; }
     .kpis { gap: 12px; }

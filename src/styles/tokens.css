@@ -56,10 +56,10 @@
     --ink-2: #BDC6DC;
     --ink-3: #94A0BF;
 
-    --primary: var(--school-action-dark, color-mix(in oklab, #1553E8 72%, #fff));
+    --primary: var(--school-action-dark, color-mix(in oklab, #1553E8 84%, #fff));
     --on-primary: #071033;
     --primary-ink: color-mix(in oklab, var(--school-brand, #1553E8) 38%, #fff);
-    --primary-soft: color-mix(in oklab, var(--primary) 14%, var(--panel));
+    --primary-soft: color-mix(in oklab, var(--primary) 24%, var(--panel));
     --primary-line: color-mix(in oklab, var(--primary) 34%, var(--panel));
 
     --ok: #4CD08A;   --ok-soft: #12301F;

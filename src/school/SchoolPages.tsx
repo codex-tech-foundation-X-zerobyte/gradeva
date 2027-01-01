@@ -8,6 +8,7 @@ import { CredentialTable, type Cred } from '../people/Credentials';
 import { useFeeData } from '../fees/useFeeData';
 import { totals } from '../fees/logic';
 import { formatNaira } from '../lib/format';
+import { actionLabel } from '../admin/logic';
 import { loadClasses as loadClassList, loadStudents } from '../people/api';
 import type { SchoolRow } from '../setup/shared';
 import { Branding, ClassesAndTerms } from '../setup/StepsA';
@@ -67,7 +68,7 @@ export function OwnerOverview() {
           {[...bySection.entries()].map(([k, v]) => { const pct = v.due ? Math.round((v.paid / v.due) * 100) : 0; return (
             <div key={k} className="bar-row"><span>{k}</span><div className="bar" role="img" aria-label={`${k}: ${pct}% collected`}><i style={{ width: `${pct}%` }} /></div><b>{pct}%</b></div>); })}</div>
         <div className="card"><h3>Recent activity</h3>{extra.activity.length === 0 && <p className="muted">Nothing recorded yet.</p>}
-          {extra.activity.map((a) => <p key={a.id} className="small"><strong>{a.action}</strong> · {new Date(a.created_at).toLocaleDateString('en-GB')}</p>)}</div>
+          {extra.activity.map((a) => <p key={a.id} className="small"><strong>{actionLabel(a.action)}</strong> · {new Date(a.created_at).toLocaleDateString('en-GB')}</p>)}</div>
       </div>
     </div>
   );
@@ -123,7 +124,7 @@ export function SchoolAuditLog() {
   useEffect(() => { if (school) supabase.from('audit_log').select('id,created_at,action').eq('school_id', school.id).order('created_at', { ascending: false }).limit(100).then(({ data }) => setRows(data ?? [])); }, [school]);
   if (!rows) return <p>Loading...</p>;
   return <div className="card"><table className="table"><thead><tr><th>When</th><th>What happened</th></tr></thead><tbody>
-    {rows.map((r) => <tr key={r.id}><td>{new Date(r.created_at).toLocaleString('en-GB')}</td><td>{r.action}</td></tr>)}{rows.length === 0 && <tr><td colSpan={2}>Nothing recorded yet.</td></tr>}</tbody></table></div>;
+    {rows.map((r) => <tr key={r.id}><td>{new Date(r.created_at).toLocaleString('en-GB')}</td><td>{actionLabel(r.action)}</td></tr>)}{rows.length === 0 && <tr><td colSpan={2}>Nothing recorded yet.</td></tr>}</tbody></table></div>;
 }
 
 export function PaymentSettings() {
@@ -188,9 +189,10 @@ export function MyClasses() {
   const { school } = useSchool();
   const { session } = useAuth();
   const [rows, setRows] = useState<{ name: string; subject: string | null; pupils: number }[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
     if (!school || !session) return;
-    (async () => {
+    (async () => { try {
       const [a, c, s] = await Promise.all([
         supabase.from('teacher_assignments').select('class_id,subject').eq('school_id', school.id).eq('user_id', session.user.id),
         loadClassList(school.id), fetchAll((p, q) => supabase.from('students').select('class_id').eq('school_id', school.id).order('id').range(p, q)),
@@ -198,9 +200,10 @@ export function MyClasses() {
       const cn = new Map(c.map((x) => [x.id, x.name]));
       const count = new Map<string, number>(); s.forEach((x: { class_id: string | null }) => { if (x.class_id) count.set(x.class_id, (count.get(x.class_id) ?? 0) + 1); });
       setRows(((a.data ?? []) as Assign[]).map((x) => ({ name: cn.get(x.class_id) ?? '', subject: x.subject, pupils: count.get(x.class_id) ?? 0 })));
+      } catch { setLoadError('Could not load your classes. Check your connection and try again.'); }
     })();
   }, [school, session]);
-  if (!rows) return <p>Loading...</p>;
+  if (!rows) return loadError ? <p role="alert" className="error">{loadError}</p> : <p>Loading...</p>;
   if (rows.length === 0) return <div className="card"><p>You have not been given a class yet. Ask the proprietor or registrar.</p></div>;
   return <div className="kpis">{rows.map((r, i) => <div className="card" key={i}><h3>{r.name}</h3><p className="muted">{r.subject ?? 'Class teacher'}</p><p>{r.pupils} pupils</p></div>)}</div>;
 }

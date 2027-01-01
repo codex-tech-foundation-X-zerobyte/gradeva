@@ -33,7 +33,8 @@ function ClearProofs({ schoolId, onDone }: { schoolId: string; onDone: () => voi
   useEffect(() => {
     if (!before) { setRows(null); return; }
     fetchAll((a, b) => supabase.from('payments').select('id,proof_path').eq('school_id', schoolId).eq('status', 'confirmed').not('proof_path', 'is', null).lt('created_at', `${before}T00:00:00`).order('id').range(a, b)).then((data) =>
-      setRows((data as { id: string; proof_path: string | null }[]).filter((r): r is ProofRow => Boolean(r.proof_path))));
+      setRows((data as { id: string; proof_path: string | null }[]).filter((r): r is ProofRow => Boolean(r.proof_path))))
+      .catch(() => { setRows(null); setError('Could not load the old proofs. Check your connection and try again.'); });
   }, [before, schoolId]);
 
   async function clear() {

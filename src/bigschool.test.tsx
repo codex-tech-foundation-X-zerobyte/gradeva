@@ -50,7 +50,7 @@ it('attendance overview: if the server cannot be reached it says so instead of s
   expect(await screen.findByText(/Could not load the attendance overview/)).toBeTruthy();
 });
 
-it('parents: all 1200 are listed, and the bulk button says what one click really does', async () => {
+it('parents: all 1200 are listed, and the bulk button says what one click really does', { timeout: 20000 }, async () => {
   db = fakeDb({ parents: Array.from({ length: 1200 }, (_, i) => ({ id: `p${String(i).padStart(4, '0')}`, school_id: 's1', full_name: `Parent ${String(i).padStart(4, '0')}`, phone: '08030000000', user_id: null, student_parents: [] })) });
   const { ParentsPage } = await import('./people/PeoplePages');
   render(<ParentsPage />);

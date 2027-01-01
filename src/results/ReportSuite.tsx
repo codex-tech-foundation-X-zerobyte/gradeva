@@ -19,13 +19,15 @@ export function Behaviour() {
     setTerm(t); setClasses(all.filter((c) => asg.some((a) => a.class_id === c.id)));
   })(); }, [school, session]);
   useEffect(() => { if (!classId || !term) return; (async () => {
-    const p = await loadPupils(school!.id, classId); setPupils(p);
+    let p; try { p = await loadPupils(school!.id, classId); } catch { setErr('Could not load the pupils. Check your connection and try again.'); return; }
+    setPupils(p);
     const { data } = await supabase.from('report_ratings').select('student_id,item,rating').eq('session', term.session).eq('term', term.term).in('student_id', p.map((x) => x.id));
     const m: Record<string, Record<string, number>> = {};
     for (const x of (data ?? []) as { student_id: string; item: string; rating: number }[]) (m[x.student_id] ??= {})[x.item] = x.rating;
     setR(m); setMsg(null);
   })(); }, [school, classId, term]);
-  if (!classes || !term) return <p>Loading...</p>;
+  if (!classes) return <p>Loading...</p>;
+  if (!term) return <div className="card"><p>The school has not set the current session and term yet.</p></div>;
   if (classes.length === 0) return <div className="card"><p>You have no classes yet. Ask the school to assign you to a class.</p></div>;
   async function save() {
     setErr(null); setMsg(null);
@@ -67,8 +69,10 @@ export function Promotion() {
   const [msg, setMsg] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null);
   useEffect(() => { (async () => { const [t, c] = await Promise.all([loadTerm(school!.id), loadClasses(school!.id)]); setTerm(t); setClasses(c); })(); }, [school]);
   useEffect(() => { if (!from || !term) return; (async () => {
-    const [p, s] = await Promise.all([loadPupils(school!.id, from), loadScores(school!.id, term, from)]);
-    setPupils(p); setScores(s.filter((x) => x.status === 'approved')); setMsg(null);
+    try {
+      const [p, s] = await Promise.all([loadPupils(school!.id, from), loadScores(school!.id, term, from)]);
+      setPupils(p); setScores(s.filter((x) => x.status === 'approved')); setMsg(null); setErr(null);
+    } catch { setErr('Could not load the class. Check your connection and try again.'); }
   })(); }, [school, from, term]);
   const rule = useMemo(() => ({ passMark: Number(pass) || 0, mustPass: core ? ['English', 'Maths'] : [] }), [pass, core]);
   const rows = useMemo(() => pupils.map((p) => {
@@ -76,7 +80,8 @@ export function Promotion() {
     return { p, ...decidePromotion(rule, mine) };
   }), [pupils, scores, rule]);
   useEffect(() => { setPicked(new Set(rows.filter((x) => x.decision === 'promote').map((x) => x.p.id))); }, [rows]);
-  if (!classes || !term) return <p>Loading...</p>;
+  if (!classes) return <p>Loading...</p>;
+  if (!term) return <div className="card"><p>The school has not set the current session and term yet.</p></div>;
   const next = classes.find((_, i) => classes[i - 1]?.id === from);
   async function run() {
     setErr(null); setMsg(null);

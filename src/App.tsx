@@ -1,9 +1,9 @@
-import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext';
 import { useSchool } from './auth/SchoolContext';
 import { isConfigured } from './lib/supabase';
-import { NotFound, SetupNotice } from './pages/Misc';
+import { LoadingScreen, NotFound, SetupNotice } from './pages/Misc';
 
 const FindSchool = lazy(() => import('./pages/FindSchool').then((m) => ({ default: m.FindSchool })));
 const Landing = lazy(() => import('./pages/Landing').then((m) => ({ default: m.Landing })));
@@ -21,16 +21,18 @@ const SupportPage = lazy(() => import('./pages/PublicPages').then((m) => ({ defa
 
 
 export function App() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => { if (!hash) window.scrollTo(0, 0); if (/^\/(admin|staff|parent|student)(\/|$)/.test(pathname)) document.title = 'Gradeva'; }, [pathname, hash]); // a new page starts at its heading, not where the last page was scrolled to
   const { slug, loading, notFound, unreachable } = useSchool();
   const { loading: authLoading } = useAuth();
 
   if (!isConfigured) return <SetupNotice />;
-  if (loading || authLoading) return <p className="center">Loading...</p>;
+  if (loading || authLoading) return <LoadingScreen />;
   if (slug && notFound) return <NotFound message="We could not find that school. Please check the link." />;
   if (slug && unreachable) return <NotFound message="You are offline, and this phone has not opened this school before. Connect once and it will open without a signal after that." />;
 
   return (
-    <Suspense fallback={<p className="center" role="status">Loading...</p>}>
+    <Suspense fallback={<LoadingScreen />}>
     <Routes>
       <Route path="/" element={slug ? <SchoolHome /> : <Landing />} />
       <Route path="/features" element={slug ? <SchoolHome /> : <FeaturesPage />} />

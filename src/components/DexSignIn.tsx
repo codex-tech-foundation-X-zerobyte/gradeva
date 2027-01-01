@@ -17,22 +17,13 @@ export function DexSignInButton({ returnPath }: { returnPath: string }) {
     }
   }
   return (
-    <div style={{ marginTop: 18 }}>
-      <p className="muted small" style={{ textAlign: 'center', margin: '0 0 10px' }}>or</p>
-      <button
-        type="button"
-        onClick={onClick}
-        disabled={busy}
-        style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-          width: '100%', minHeight: 48, borderRadius: 10, border: '1px solid #000',
-          background: '#000', color: '#fff', fontSize: '1rem', fontWeight: 600, cursor: 'pointer',
-        }}
-      >
-        <span aria-hidden="true" style={{ fontWeight: 800, fontSize: '1.15rem', lineHeight: 1 }}>D</span>
+    <div className="dex-wrap">
+      <p className="dex-divider" aria-hidden="true">or</p>
+      <button type="button" className="dex-button" onClick={onClick} disabled={busy}>
+        <span aria-hidden="true" className="dex-mark">D</span>
         {busy ? 'Connecting to Dex…' : 'Sign in with Dex'}
       </button>
-      {busy && <p className="muted small" style={{ textAlign: 'center' }}>Connecting to Dex — this can take a moment.</p>}
+      {busy && <p className="muted small ta-center">Connecting to Dex — this can take a moment.</p>}
       {error && <p role="alert" className="error">{error}</p>}
     </div>
   );
@@ -49,7 +40,7 @@ export function DexCallbackPage() {
     finishDexSignIn().then((result) => {
       if (result.ok) navigate(result.returnPath, { replace: true });
       else setError(result.message);
-    });
+    }).catch(() => setError('Dex sign-in could not finish. Please try again or use the log in form.'));
   }, [navigate]);
   if (!error) return <p className="center" role="status">Finishing Dex sign-in…</p>;
   return (

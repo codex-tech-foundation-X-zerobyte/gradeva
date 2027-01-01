@@ -9,21 +9,24 @@ import { groupStatus, STATUS_LABEL } from './logic';
 function useResults() {
   const { school } = useSchool();
   const [d, setD] = useState<{ term: TermInfo | null; classes: ClassLite[]; pupils: Pupil[]; scores: ScoreRow[] } | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const reload = useCallback(async () => {
-    const term = await loadTerm(school!.id);
-    const [classes, pupils, scores] = await Promise.all([loadClasses(school!.id), loadPupils(school!.id), term ? loadScores(school!.id, term) : Promise.resolve([])]);
-    setD({ term, classes, pupils, scores });
+    try {
+      const term = await loadTerm(school!.id);
+      const [classes, pupils, scores] = await Promise.all([loadClasses(school!.id), loadPupils(school!.id), term ? loadScores(school!.id, term) : Promise.resolve([])]);
+      setD({ term, classes, pupils, scores }); setLoadError(null);
+    } catch { setLoadError('Could not load the results. Check your connection and try again.'); }
   }, [school]);
   useEffect(() => { reload(); }, [reload]);
-  return { d, reload };
+  return { d, reload, loadError };
 }
 
 export function Approvals() {
-  const { d, reload } = useResults();
+  const { d, reload, loadError } = useResults();
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fix, setFix] = useState<{ id: string; ca: string; exam: string; reason: string } | null>(null);
-  if (!d) return <p>Loading...</p>;
+  if (!d) return loadError ? <p role="alert" className="error">{loadError}</p> : <p>Loading...</p>;
   if (!d.term) return <div className="card"><p>The school has not set the current session and term yet.</p></div>;
   const { term } = d;
   const fixRow = fix ? d.scores.find((r) => r.id === fix.id) : null;
@@ -83,11 +86,11 @@ export function Approvals() {
 
 export function ReleasePanel() {
   const { school } = useSchool();
-  const { d, reload } = useResults();
+  const { d, reload, loadError } = useResults();
   const [hold, setHold] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { if (d?.term) setHold(d.term.hold); }, [d]);
-  if (!d) return <p>Loading...</p>;
+  if (!d) return loadError ? <p role="alert" className="error">{loadError}</p> : <p>Loading...</p>;
   if (!d.term) return <div className="card"><p>The school has not set the current session and term yet.</p></div>;
   const { term } = d;
 

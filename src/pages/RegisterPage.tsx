@@ -11,7 +11,7 @@ import { explainAuthError, isAlreadyRegistered } from '../lib/registerErrors';
 const SLUG_OK = /^[a-z0-9][a-z0-9-]{2,29}$/;
 
 export function RegisterPage() {
-  const [f, setF] = useState({ school: '', slug: '', type: 'nursery_primary', state: 'Enugu', owner: '', email: '', password: '' });
+  const [f, setF] = useState({ school: '', slug: '', type: 'nursery_primary', state: '', owner: '', email: '', password: '' });
   const [slugState, setSlugState] = useState<'idle' | 'checking' | 'ok' | 'taken'>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const [link, setLink] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export function RegisterPage() {
     {link && <p>Your school link (staff log in here):<br /><strong>{link}</strong></p>}
     <Link className="btn primary" to="/">Back to home</Link></></AuthShell>;
 
-  const ready = f.school && f.owner && f.email && !passwordProblem(f.password) && slugState === 'ok' && agree;
+  const ready = f.school && f.state.trim() && f.owner && f.email && !passwordProblem(f.password) && slugState === 'ok' && agree;
   return (
     <AuthShell title="Create your school's account" subtitle="Takes about 3 minutes. Your 30-day free trial starts when setup is complete.">
       <form onSubmit={submit} noValidate>
@@ -75,7 +75,7 @@ export function RegisterPage() {
           <option value="nursery_primary">Nursery and primary</option><option value="secondary">Secondary</option><option value="all">Nursery, primary and secondary</option>
         </select>
         <label htmlFor="state">State</label>
-        <input id="state" value={f.state} onChange={set('state')} required />
+        <input id="state" value={f.state} onChange={set('state')} placeholder="For example Enugu" required />
         <label htmlFor="owner">Owner's full name</label>
         <input id="owner" value={f.owner} onChange={set('owner')} required />
         <label htmlFor="email">Email</label>
@@ -84,7 +84,7 @@ export function RegisterPage() {
         <input id="password" type="password" autoComplete="new-password" value={f.password} onChange={set('password')} required />
         {f.password && passwordProblem(f.password) && <p className="small muted">{passwordProblem(f.password)}</p>}
         {error && <p role="alert" className="error">{error}</p>}
-        <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> I agree to the <Link to="/legal/terms-of-service" target="_blank">Terms of Service</Link>, <Link to="/legal/privacy-policy" target="_blank">Privacy Policy</Link> and <Link to="/legal/billing-and-refunds" target="_blank">Billing and refunds</Link>.</label>
+        <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>I agree to the <Link to="/legal/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</Link>, <Link to="/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link> and <Link to="/legal/billing-and-refunds" target="_blank" rel="noopener noreferrer">Billing and refunds</Link>.</span></label>
         <Captcha onToken={setCaptcha} resetKey={captchaKey} />
         <button className="btn primary" disabled={!ready || busy}>{busy ? 'Creating...' : 'Create account and continue'}</button>
       </form>

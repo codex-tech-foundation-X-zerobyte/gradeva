@@ -39,6 +39,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     Promise.race([supabase.auth.getSession(), patience]).then((res) => {
       setSession((prev) => { const next = res?.data.session ?? (storageKey ? readStoredSession(storageKey) : null); return sameSession(prev, next) ? prev : next; });
       setLoading(false);
+    }).catch(() => { // a failed session read must not leave the app on Loading forever
+      setSession((prev) => { const next = storageKey ? readStoredSession(storageKey) : null; return sameSession(prev, next) ? prev : next; });
+      setLoading(false);
     });
     // The SDK repeats the session on every tab focus and token refresh. Keep the same object when nothing changed, or every screen restarts.
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
@@ -79,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (down) { if (!known) setWorkspaces([]); } // no signal: keep what this phone knew the last time it was online
       else { saveWorkspaces(uid, schoolId, found); if (!sameWorkspaces(known, found)) setWorkspaces(found); }
       setReady(true);
-    })();
+    })().catch(() => { if (!cancelled) setReady(true); });
     return () => { cancelled = true; };
   }, [uid, schoolId]);
 

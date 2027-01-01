@@ -1,11 +1,11 @@
 @layer site {
   /* ---------- Landing ---------- */
   .landing { background: var(--paper); }
-  .l-wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
+  .l-wrap { width: 100%; max-width: 1320px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 40px); }
   .l-nav { position: sticky; top: 0; z-index: 30; background: color-mix(in oklab, var(--paper) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--rule); }
   .l-nav .l-wrap { display: flex; align-items: center; gap: 12px; height: 68px; }
   .wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 750 1.35rem var(--font-display); letter-spacing: -.02em; }
-  .wordmark img { height: 34px; width: auto; }
+  .wordmark img { height: 34px; width: auto; background: #fff; border-radius: 8px; padding: 2px; }
   .wordmark b { color: var(--primary-ink); font-weight: inherit; }
   .l-nav nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
   .l-nav nav a:not(.btn) { padding: 8px 12px; border-radius: var(--r-md); color: var(--ink-2); font-weight: 600; font-size: .9375rem; text-decoration: none; }
@@ -28,7 +28,7 @@
   @media (min-width: 981px) {
     /* The ruled page: lines every 28px, a margin line on the left, text sitting on the rules */
     .l-hero { background-color: var(--panel); background-image: linear-gradient(var(--ruled-line) 1px, transparent 1px); background-size: 100% 28px; background-position: 0 27px; }
-    .l-hero::before { content: ''; position: absolute; top: 0; bottom: 0; left: max(28px, calc((100vw - 1180px) / 2 - 22px)); width: 1px; background: var(--margin-line); }
+    .l-hero::before { content: ''; position: absolute; top: 0; bottom: 0; left: max(28px, calc((100vw - 1320px) / 2 - 22px)); width: 1px; background: var(--margin-line); }
     .l-hero .lede { line-height: 28px; font-size: 1.0625rem; }
   }
   @media (max-width: 980px) { .l-hero .l-wrap { grid-template-columns: 1fr; } }
@@ -48,11 +48,11 @@
     .l-sec { padding-block: 40px; }
     .l-page-head { padding-block: 32px; }
     .l-foot .l-wrap { flex-direction: column; gap: 10px; }
-    .legal { padding: 26px 18px 56px; }
   }
 
-  .l-sec { padding-block: clamp(40px, 5vw, 64px); }
-  .l-page-head { padding-block: clamp(36px, 5vw, 60px); border-bottom: 1px solid var(--rule); }
+  .l-sec { padding-block: clamp(34px, 4.5vw, 56px); }
+  .l-sec h2:not(:first-child) { margin-top: 36px; }
+  .l-page-head { padding-block: clamp(28px, 4vw, 44px); border-bottom: 1px solid var(--rule); }
   .l-page-head h1 { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem); letter-spacing: -.025em; margin: 0 0 10px; }
   .l-page-head .sub { margin-bottom: 0; }
   .l-plans-note { margin-top: 18px; }
@@ -81,7 +81,7 @@
   .l-steps h3 { margin-bottom: 4px; }
   .l-steps p { color: var(--ink-2); }
 
-  .l-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; border: 1px solid var(--rule-2); border-radius: var(--r-lg); overflow: hidden; background: var(--panel); }
+  .l-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; border: 1px solid var(--rule-2); border-radius: var(--r-lg); overflow: hidden; background: var(--panel); }
   .l-roles article { padding: 18px 22px; box-shadow: inset -1px -1px 0 var(--rule); }
   .l-roles h3 { margin: 0 0 2px; }
   .l-roles p { margin: 0; color: var(--ink-3); font-size: .9375rem; }
@@ -113,6 +113,9 @@
   .auth-side::before { content: ''; position: absolute; top: 0; bottom: 0; left: clamp(20px, 3.4vw, 44px); width: 1px; background: var(--margin-line); }
   .auth-side h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3rem); line-height: 1.06; letter-spacing: -.03em; font-weight: 750; max-width: 11em; margin: 0 0 14px; }
   .auth-side p { color: var(--ink-2); font-size: 1.0625rem; line-height: 28px; max-width: 24em; }
+  .auth-points { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; max-width: 26em; }
+  .auth-points li { position: relative; padding-left: 26px; color: var(--ink-2); line-height: 1.45; }
+  .auth-points li::before { content: ''; position: absolute; left: 0; top: .5em; width: 14px; height: 3px; border-radius: 2px; background: var(--marker); }
   .auth-side .wordmark, .auth-side .school-tile { position: relative; }
   .auth-brand { display: flex; align-items: center; gap: 12px; font: 650 1.05rem var(--font-display); }
   .auth-brand .school-tile { width: 48px; height: 48px; }
@@ -144,54 +147,34 @@
 
   /* ---------- Legal and plain pages ---------- */
   .legal { max-width: 760px; margin: 0 auto; padding: 36px 20px 80px; }
+  @media (max-width: 640px) { .legal { padding: 26px 18px 56px; } }
   .legal h1 { margin-bottom: 8px; }
   .legal h2 { font-size: 1.2rem; margin: 28px 0 8px; }
   .legal p, .legal li { color: var(--ink-2); line-height: 1.7; }
   .legal ul, .legal ol { padding-left: 1.3em; margin: 0 0 1em; }
   .legal .notice { margin: 14px 0 22px; }
+  .not-found img, .loading-screen img { background: #fff; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .not-found h1 { margin-bottom: 8px; }
+  .loading-screen p { color: var(--ink-3); font-weight: 600; }
   .l-find { display: grid; gap: 14px; max-width: 520px; margin: 0 auto; padding: clamp(28px, 8vw, 80px) 20px; }
 }
 
-/* Sign in with Dex (additional sign-in beside email/password) */
-.dex-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 14px 0 10px;
-  color: var(--muted, #6b7280);
-  font-size: 13px;
-}
-.dex-divider::before,
-.dex-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line, #e5e7eb);
-}
-.dex-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 48px;
-  border: 1px solid #111;
-  background: #111;
-  color: #fff;
-  font-weight: 600;
-}
-.dex-button:disabled { opacity: 0.65; }
-.dex-button .dex-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: #fff;
-  color: #111;
-  font-weight: 800;
-  line-height: 1;
+/* Sign in with Dex (additional sign-in beside email/password). Black on light, white on dark: Dex is black-and-white. */
+@layer site {
+  .dex-wrap { margin-top: 18px; }
+  .dex-divider { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; color: var(--ink-3); font-size: .8125rem; }
+  .dex-divider::before, .dex-divider::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+  .dex-button {
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px;
+    border: 1px solid var(--ink); border-radius: var(--r-md); background: var(--ink); color: var(--paper);
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+  }
+  .dex-button:hover:not(:disabled) { background: color-mix(in oklab, var(--ink) 88%, var(--paper)); }
+  .dex-button:disabled { opacity: .65; cursor: wait; }
+  .dex-button .dex-mark {
+    display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+    border-radius: 7px; background: var(--paper); color: var(--ink); font-weight: 800; line-height: 1;
+  }
 }
 
 @layer site {

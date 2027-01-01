@@ -16,12 +16,16 @@ type Cls = { id: string; name: string; section: string };
 function useStudentData(schoolId: string) {
   const [students, setStudents] = useState<StudentRowData[] | null>(null);
   const [classes, setClasses] = useState<Cls[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const reload = useCallback(async () => {
-    setStudents(await loadStudents(schoolId));
-    setClasses(await loadClasses(schoolId));
+    try {
+      setStudents(await loadStudents(schoolId));
+      setClasses(await loadClasses(schoolId));
+      setLoadError(null);
+    } catch { setLoadError('Could not load the pupils. Check your connection and try again.'); }
   }, [schoolId]);
   useEffect(() => { reload(); }, [reload]);
-  return { students, classes, reload };
+  return { students, classes, reload, loadError };
 }
 
 async function linkParent(schoolId: string, studentId: string, name: string, phone: string): Promise<string | null> {
@@ -127,12 +131,12 @@ function StudentProfile({ s, classes, schoolId, onBack, onChanged }: { s: Studen
 
 export function StudentsPage() {
   const { school } = useSchool();
-  const { students, classes, reload } = useStudentData(school!.id);
+  const { students, classes, reload, loadError } = useStudentData(school!.id);
   const [q, setQ] = useState('');
   const [cls, setCls] = useState('');
   const [status, setStatus] = useState('active');
   const [open, setOpen] = useState<string | null>(null);
-  if (!students) return <p>Loading...</p>;
+  if (!students) return loadError ? <p role="alert" className="error">{loadError}</p> : <p>Loading...</p>;
   const current = students.find((s) => s.id === open);
   if (current) return <StudentProfile s={current} classes={classes} schoolId={school!.id} onBack={() => setOpen(null)} onChanged={reload} />;
   const shown = filterStudents(students, q, cls, status);
@@ -169,7 +173,9 @@ export function AddStudentPage() {
     const problem = validateNewStudent(f);
     if (problem) { setError(problem); return; }
     setBusy(true); setError(null);
-    const ex = await fetchAll((a, b) => supabase.from('students').select('admission_no').eq('school_id', school!.id).order('id').range(a, b));
+    let ex: { admission_no: string }[];
+    try { ex = await fetchAll((a, b) => supabase.from('students').select('admission_no').eq('school_id', school!.id).order('id').range(a, b)); }
+    catch { setError('Could not check the admission numbers. Check your connection and try again.'); setBusy(false); return; }
     const adm = f.admission.trim() || nextAdmissionNo(ex.map((r: { admission_no: string }) => r.admission_no), new Date().getFullYear());
     const st = await supabase.from('students').insert({ school_id: school!.id, full_name: f.name.trim(), class_id: f.classId, admission_no: adm }).select('id').single();
     if (st.error || !st.data) { setError('Could not save. That admission number may already be used.'); setBusy(false); return; }
@@ -206,11 +212,13 @@ export function ParentsPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
-    const data = await fetchAll((a, b) => supabase.from('parents').select('id,full_name,phone,user_id,student_parents(students(full_name,classes(name)))').eq('school_id', school!.id).order('full_name').order('id').range(a, b));
-    setRows(data as unknown as ParentRow[]);
+    try {
+      const data = await fetchAll((a, b) => supabase.from('parents').select('id,full_name,phone,user_id,student_parents(students(full_name,classes(name)))').eq('school_id', school!.id).order('full_name').order('id').range(a, b));
+      setRows(data as unknown as ParentRow[]); setError(null);
+    } catch { setError('Could not load the parents. Check your connection and try again.'); }
   }, [school]);
   useEffect(() => { load(); }, [load]);
-  if (!rows) return <p>Loading...</p>;
+  if (!rows) return error ? <p role="alert" className="error">{error}</p> : <p>Loading...</p>;
 
   const needle = q.trim().toLowerCase(); const digits = needle.replace(/\D/g, '');
   const shown = rows.filter((p) => !needle || p.full_name.toLowerCase().includes(needle) || (digits.length >= 4 && p.phone.includes(normalizePhone(digits))));
@@ -251,7 +259,7 @@ type Teacher = { user_id: string; full_name: string | null };
 
 export function ClassesPage() {
   const { school } = useSchool();
-  const { students, classes, reload } = useStudentData(school!.id);
+  const { students, classes, reload, loadError } = useStudentData(school!.id);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [assign, setAssign] = useState<Assignment[]>([]);
   const [nc, setNc] = useState({ name: '', section: 'primary' });
@@ -264,7 +272,7 @@ export function ClassesPage() {
     setTeachers((t.data ?? []) as Teacher[]); setAssign((a.data ?? []) as Assignment[]);
   }, [school]);
   useEffect(() => { loadMore(); }, [loadMore]);
-  if (!students) return <p>Loading...</p>;
+  if (!students) return loadError ? <p role="alert" className="error">{loadError}</p> : <p>Loading...</p>;
 
   const count = (id: string) => students.filter((s) => s.class_id === id).length;
   const tname = (uid: string) => teachers.find((t) => t.user_id === uid)?.full_name ?? 'Teacher';

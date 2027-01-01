@@ -179,9 +179,10 @@ export function Workspace({ app, allowed }: { app: AppKey; allowed: WorkspaceKey
   const key = (wsSeg && allowed.includes(wsSeg as WorkspaceKey) ? wsSeg : allowed[0]) as WorkspaceKey;
   const base = basePath(app, key);
   const items = visibleItems(NAV[key], off);
-  if (section === 'setup') return <Navigate to={`${base}/school-settings?tab=setup`} replace />;
-  if (!section || (app === 'staff' && wsSeg !== key)) return <Navigate to={`${base}/${toPath(items[0])}${window.location.search}`} replace />;
-  const current = items.find((i) => toPath(i) === section) ?? items[0];
+  if (section === 'login') return <Navigate to={`${base}/${toPath(items[0])}${window.location.search}`} replace />;
+  if (section === 'setup') { const q = new URLSearchParams(window.location.search); q.set('tab', 'setup'); return <Navigate to={`${base}/school-settings?${q.toString()}`} replace />; }
+  const current = items.find((i) => toPath(i) === section);
+  if (!section || !current || (app === 'staff' && wsSeg !== key)) return <Navigate to={`${base}/${toPath(items[0])}${window.location.search}`} replace />;
   const crumb = groupOf(key, current);
   const schoolName = school?.name ?? 'Gradeva';
 

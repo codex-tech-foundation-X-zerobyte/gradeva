@@ -121,7 +121,7 @@ export function Announcements() {
 
 export function PlatformSettings() {
   const [days, setDays] = useState('30');
-  const [team, setTeam] = useState<{ user_id: string; email: string; role: string }[]>([]);
+  const [team, setTeam] = useState<{ user_id: string; email: string; role: string }[] | null>(null);
   const [add, setAdd] = useState({ email: '', role: 'support' });
   const [note, setNote] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -146,7 +146,8 @@ export function PlatformSettings() {
       <div className="card"><h3>Free trial</h3><label htmlFor="td">Trial length in days</label><input id="td" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
         <p><button className="btn primary" onClick={saveDays}>Save</button></p><Msg text={note} /></div>
       <div className="card"><h3>Platform team</h3>
-        <table className="table"><tbody>{team.map((m) => <tr key={m.user_id}><td>{m.email}</td><td>{m.role}</td><td><button className="btn" onClick={() => remove(m.user_id)}>Remove</button></td></tr>)}</tbody></table>
+        <div className="team-slot">{team === null ? <p className="muted small">Loading the team...</p> :
+        <table className="table"><tbody>{team.map((m) => <tr key={m.user_id}><td>{m.email}</td><td>{m.role}</td><td><button className="btn" onClick={() => remove(m.user_id)}>Remove</button></td></tr>)}</tbody></table>}</div>
         <form onSubmit={addMember} className="two"><input aria-label="Email" type="email" placeholder="Email" value={add.email} onChange={(e) => setAdd({ ...add, email: e.target.value })} />
           <select aria-label="Role" value={add.role} onChange={(e) => setAdd({ ...add, role: e.target.value })}><option value="support">Support</option><option value="billing">Billing</option></select>
           <button className="btn" disabled={!add.email.trim()}>Add person</button></form></div>

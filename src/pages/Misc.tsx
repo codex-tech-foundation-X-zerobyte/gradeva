@@ -1,28 +1,25 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatNaira, type Plan } from '../admin/logic';
-import { supabase } from '../lib/supabase';
-import { AuthShell } from './Brand';
 
-export function PlatformHome() {
-  const [plans, setPlans] = useState<Plan[]>([]);
-  useEffect(() => { supabase.from('plans').select('*').eq('active', true).order('sort').then(({ data }) => setPlans((data ?? []) as Plan[])); }, []);
+/** Branded full-page loading state, so a slow connection never shows a bare word on an empty page. */
+export function LoadingScreen() {
   return (
-    <AuthShell title="Gradeva" subtitle="School management for small private schools.">
-      <p><Link className="btn primary" to="/register">Register your school</Link></p>
-      {plans.length > 0 && (
-        <div>
-          <h2>Plans</h2>
-          {plans.map((p) => <p key={p.id}><strong>{p.name}</strong>: up to {p.student_limit} pupils, {formatNaira(p.price_term)} a term or {formatNaira(p.price_year)} a year</p>)}
-          <p className="muted small">30 days free. Billed per term or per year.</p>
-        </div>
-      )}
-      <p className="small"><Link to="/admin/login">Platform admin sign in</Link></p>
-    </AuthShell>
+    <div className="center loading-screen" role="status" aria-label="Loading">
+      <img src="/mark.png" alt="" width={44} height={50} />
+      <p>Loading Gradeva...</p>
+    </div>
   );
 }
 
-export const NotFound = ({ message }: { message: string }) => <div className="center"><p>{message}</p></div>;
+export function NotFound({ message }: { message: string }) {
+  return (
+    <div className="center not-found">
+      <img src="/mark.png" alt="" width={52} height={59} />
+      <h1>Gradeva</h1>
+      <p>{message}</p>
+      <p><Link className="btn primary" to="/">Back to home</Link></p>
+    </div>
+  );
+}
 
 export function SetupNotice() {
   return (

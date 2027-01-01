@@ -26,6 +26,7 @@ describe('school registration', () => {
     await u.type(screen.getByLabelText('School name'), 'Test School');
     await u.type(screen.getByLabelText('Your school link'), 'testschool');
     await waitFor(() => expect(screen.getByText('This link is available.')).toBeTruthy());
+    await u.type(screen.getByLabelText('State'), 'Enugu');
     await u.type(screen.getByLabelText("Owner's full name"), 'Ada');
     await u.type(screen.getByLabelText('Email'), 'ada@example.com');
     await u.type(screen.getByLabelText(/^Password/), 'green-school-42');

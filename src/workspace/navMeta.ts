@@ -11,7 +11,7 @@ import type { WorkspaceKey } from '../lib/roles';
 export const ICON: Record<string, LucideIcon> = {
   'Setup': ListChecks, 'Overview': LayoutDashboard, 'Home': House, 'My classes': School, 'Class overview': LayoutGrid, 'Fees overview': Wallet,
   'Finance summary': ChartPie, 'Daily collection': HandCoins, 'Bank reconciliation': Landmark, 'Invoices': ReceiptText, 'Awaiting confirmation': Hourglass,
-  'Record payment': Banknote, 'Debtors': CircleAlert, 'Receipts': Receipt, 'Fee structure': Layers, 'Payment settings': CreditCard, 'Messages': MessageSquare, 'Fees': Wallet,
+  'Record payment': Banknote, 'Debtors': CircleAlert, 'Discounts and carry-forward': HandCoins, 'Instalments': CalendarDays, 'Receipts': Receipt, 'Fee structure': Layers, 'Payment settings': CreditCard, 'Messages': MessageSquare, 'Fees': Wallet,
   'Results': GraduationCap, 'Result approvals': BadgeCheck, 'Enter scores': PenLine, 'Comments': MessageSquareText, 'Report card comments': MessageSquareText, 'Behaviour': Smile,
   'Promotion': TrendingUp, 'Report layout': LayoutTemplate, 'Broadsheet': Table2, 'Print report cards': Printer, 'Exam': FilePen,
   'Attendance': CalendarCheck, 'Timetable': CalendarDays, 'Homework': NotebookText, 'Lesson plans': NotebookPen, 'CBT exams': MonitorCheck, 'Entrance exam': DoorOpen, 'Birthdays': Cake,
@@ -26,7 +26,7 @@ export const iconFor = (label: string): LucideIcon => ICON[label] ?? BookOpen;
 const GROUP: Record<string, string> = {
   'Setup': 'Today', 'Overview': 'Today', 'My classes': 'Today', 'Class overview': 'Today', 'Fees overview': 'Today',
   'Finance summary': 'Money', 'Daily collection': 'Money', 'Bank reconciliation': 'Money', 'Invoices': 'Money', 'Awaiting confirmation': 'Money', 'Record payment': 'Money',
-  'Debtors': 'Money', 'Receipts': 'Money', 'Fee structure': 'Money', 'Payment settings': 'Money', 'Messages': 'Money',
+  'Debtors': 'Money', 'Discounts and carry-forward': 'Money', 'Instalments': 'Money', 'Receipts': 'Money', 'Fee structure': 'Money', 'Payment settings': 'Money', 'Messages': 'Money',
   'Results': 'Results', 'Result approvals': 'Results', 'Enter scores': 'Results', 'Comments': 'Results', 'Report card comments': 'Results', 'Behaviour': 'Results',
   'Promotion': 'Results', 'Report layout': 'Results', 'Broadsheet': 'Results', 'Print report cards': 'Results',
   'Attendance': 'Classroom', 'Timetable': 'Classroom', 'Homework': 'Classroom', 'Lesson plans': 'Classroom', 'CBT exams': 'Classroom', 'Entrance exam': 'Classroom', 'Birthdays': 'Classroom',
