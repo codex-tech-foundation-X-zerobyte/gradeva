@@ -1,7 +1,7 @@
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-import { APPS, buildManifest, schoolFor, type App } from './shared/manifest';
+import { APPS, buildManifest, schoolFor, type App } from './shared/manifest.ts';
 
 /** Serves /api/manifest while developing, the same way the Vercel function does when deployed. */
 function manifestDev(env: Record<string, string>): Plugin {
@@ -12,7 +12,9 @@ function manifestDev(env: Record<string, string>): Plugin {
         const url = new URL(req.url ?? '', 'http://localhost');
         const app = url.searchParams.get('app') as App;
         if (!APPS.includes(app)) { res.statusCode = 400; res.end('Unknown app'); return; }
-        const school = app === 'admin' ? null : await schoolFor(url.searchParams.get('school'), env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY);
+        const slug = app === 'admin' ? null : url.searchParams.get('school');
+        const found = slug ? await schoolFor(slug, env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY) : null;
+        const school = slug ? { name: found?.name ?? 'Gradeva', brand_primary: found?.brand_primary, slug } : null;
         res.setHeader('Content-Type', 'application/manifest+json');
         res.end(JSON.stringify(buildManifest(app, school)));
       });

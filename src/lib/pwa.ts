@@ -17,7 +17,13 @@ export function useAppManifest(app: AppKey, slug: string | null) {
   useEffect(() => {
     let link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
     if (!link) { link = document.createElement('link'); link.rel = 'manifest'; document.head.appendChild(link); }
-    link.href = `/api/manifest?app=${app}${slug ? `&school=${slug}` : ''}`;
+    // Never downgrade a school install to the generic manifest: if this launch has no slug in the
+    // address, fall back to the remembered school, or Chrome's manifest update renames the
+    // installed app from "<School> Staff" to "Gradeva Staff".
+    let remembered: string | null = null;
+    try { remembered = localStorage.getItem('gradeva.school'); } catch { /* storage can be blocked */ }
+    const effective = slug ?? (app === 'admin' ? null : remembered);
+    link.href = `/api/manifest?app=${app}${effective ? `&school=${encodeURIComponent(effective)}` : ''}`;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (meta && app === 'admin') meta.content = '#2F3FA8';
   }, [app, slug]);

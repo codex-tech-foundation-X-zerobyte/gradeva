@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ROOT_DOMAIN, supabase } from '../lib/supabase';
-import { resolveSlug, SCHOOL_APPS } from '../lib/tenant';
+import { isSlug, resolveSlug, SCHOOL_APPS } from '../lib/tenant';
 import { actionColours } from '../lib/brand';
 import { isNetworkError } from '../lib/offline';
 import { readSchoolCopy, saveSchoolCopy } from './schoolCopy';
@@ -18,19 +18,35 @@ export const useSchool = () => useContext(Ctx);
  * Which school are we on? The address decides (sample.yourdomain.com or sample.localhost).
  * Where subdomains are impossible (localhost, vercel.app) a ?school=sample address is used, and only for the
  * staff, parent and student apps (and the public apply and exam pages), so the landing page and the admin never get mixed up with a school.
+ *
+ * The last school used is also remembered durably (localStorage): an installed PWA launches at its
+ * start_url, which may carry no ?school= (older installs), and sessionStorage does not survive the
+ * app being closed — without this memory the installed app forgot its school and showed
+ * "Open your school's link" on every launch. Remembered slug is only a pointer, never auth:
+ * session + RLS still gate every record. An explicit address always wins and updates the memory,
+ * so switching schools switches what the installed app opens.
  */
+const SCHOOL_PATHS = [...(SCHOOL_APPS as string[]), 'apply', 'exam'];
+export function pickSlug(hostname: string, pathname: string, search: string, rootDomain: string, stored: string | null): { slug: string | null; remember: boolean } {
+  const query = new URLSearchParams(search).get('school');
+  const r = resolveSlug(hostname, rootDomain, query);
+  if (r.via === 'host') return { slug: r.slug, remember: true };
+  const onSchoolPath = SCHOOL_PATHS.includes(pathname.split('/')[1]);
+  if (r.via === 'query' && (onSchoolPath || pathname === '/')) return { slug: r.slug, remember: true };
+  if (query) return { slug: null, remember: false }; // an explicit but invalid school link: do not silently swap schools
+  if (onSchoolPath && stored && isSlug(stored.toLowerCase())) return { slug: stored.toLowerCase(), remember: false };
+  return { slug: null, remember: false };
+}
+
 function detect(): string | null {
   const { hostname, pathname, search } = window.location;
   let stored: string | null = null;
-  try { stored = sessionStorage.getItem(KEY); } catch { /* storage can be blocked */ }
-  const r = resolveSlug(hostname, ROOT_DOMAIN, new URLSearchParams(search).get('school') ?? stored);
-  if (r.via === 'host') return r.slug;
-  const asked = new URLSearchParams(search).has('school');
-  if (r.via === 'query' && ([...(SCHOOL_APPS as string[]), 'apply', 'exam'].includes(pathname.split('/')[1]) || (asked && pathname === '/'))) {
-    try { sessionStorage.setItem(KEY, r.slug!); } catch { /* ignore */ }
-    return r.slug;
+  try { stored = localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY); } catch { /* storage can be blocked */ }
+  const picked = pickSlug(hostname, pathname, search, ROOT_DOMAIN, stored);
+  if (picked.slug && picked.remember) {
+    try { localStorage.setItem(KEY, picked.slug); sessionStorage.setItem(KEY, picked.slug); } catch { /* ignore */ }
   }
-  return null;
+  return picked.slug;
 }
 
 export function SchoolProvider({ children }: { children: ReactNode }) {

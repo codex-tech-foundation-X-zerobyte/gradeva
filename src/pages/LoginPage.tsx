@@ -55,7 +55,7 @@ export function LoginPage({ kind }: { kind: LoginKind }) {
       {kind === 'super' && <DexSignInButton returnPath="/admin/" />}
       {kind === 'student' && <p className="muted small">Forgot your PIN? Ask your class teacher to reset it.</p>}
       {slug && kind !== 'super' && (
-        <p className="small links"><Link to="/">School home</Link></p>
+        <p className="small links"><Link to="/">School home</Link> · <Link to="/find">Not your school? Find your school</Link></p>
       )}
       {kind === 'super' && <p className="small links"><Link to="/">Back to Gradeva</Link></p>}
     </AuthShell>
