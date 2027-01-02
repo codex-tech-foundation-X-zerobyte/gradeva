@@ -12,9 +12,9 @@ update schools set plan_id = '90000000-0000-0000-0000-000000000001' where id = :
 set role authenticated; select set_config('request.jwt.claim.sub',:'OWN',false) \gset
 select ai_status(:'S') as off_by_default;
 reset role;
-\echo === 2 the super admin switches it on and sets N2.50 per 1,000 tokens. Still off if the price is 0 or the school switched the module off
+\echo === 2 the super admin switches it on. Free-first (2 Jan 2027): on even with price 0 (price only charges overflow packs); still off if the school switched the module off
 update platform_settings set value = 'true' where key = 'ai_enabled';
-select ai_status_internal(:'S')->>'enabled' as price_zero_so_off;
+select ai_status_internal(:'S')->>'enabled' as price_zero_still_on_free_first;
 update platform_settings set value = '2.5' where key = 'ai_price_per_1k_tokens';
 select ai_status_internal(:'S')->>'enabled' as on, ai_status_internal(:'S')->>'price_per_1k' as price;
 insert into school_modules(school_id,module,enabled) values (:'S','ai',false);
