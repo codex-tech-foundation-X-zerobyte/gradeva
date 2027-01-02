@@ -17,6 +17,8 @@ import { SetupWizard } from '../setup/SetupWizard';
 import { PaystackCard } from './PaystackCard';
 import { PayoutCard } from './PayoutCard';
 import { Billing } from './Billing';
+import { useAi } from '../ai/api';
+import { AiNotice } from '../ai/AiNotice';
 import { ROLE_LABEL, type WorkspaceKey } from '../lib/roles';
 
 const useSchoolRow = () => {
@@ -137,6 +139,20 @@ export function PaymentSettings() {
     <p className="muted small">Your school pays Paystack's fee. Parents only pay the invoice amount.</p></section><PaystackCard row={row} reload={reload} /><PayoutCard /><div className="card"><h3>Bank transfer, cash and POS</h3><Payments school={row} refresh={reload} next={noop} /></div></div>;
 }
 
+
+/** Owner view of today's AI use against the plan's free daily cap. */
+function AiUsageCard() {
+  const { status } = useAi();
+  if (!status.enabled) return null;
+  return (
+    <section className="card mt-16"><h3>AI helper</h3>
+      <p>AI today: <strong>{status.usedToday} of {status.dailyCap}</strong> free requests used
+        {status.remainingKobo > 0 ? `, with ${formatNaira(status.remainingKobo / 100)} of AI credit for overflow.` : '.'}</p>
+      <AiNotice status={status} />
+    </section>
+  );
+}
+
 interface Ticket { id: string; subject: string; status: string }
 
 export function SchoolSettings() {
@@ -170,7 +186,7 @@ export function SchoolSettings() {
         {tab === 'setup' && <SetupWizard />}
         {tab === 'profile' && <Branding school={row} refresh={reload} next={noop} />}
         {tab === 'term' && <ClassesAndTerms school={row} refresh={reload} next={noop} />}
-        {tab === 'billing' && <Billing row={row} reload={reload} />}
+        {tab === 'billing' && <><Billing row={row} reload={reload} /><AiUsageCard /></>}
         {tab === 'export' && <><p>Download every pupil with class and a parent phone number as a CSV file that opens in Excel.</p><button className="btn primary" onClick={exportCsv}>Download pupils</button></>}
         {tab === 'support' && <>
           <form onSubmit={raise}><label htmlFor="ts">Subject</label><input id="ts" value={subject} onChange={(e) => setSubject(e.target.value)} />

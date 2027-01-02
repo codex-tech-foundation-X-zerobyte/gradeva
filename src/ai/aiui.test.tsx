@@ -30,7 +30,7 @@ it('comments: if the AI status cannot be read the button stays hidden instead of
 it('comments: the suggestion uses the first name and approved scores only, fills the box, and saves nothing until Save', async () => {
   await openComments(); const btn = await screen.findByRole('button', { name: 'Suggest a comment for Amaka Chidinma Eze' }); await waitFor(() => expect(btn.hasAttribute('disabled')).toBe(false));
   fireEvent.click(btn); await waitFor(() => expect((screen.getByLabelText('Comment for Amaka Chidinma Eze') as HTMLTextAreaElement).value).toMatch(/bright pupil/));
-  expect(h.invoke).toHaveBeenCalledWith('ai-assist', { body: { school_id: 's1', feature: 'report_comment', input: { first_name: 'Amaka', subjects: [{ subject: 'English', total: 78 }, { subject: 'Maths', total: 41 }], by: 'teacher' } } });
+  expect(h.invoke).toHaveBeenCalledWith('ai-assist', { body: { school_id: 's1', feature: 'report_comment', input: { pupils: [{ first_name: 'Amaka', subjects: [{ subject: 'English', total: 78 }, { subject: 'Maths', total: 41 }] }], by: 'teacher', tone: 'warm' } } });
   expect(h.rpc.mock.calls.some((c) => c[0] === 'save_comment')).toBe(false); expect(screen.getByRole('status').textContent).toMatch(/Read it, change it/);
   fireEvent.click(screen.getByRole('button', { name: 'Save comments' })); await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('save_comment', expect.objectContaining({ p_student: 'k1', p_kind: 'teacher', p_text: expect.stringMatching(/bright pupil/) })));
 });
@@ -68,4 +68,15 @@ it('lesson plan: AI off means no Draft with AI button', async () => {
 it('lesson plan: an answer that is not in the expected shape is refused rather than put in the boxes', async () => {
   h.reply = { data: { text: 'Sorry, I cannot help with that.' }, error: null }; await openPlan(); fireEvent.change(screen.getByLabelText('Class'), { target: { value: 'c3' } }); fireEvent.change(screen.getByLabelText('Subject'), { target: { value: 'English' } }); fireEvent.change(screen.getByLabelText('Topic'), { target: { value: 'Nouns' } });
   fireEvent.click(await screen.findByRole('button', { name: 'Draft with AI' })); await waitFor(() => screen.getByRole('alert')); expect(screen.getByRole('alert').textContent).toMatch(/shape we could not read/); expect((screen.getByLabelText('What pupils will learn') as HTMLTextAreaElement).value).toBe('');
+});
+
+it('comments: draft all sends one batched request, fills boxes, saves nothing until Save', async () => {
+  h.reply = { data: { comments: [{ ref: 0, comment: 'Amaka did well in English and should practise Maths.' }], text: 'x' }, error: null };
+  await openComments();
+  fireEvent.click(await screen.findByRole('button', { name: 'Draft all comments with AI' }));
+  await waitFor(() => expect((screen.getByLabelText('Comment for Amaka Chidinma Eze') as HTMLTextAreaElement).value).toMatch(/did well in English/));
+  expect(h.invoke).toHaveBeenCalledTimes(1);
+  expect((h.invoke.mock.calls[0][1] as { body: { input: { pupils: unknown[] } } }).body.input.pupils).toHaveLength(1);
+  expect(h.rpc.mock.calls.some((c) => c[0] === 'save_comment')).toBe(false);
+  expect(screen.getByText(/AI drafts only/)).toBeTruthy();
 });

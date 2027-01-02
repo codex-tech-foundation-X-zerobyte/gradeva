@@ -1,4 +1,4 @@
-export interface Plan { id?: string; name: string; student_limit: number; price_term: number; price_year: number; ai_credit_naira: number; storage_gb: number; active: boolean; sort: number }
+export interface Plan { id?: string; name: string; student_limit: number; price_term: number; price_year: number; ai_credit_naira: number; ai_daily_cap?: number; storage_gb: number; active: boolean; sort: number }
 
 /** Returns a message if the plan cannot be saved, otherwise null. */
 export function validatePlan(p: Plan): string | null {
@@ -7,6 +7,7 @@ export function validatePlan(p: Plan): string | null {
   if (!Number.isInteger(p.price_term) || p.price_term < 0) return 'The term price must be a whole number of naira.';
   if (!Number.isInteger(p.price_year) || p.price_year < 0) return 'The year price must be a whole number of naira.';
   if (!Number.isInteger(p.ai_credit_naira) || p.ai_credit_naira < 0) return 'AI credit must be a whole number of naira, 0 or more.';
+  if (p.ai_daily_cap !== undefined && (!Number.isInteger(p.ai_daily_cap) || p.ai_daily_cap < 0)) return 'AI requests per day must be a whole number, 0 or more.';
   if (!Number.isInteger(p.storage_gb) || p.storage_gb < 0) return 'Storage must be a whole number of GB, 0 or more.';
   return null;
 }
@@ -25,7 +26,7 @@ export function validateCommission(v: string): string | null {
   return /^(100(\.0{1,2})?|[0-9]{1,2}(\.[0-9]{1,2})?)$/.test(v.trim()) ? null : 'Enter a percentage from 0 to 100, for example 2.5.';
 }
 
-/** What the AI costs per 1,000 tokens, in naira. Nothing is assumed: AI stays off until a price above zero is entered. */
+/** Overflow price per 1,000 tokens in naira, charged from credit packs past the daily cap. 0 means no overflow. */
 export function validateAiPrice(v: string): string | null {
   return /^[0-9]{1,5}(\.[0-9]{1,4})?$/.test(v.trim()) ? null : 'Enter the AI price per 1,000 tokens in naira, for example 2.5.';
 }

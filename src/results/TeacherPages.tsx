@@ -5,6 +5,7 @@ import { saveOrQueue, withCache, withCacheValue } from '../lib/offline';
 import { supabase } from '../lib/supabase';
 import { Err } from '../setup/shared';
 import { askAi, useAi } from '../ai/api';
+import { AiNotice } from '../ai/AiNotice';
 import { gradeFor } from '../setup/logic';
 import { loadAssignments, loadClasses, loadPupils, loadScores, loadSubjects, loadTerm, type ClassLite, type Pupil, type ScoreRow, type TermInfo } from './api';
 import { groupStatus, parseScore, ranks, STATUS_LABEL } from './logic';
@@ -128,7 +129,7 @@ export function EnterScores() {
         <div className="card">
           <p><strong>{STATUS_LABEL[status]}</strong> | CA out of {grading.ca}, exam out of {grading.exam}</p>
           {returned && <p className="notice">The principal sent this back: {returned.review_note}</p>}
-          <table className="table"><thead><tr><th>Pupil</th><th>CA ({grading.ca})</th><th>Exam ({grading.exam})</th><th>Total</th><th>Grade</th><th>Position</th></tr></thead><tbody>
+          <table className="table scoresheet"><thead><tr><th>Pupil</th><th>CA ({grading.ca})</th><th>Exam ({grading.exam})</th><th>Total</th><th>Grade</th><th>Pos.</th></tr></thead><tbody>
             {parsed.map((r) => (
               <ScoreRow key={r.p.id} id={r.p.id} name={r.p.full_name} ca={entries[r.p.id]?.ca ?? ''} exam={entries[r.p.id]?.exam ?? ''} locked={r.locked}
                 total={r.total} grade={r.total !== null ? gradeFor(r.total, grading.bands).grade : null} position={r.total !== null ? positionOf.get(r.total) ?? null : null} onChange={edit} />
@@ -160,6 +161,7 @@ export function Comments({ mode }: { mode: 'teacher' | 'principal' }) {
   const [note, setNote] = useState<string | null>(null);
   const { status: ai, refresh: refreshAi } = useAi();
   const [aiBusy, setAiBusy] = useState<string | null>(null);
+  const [tone, setTone] = useState<'warm' | 'formal' | 'firm'>('warm');
   const [totals, setTotals] = useState<Record<string, { subject: string; total: number }[]>>({});
 
   useEffect(() => {
@@ -191,10 +193,33 @@ export function Comments({ mode }: { mode: 'teacher' | 'principal' }) {
 
   async function suggest(p: Pupil) {
     setError(null); setNote(null); setAiBusy(p.id);
-    const r = await askAi(school!.id, 'report_comment', { first_name: p.full_name.trim().split(/\s+/)[0], subjects: totals[p.id] ?? [], by: mode });
+    const r = await askAi(school!.id, 'report_comment', { pupils: [{ first_name: p.full_name.trim().split(/\s+/)[0], subjects: totals[p.id] ?? [] }], by: mode, tone });
     setAiBusy(null); refreshAi();
     if ('error' in r) { setError(`${p.full_name}: ${r.error}`); return; }
-    setText((t) => ({ ...t, [p.id]: r.text.slice(0, 500) })); setNote('Suggestion added. Read it, change it if you want, then press Save comments.');
+    const comment = r.comments?.[0]?.comment ?? r.text;
+    setText((t) => ({ ...t, [p.id]: comment.slice(0, 500) }));
+    setNote(r.backup ? 'Suggestion added (drafted by backup AI — check carefully). Read it, change it if you want, then press Save comments.' : 'Suggestion added. Read it, change it if you want, then press Save comments.');
+  }
+
+  // Whole class in batches of 20 pupils per AI request. Drafts land in the boxes only;
+  // nothing saves until the teacher presses Save comments.
+  async function draftAll() {
+    const ready = pupils.filter((p) => totals[p.id]?.length);
+    if (ready.length === 0) { setError('No pupil in this class has approved scores yet.'); return; }
+    setError(null); setNote(null); setAiBusy('all');
+    let drafted = 0; let backup = false;
+    for (let i = 0; i < ready.length; i += 20) {
+      const batch = ready.slice(i, i + 20);
+      const r = await askAi(school!.id, 'report_comment', {
+        pupils: batch.map((p) => ({ first_name: p.full_name.trim().split(/\s+/)[0], subjects: totals[p.id] ?? [] })), by: mode, tone,
+      });
+      if ('error' in r) { setAiBusy(null); refreshAi(); setError(r.error); return; }
+      backup = backup || r.backup === true;
+      const byRef = new Map((r.comments ?? []).map((c) => [c.ref, c.comment]));
+      setText((t) => { const next = { ...t }; batch.forEach((p, ref) => { const c = byRef.get(ref); if (c) { next[p.id] = c.slice(0, 500); drafted++; } }); return next; });
+    }
+    setAiBusy(null); refreshAi();
+    setNote(`${drafted} draft comment${drafted === 1 ? '' : 's'} added${backup ? ' (drafted by backup AI — check carefully)' : ''}. Read each one, change what you want, then press Save comments. Pupils without a draft could not be drafted — write theirs yourself.`);
   }
 
   async function saveAll() {
@@ -211,6 +236,16 @@ export function Comments({ mode }: { mode: 'teacher' | 'principal' }) {
     <div>
       <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} className="w-260 mb-12">
         <option value="">Choose a class</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+      {classId && ai.enabled && (
+        <div className="card mb-12">
+          <div className="row">
+            <label>Tone<select aria-label="Comment tone" value={tone} onChange={(e) => setTone(e.target.value as typeof tone)}>
+              <option value="warm">Warm</option><option value="formal">Formal</option><option value="firm">Encouraging but firm</option></select></label>
+            <button type="button" className="btn primary" disabled={aiBusy !== null || ai.resting} onClick={draftAll}>{aiBusy === 'all' ? 'Drafting...' : 'Draft all comments with AI'}</button>
+          </div>
+          <AiNotice status={ai} />
+        </div>
+      )}
       {classId && (
         <div className="stack-12">
           {pupils.map((p) => (

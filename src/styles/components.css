@@ -153,3 +153,28 @@ td.row.jc-end > *:last-child { margin-right: 0; }
     .kpis > .card { padding: 16px 18px; }
   }
 }
+
+/* Mobile cutting fixes (2 Jan 2027): nothing should need a sideways drag on a phone.
+   Wide editable tables (score sheet) fit the screen; setup steps wrap; long words break. */
+@media screen and (max-width: 640px) {
+  .stepper { flex-wrap: wrap; overflow-x: visible; }
+  .stepper button { flex: 0 1 auto; white-space: normal; }
+  .kpi-card .muted.small { white-space: normal; }
+  .table th { white-space: normal; overflow-wrap: anywhere; }
+  .table td { overflow-wrap: anywhere; }
+  .table td:first-child { min-width: 0; }
+  .table.scoresheet { font-size: .875rem; table-layout: fixed; width: 100%; }
+  .table.scoresheet th, .table.scoresheet td { padding: 9px 4px; }
+  .table.scoresheet th { font-size: .75rem; overflow-wrap: normal; }
+  .table.scoresheet th:nth-child(1), .table.scoresheet td:nth-child(1) { width: 29%; }
+  .table.scoresheet th:nth-child(2), .table.scoresheet td:nth-child(2),
+  .table.scoresheet th:nth-child(3), .table.scoresheet td:nth-child(3) { width: 17%; }
+  .table.scoresheet th:nth-child(4), .table.scoresheet td:nth-child(4) { width: 13%; }
+  .table.scoresheet th:nth-child(5), .table.scoresheet td:nth-child(5) { width: 11%; }
+  .table.scoresheet th:nth-child(6), .table.scoresheet td:nth-child(6) { width: 13%; }
+  .table.scoresheet input.sc { width: 100%; min-width: 0; padding: 6px 4px; text-align: center; }
+  .card:has(> .table.scoresheet) { overflow-x: visible; }
+  .topbar-where span { display: none; } /* role gives way so the school name is not cut */
+  .topbar { gap: 4px; padding-inline: 10px; }
+  .icon-btn, .theme-toggle { width: 36px; height: 36px; }
+}

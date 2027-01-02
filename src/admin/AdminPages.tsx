@@ -136,7 +136,7 @@ export function PlansAndBilling() {
   return (
     <div className="card">
       {!canEdit && <p className="notice">Only the super admin can edit plans. You can view them.</p>}
-      <table className="table"><thead><tr><th>Plan name</th><th>Student limit</th><th>Price per term (₦)</th><th>Price per year (₦)</th><th>AI credit per term (₦)</th><th>Storage (GB)</th><th>On sale</th></tr></thead><tbody>
+      <table className="table"><thead><tr><th>Plan name</th><th>Student limit</th><th>Price per term (₦)</th><th>Price per year (₦)</th><th>AI credit per term (₦)</th><th>AI requests per day</th><th>Storage (GB)</th><th>On sale</th></tr></thead><tbody>
         {draft.map((p, i) => (
           <tr key={p.id ?? `new-${i}`}>
             <td><input aria-label="Plan name" disabled={!canEdit} value={p.name} onChange={(e) => set(i, { name: e.target.value })} /></td>
@@ -144,6 +144,7 @@ export function PlansAndBilling() {
             <td><input aria-label="Price per term" type="number" disabled={!canEdit} value={Number.isNaN(p.price_term) ? '' : p.price_term} onChange={(e) => set(i, { price_term: num(e.target.value) })} /><div className="muted small">{Number.isNaN(p.price_term) ? '' : formatNaira(p.price_term)}</div></td>
             <td><input aria-label="Price per year" type="number" disabled={!canEdit} value={Number.isNaN(p.price_year) ? '' : p.price_year} onChange={(e) => set(i, { price_year: num(e.target.value) })} /><div className="muted small">{Number.isNaN(p.price_year) ? '' : formatNaira(p.price_year)}</div></td>
             <td><input aria-label="AI credit per term" type="number" disabled={!canEdit} value={Number.isNaN(p.ai_credit_naira) ? '' : p.ai_credit_naira} onChange={(e) => set(i, { ai_credit_naira: num(e.target.value) })} /></td>
+            <td><input aria-label="AI requests per day" type="number" disabled={!canEdit} value={Number.isNaN(p.ai_daily_cap ?? NaN) ? '' : p.ai_daily_cap} onChange={(e) => set(i, { ai_daily_cap: num(e.target.value) })} /></td>
             <td><input aria-label="Storage in GB" type="number" disabled={!canEdit} value={Number.isNaN(p.storage_gb) ? '' : p.storage_gb} onChange={(e) => set(i, { storage_gb: num(e.target.value) })} /></td>
             <td><input aria-label="On sale" type="checkbox" disabled={!canEdit} checked={p.active} onChange={(e) => set(i, { active: e.target.checked })} /></td>
           </tr>
@@ -151,14 +152,15 @@ export function PlansAndBilling() {
       </tbody></table>
       {canEdit && (
         <div className="row">
-          <button className="btn" onClick={() => setDraft([...draft, { name: '', student_limit: 100, price_term: 0, price_year: 0, ai_credit_naira: 0, storage_gb: 1, active: true, sort: draft.length + 1 }])}>+ Add plan</button>
+          <button className="btn" onClick={() => setDraft([...draft, { name: '', student_limit: 100, price_term: 0, price_year: 0, ai_credit_naira: 0, ai_daily_cap: 30, storage_gb: 1, active: true, sort: draft.length + 1 }])}>+ Add plan</button>
           <button className="btn primary" onClick={save}>Save changes</button>
         </div>
       )}
       <Msg text={msg} />
       {saved && !msg && <p role="status">Saved. New prices apply from each school's next billing date, and the public pricing reads from these plans.</p>}
-      <p className="muted small">Plans are never deleted, because schools may be on them. Switch a plan off to stop selling it. AI credit resets each term. Storage does not reset.</p>
+      <p className="muted small">Plans are never deleted, because schools may be on them. Switch a plan off to stop selling it. AI credit resets each term. AI requests per day is the free daily cap (30/60/120 by plan size); past it, credit packs pay. Storage does not reset.</p>
       <PacksAndCommission canEdit={canEdit} />
+      <AiUsageAdmin canEdit={canEdit} />
       <PackRequests canEdit={canEdit} />
       <PayoutRequests canEdit={canEdit} />
     </div>
@@ -217,7 +219,6 @@ export function PacksAndCommission({ canEdit }: { canEdit: boolean }) {
     setOk(false);
     const bad = validateCommission(pct); if (bad) { setMsg(bad); return; }
     const badAi = validateAiPrice(aiPrice); if (badAi) { setMsg(badAi); return; }
-    if (aiOn && !(Number(aiPrice) > 0)) { setMsg('Set a price above zero before you switch AI on. Schools are charged from this price.'); return; }
     for (const p of packs!) { const problem = validatePack(p); if (problem) { setMsg(`${p.name || 'A pack'}: ${problem}`); return; } }
     const a = await supabase.from('packs').upsert(packs!.map((p, i) => ({ ...p, sort: i + 1 })));
     const b = await supabase.from('platform_settings').upsert({ key: 'paystack_commission_percent', value: pct.trim() });
@@ -233,8 +234,8 @@ export function PacksAndCommission({ canEdit }: { canEdit: boolean }) {
         <p className="muted small">Leave this off until your CAC registration is done and your Paystack account is ready. Schools see "coming soon" while it is off.</p></section>
       <section className="card"><h3>AI helper</h3>
         <label className="check"><input type="checkbox" aria-label="Switch AI on" disabled={!canEdit} checked={aiOn} onChange={(e) => setAiOn(e.target.checked)} />Switch AI on for all schools</label>
-        <label>Price per 1,000 tokens (₦)<input aria-label="AI price per 1,000 tokens" inputMode="decimal" disabled={!canEdit} value={aiPrice} onChange={(e) => setAiPrice(e.target.value)} /></label>
-        <p className="muted small">Schools are charged this price from their AI credit. It stays off until you switch it on and set a price. The AI key is a secret on the server, not here.</p></section>
+        <label>Overflow price per 1,000 tokens (₦)<input aria-label="Overflow price per 1,000 tokens" inputMode="decimal" disabled={!canEdit} value={aiPrice} onChange={(e) => setAiPrice(e.target.value)} /></label>
+        <p className="muted small">Free-first: Gemini Flash-Lite, then Gemma 4. Each school gets free AI requests daily by plan (30/60/120); past that, this price is charged from AI credit packs. Leave the price at 0 for no overflow. The Gemini key is a server secret (GEMINI_API_KEY), not here.</p></section>
       <section className="card"><h3>Packs (never expire)</h3>
         <table className="table"><thead><tr><th>Pack</th><th>Size</th><th>Price (₦)</th></tr></thead><tbody>
           {packs.map((p, i) => (
@@ -247,6 +248,43 @@ export function PacksAndCommission({ canEdit }: { canEdit: boolean }) {
       {canEdit && <div className="row"><button className="btn primary" onClick={save}>Save packs, percentage and AI</button></div>}
       {msg && <p className="error" role="alert">{msg}</p>}{ok && !msg && <p role="status">Saved.</p>}
     </div>
+  );
+}
+
+
+interface AiPlatformUsage { flash_used: number; flash_free: number; gemma_used: number; gemma_free: number; groq_used: number; groq_free: number; cached_today: number; cache_entries: number; schools: { name: string; slug: string; daily_cap: number; used: number; cached: number }[] }
+
+/** Platform AI use today against the free quotas, with 80% / 100% alerts. */
+export function AiUsageAdmin({ canEdit }: { canEdit: boolean }) {
+  const [u, setU] = useState<AiPlatformUsage | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const load = useCallback(() => { (async () => { try { const { data, error } = await supabase.rpc('ai_platform_usage'); if (!error && data) setU(data as AiPlatformUsage); } catch { /* usage panel is optional */ } })(); }, []);
+  useEffect(() => { load(); }, [load]);
+  if (!u) return null;
+  const pct = (used: number, free: number) => free > 0 ? Math.round((used / free) * 100) : 0;
+  const flashPct = pct(u.flash_used, u.flash_free);
+  async function purge() {
+    if (!window.confirm('Clear the shared AI library? Lesson notes and question sets will be drafted fresh next time.')) return;
+    const { error } = await supabase.rpc('ai_cache_purge');
+    setMsg(error ? 'Could not clear it. Only the super admin can.' : 'Shared AI library cleared.'); load();
+  }
+  return (
+    <section className="card mt-16"><h3>AI usage today</h3>
+      {flashPct >= 100 && <p role="alert" className="error">Flash-Lite free quota is finished for today ({u.flash_used} of {u.flash_free}). Schools are on the Gemma backup until it resets by 9am tomorrow. Consider paid billing.</p>}
+      {flashPct >= 80 && flashPct < 100 && <p role="alert" className="notice">Flash-Lite free quota is at {flashPct}% ({u.flash_used} of {u.flash_free}). Past 95%, only report comments keep using it.</p>}
+      <table className="table"><thead><tr><th>Model</th><th>Used today</th><th>Free per day</th></tr></thead><tbody>
+        <tr><td>Gemini Flash-Lite</td><td>{u.flash_used}</td><td>{u.flash_free}</td></tr>
+        <tr><td>Gemma 4 (backup)</td><td>{u.gemma_used}</td><td>{u.gemma_free.toLocaleString()}</td></tr>
+        <tr><td>Groq (last resort)</td><td>{u.groq_used}</td><td>{u.groq_free}</td></tr>
+        <tr><td>Shared library hits</td><td>{u.cached_today}</td><td>{u.cache_entries} saved drafts</td></tr>
+      </tbody></table>
+      <table className="table"><thead><tr><th>School</th><th>AI today</th><th>Library hits</th></tr></thead><tbody>
+        {u.schools.map((sc) => <tr key={sc.slug}><td><strong>{sc.name}</strong></td><td>{sc.used} of {sc.daily_cap}</td><td>{sc.cached}</td></tr>)}
+        {u.schools.length === 0 && <tr><td colSpan={3}>No schools yet.</td></tr>}
+      </tbody></table>
+      {canEdit && <div className="row"><button className="btn" onClick={purge}>Clear shared AI library</button><button className="btn" onClick={load}>Refresh</button></div>}
+      {msg && <p role="status">{msg}</p>}
+    </section>
   );
 }
 

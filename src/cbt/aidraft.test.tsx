@@ -26,13 +26,13 @@ it('drafts are shown for reading with the correct answer marked, nothing is save
   h.ask.mockResolvedValue({ text: 'Here:\n' + JSON.stringify([good('Q one'), good('Q two', 3)]) }); await openEditor();
   fireEvent.click(screen.getByRole('button', { name: 'Draft with AI' })); fireEvent.change(screen.getByLabelText('Topic'), { target: { value: ' Fractions ' } }); fireEvent.change(screen.getByLabelText('How many questions'), { target: { value: '2' } });
   fireEvent.click(screen.getByRole('button', { name: 'Write the draft' })); await waitFor(() => screen.getByText(/Read these first/));
-  expect(h.ask).toHaveBeenCalledWith('s1', 'cbt_questions', { class_name: 'Primary 3', subject: 'Mathematics', topic: 'Fractions', count: 2 }); expect(screen.getByText(/D\. Q two D \(correct\)/)).toBeTruthy(); expect(h.db.calls.some((c) => c.table === 'cbt_questions' && c.op === 'insert')).toBe(false);
+  expect(h.ask).toHaveBeenCalledWith('s1', 'cbt_questions', { class_name: 'Primary 3', subject: 'Mathematics', topic: 'Fractions', count: 2, difficulty: 'medium' }); expect(screen.getByText(/D\. Q two D \(correct\)/)).toBeTruthy(); expect(h.db.calls.some((c) => c.table === 'cbt_questions' && c.op === 'insert')).toBe(false);
   fireEvent.click(screen.getByRole('button', { name: 'Throw away' })); expect(h.db.calls.some((c) => c.table === 'cbt_questions' && c.op === 'insert')).toBe(false);
 });
 it('adding the drafts saves them in order with 1 mark each and reminds the teacher to check the answers', async () => {
   h.ask.mockResolvedValue({ text: JSON.stringify([good('Q one'), good('Q two', 3)]) }); await openEditor();
-  fireEvent.click(screen.getByRole('button', { name: 'Draft with AI' })); fireEvent.change(screen.getByLabelText('Topic'), { target: { value: 'Fractions' } }); fireEvent.click(screen.getByRole('button', { name: 'Write the draft' })); await waitFor(() => screen.getByRole('button', { name: 'Add these 2 questions' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Add these 2 questions' })); await waitFor(() => screen.getByText(/2 drafted questions added.*Check every correct answer/));
+  fireEvent.click(screen.getByRole('button', { name: 'Draft with AI' })); fireEvent.change(screen.getByLabelText('Topic'), { target: { value: 'Fractions' } }); fireEvent.click(screen.getByRole('button', { name: 'Write the draft' })); await waitFor(() => screen.getByRole('button', { name: 'Add selected questions' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add selected questions' })); await waitFor(() => screen.getByText(/2 drafted questions added.*Check every correct answer/));
   const ins = h.db.calls.find((c) => c.table === 'cbt_questions' && c.op === 'insert')!.payload as { position: number; body: string; answer: number; marks: number }[]; expect(ins.map((x) => [x.position, x.body, x.answer, x.marks])).toEqual([[1, 'Q one', 1, 1], [2, 'Q two', 3, 1]]);
 });
 it('badly formed drafts are dropped and the teacher is told how many were usable; a reply with nothing usable adds nothing', async () => {

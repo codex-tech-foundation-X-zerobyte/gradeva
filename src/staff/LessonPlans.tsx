@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { loadClasses, loadSubjects, type ClassLite } from '../results/api';
 import { Err } from '../setup/shared';
 import { askAi, useAi } from '../ai/api';
+import { AiNotice } from '../ai/AiNotice';
 import { splitPlan } from '../../supabase/functions/_shared/ai';
 
 /** The Monday of the week a date falls in (Monday to Sunday weeks), as yyyy-mm-dd. */
@@ -62,7 +63,7 @@ export function LessonPlans({ role }: { role: string }) {
     if ('error' in r) { setError(r.error); return; }
     const parts = splitPlan(r.text);
     if (!parts.objectives && !parts.activities && !parts.materials && !parts.assessment) { setError('The draft came back in a shape we could not read. Try again.'); return; }
-    setF((x) => ({ ...x, ...parts })); setMsg('Draft added to the boxes below. Read it and change what you need before you save.');
+    setF((x) => ({ ...x, ...parts })); setMsg(r.cached ? 'Draft added from the shared library (no AI use spent). Read it and change what you need before you save.' : r.backup ? 'Draft added (drafted by backup AI — check carefully). Read it and change what you need before you save.' : 'Draft added to the boxes below. Read it and change what you need before you save.');
   }
 
   async function save(send: boolean) {
@@ -93,7 +94,7 @@ export function LessonPlans({ role }: { role: string }) {
               <label>Subject<input aria-label="Subject" list="lp-subjects" value={f.subject} onChange={(e) => set('subject', e.target.value)} disabled={Boolean(editing)} /><datalist id="lp-subjects">{subjectChoices.map((s) => <option key={s} value={s} />)}</datalist></label>
             </div>
             <label htmlFor="lp-topic">Topic</label><input id="lp-topic" maxLength={120} value={f.topic} onChange={(e) => set('topic', e.target.value)} />
-            {ai.enabled && <div className="row"><button type="button" className="btn" disabled={aiBusy} onClick={draftWithAi}>{aiBusy ? 'Writing...' : 'Draft with AI'}</button><span className="muted small">Fills the four boxes. You can change everything.</span></div>}
+            {ai.enabled && <><div className="row"><button type="button" className="btn" disabled={aiBusy || ai.resting} onClick={draftWithAi}>{aiBusy ? 'Writing...' : 'Draft with AI'}</button><span className="muted small">Fills the four boxes. You can change everything.</span></div><AiNotice status={ai} /></>}
             <label htmlFor="lp-obj">What pupils will learn</label><textarea id="lp-obj" rows={3} maxLength={2000} value={f.objectives} onChange={(e) => set('objectives', e.target.value)} />
             <label htmlFor="lp-act">What we will do</label><textarea id="lp-act" rows={3} maxLength={2000} value={f.activities} onChange={(e) => set('activities', e.target.value)} />
             <label htmlFor="lp-mat">Materials</label><input id="lp-mat" maxLength={500} value={f.materials} onChange={(e) => set('materials', e.target.value)} />

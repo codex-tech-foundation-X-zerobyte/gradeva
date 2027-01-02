@@ -61,12 +61,12 @@ it('admin: a viewer who cannot edit sees the requests but no buttons', async () 
   h.db.store.payout_accounts = [{ school_id: 's1', status: 'requested', bank_name: 'GTBank', account_number: '0123456789', account_name: 'X', schools: { name: 'Greenfield' }, requested_at: 'x' }];
   const { PayoutRequests } = await import('../admin/AdminPages'); render(<PayoutRequests canEdit={false} />); await waitFor(() => screen.getByText('Greenfield')); expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
 });
-it('admin: AI cannot be switched on without a price, a bad price is refused, and a good save writes all three settings', async () => {
+it('admin: AI switches on free-first with no price, a bad overflow price is refused, and a good save writes all three settings', async () => {
   const upserts: unknown[] = []; const real = h.db.client.from;
   h.db.client.from = (t: string) => { const b = (real as (t: string) => Record<string, unknown>)(t); const orig = b.upsert as (p: unknown, o?: unknown) => unknown; b.upsert = (p: unknown, o?: unknown) => { if (t === 'platform_settings') upserts.push(p); return orig(p, o); }; return b; };
   const { PacksAndCommission } = await import('../admin/AdminPages'); render(<PacksAndCommission canEdit />); await waitFor(() => screen.getByLabelText('Switch AI on'));
-  fireEvent.click(screen.getByLabelText('Switch AI on')); fireEvent.click(screen.getByRole('button', { name: /Save packs/ })); await waitFor(() => screen.getByRole('alert')); expect(screen.getByRole('alert').textContent).toMatch(/price above zero/); expect(upserts).toHaveLength(0);
-  fireEvent.change(screen.getByLabelText('AI price per 1,000 tokens'), { target: { value: '-3' } }); fireEvent.click(screen.getByRole('button', { name: /Save packs/ })); await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/for example 2.5/)); expect(upserts).toHaveLength(0);
-  fireEvent.change(screen.getByLabelText('AI price per 1,000 tokens'), { target: { value: '2.5' } }); fireEvent.click(screen.getByLabelText('Open Paystack subaccounts')); fireEvent.click(screen.getByRole('button', { name: /Save packs/ })); await waitFor(() => screen.getByRole('status'));
+  fireEvent.click(screen.getByLabelText('Switch AI on'));
+  fireEvent.change(screen.getByLabelText('Overflow price per 1,000 tokens'), { target: { value: '-3' } }); fireEvent.click(screen.getByRole('button', { name: /Save packs/ })); await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/for example 2.5/)); expect(upserts).toHaveLength(0);
+  fireEvent.change(screen.getByLabelText('Overflow price per 1,000 tokens'), { target: { value: '2.5' } }); fireEvent.click(screen.getByLabelText('Open Paystack subaccounts')); fireEvent.click(screen.getByRole('button', { name: /Save packs/ })); await waitFor(() => screen.getByRole('status'));
   expect(upserts).toContainEqual([{ key: 'ai_enabled', value: 'true' }, { key: 'ai_price_per_1k_tokens', value: '2.5' }, { key: 'paystack_subaccounts_on', value: 'true' }]);
 });

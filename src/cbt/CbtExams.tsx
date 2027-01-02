@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { useSchool } from '../auth/SchoolContext';
 import { askAi, useAi } from '../ai/api';
+import { AiNotice } from '../ai/AiNotice';
 import { parseQuestions } from '../../supabase/functions/_shared/ai';
 import { fileToCsv } from '../lib/spreadsheet';
 import { supabase } from '../lib/supabase';
@@ -77,7 +78,7 @@ export function ExamScreen({ exam, className, back, reload }: { exam: Exam; clas
   const [error, setError] = useState<string | null>(null); const [note, setNote] = useState<string | null>(null); const [problems, setProblems] = useState<string[]>([]); const [state, setState] = useState(exam.state);
   const locked = state === 'live' || state === 'finished';
   const { status: ai, refresh: refreshAi } = useAi();
-  const [aiOpen, setAiOpen] = useState(false); const [aiTopic, setAiTopic] = useState(''); const [aiCount, setAiCount] = useState('5'); const [aiBusy, setAiBusy] = useState(false); const [aiDrafts, setAiDrafts] = useState<Q[] | null>(null);
+  const [aiOpen, setAiOpen] = useState(false); const [aiTopic, setAiTopic] = useState(''); const [aiCount, setAiCount] = useState('5'); const [aiDifficulty, setAiDifficulty] = useState('medium'); const [aiBusy, setAiBusy] = useState(false); const [aiDrafts, setAiDrafts] = useState<Q[] | null>(null); const [aiKeep, setAiKeep] = useState<boolean[]>([]);
 
   const loadQs = useCallback(async () => {
     const r = await supabase.from('cbt_questions').select('id,position,body,options,answer,marks').eq('exam_id', exam.id).order('position');
@@ -115,14 +116,18 @@ export function ExamScreen({ exam, className, back, reload }: { exam: Exam; clas
     setError(null); setNote(null); const count = Number(aiCount);
     if (aiTopic.trim().length < 3) { setError('Write the topic the questions should cover.'); return; }
     if (!Number.isInteger(count) || count < 1 || count > 15) { setError('Ask for between 1 and 15 questions.'); return; }
-    setAiBusy(true); const r = await askAi(school!.id, 'cbt_questions', { class_name: className, subject: exam.subject, topic: aiTopic.trim(), count }); setAiBusy(false); refreshAi();
+    setAiBusy(true); const r = await askAi(school!.id, 'cbt_questions', { class_name: className, subject: exam.subject, topic: aiTopic.trim(), count, difficulty: aiDifficulty }); setAiBusy(false); refreshAi();
     if ('error' in r) { setError(r.error); return; }
-    const good = parseQuestions(r.text).map((x) => ({ body: x.q, options: x.options, answer: x.answer, marks: 1 }));
+    const good = (r.questions ?? parseQuestions(r.text)).map((x) => ({ body: x.q, options: x.options, answer: x.answer, marks: 1 }));
     if (good.length === 0) { setError('The draft came back in a shape we could not read. Try again.'); return; }
-    setAiDrafts(good); setNote(good.length < count ? `${good.length} of ${count} questions were usable. The rest were not well formed and were left out.` : null);
+    setAiDrafts(good); setAiKeep(good.map(() => true));
+    setNote([good.length < count ? `${good.length} of ${count} questions were usable. The rest were not well formed and were left out.` : '',
+      r.cached ? 'From the shared library — no AI use spent.' : '', r.backup ? 'Drafted by backup AI — check carefully.' : ''].filter(Boolean).join(' ') || null);
   }
   async function addDrafts() {
-    if (!aiDrafts) return; const room = MAX_QUESTIONS - (qs?.length ?? 0); const take = aiDrafts.slice(0, Math.max(0, room));
+    if (!aiDrafts) return; const chosen = aiDrafts.filter((_, i) => aiKeep[i]);
+    if (chosen.length === 0) { setError('Tick at least one question to add, or throw the draft away.'); return; }
+    const room = MAX_QUESTIONS - (qs?.length ?? 0); const take = chosen.slice(0, Math.max(0, room));
     if (take.length === 0) { setError(`An exam can have up to ${MAX_QUESTIONS} questions.`); return; }
     const start = Math.max(0, ...(qs ?? []).map((x) => x.position));
     const ins = await supabase.from('cbt_questions').insert(take.map((q, i) => ({ exam_id: exam.id, school_id: school!.id, position: start + i + 1, ...q })));
@@ -143,7 +148,7 @@ export function ExamScreen({ exam, className, back, reload }: { exam: Exam; clas
       {!locked && (
         <div className="cbt-wrap cbt-builder mt-16">
           <section className="card"><div className="row"><label className="btn pointer">Upload Excel<input aria-label="Upload questions" type="file" accept=".csv,.xlsx,text/csv" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} /></label><button className="btn" onClick={template}>Download template</button>{ai.enabled && <button className="btn" onClick={() => { setAiOpen(!aiOpen); setAiDrafts(null); }}>Draft with AI</button>}</div>
-            {aiOpen && <div className="card my-8">{!aiDrafts ? <><label htmlFor="ai-topic">Topic</label><input id="ai-topic" value={aiTopic} maxLength={120} onChange={(e) => setAiTopic(e.target.value)} /><label htmlFor="ai-count">How many questions</label><input id="ai-count" inputMode="numeric" className="wd-70" value={aiCount} onChange={(e) => setAiCount(e.target.value.replace(/\D/g, '').slice(0, 2))} /><p><button className="btn primary" disabled={aiBusy} onClick={draftWithAi}>{aiBusy ? 'Writing...' : 'Write the draft'}</button></p></> : <><p><strong>Read these first.</strong> AI can be wrong. The correct answer is marked.</p>{aiDrafts.map((d, i) => <div key={i} className="my-8"><strong>{i + 1}. {d.body}</strong>{d.options.map((o, k) => <div key={k} className={k === d.answer ? 'small fw-700' : 'small'}>{'ABCD'[k]}. {o}{k === d.answer ? '  (correct)' : ''}</div>)}</div>)}<div className="row"><button className="btn primary" onClick={addDrafts}>Add these {aiDrafts.length} questions</button><button className="btn" onClick={() => setAiDrafts(null)}>Throw away</button></div></>}</div>}
+            {aiOpen && <div className="card my-8">{!aiDrafts ? <><label htmlFor="ai-topic">Topic</label><input id="ai-topic" value={aiTopic} maxLength={120} onChange={(e) => setAiTopic(e.target.value)} /><label htmlFor="ai-count">How many questions</label><input id="ai-count" inputMode="numeric" className="wd-70" value={aiCount} onChange={(e) => setAiCount(e.target.value.replace(/\D/g, '').slice(0, 2))} /><label htmlFor="ai-difficulty">Difficulty</label><select id="ai-difficulty" value={aiDifficulty} onChange={(e) => setAiDifficulty(e.target.value)}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select><AiNotice status={ai} /><p><button className="btn primary" disabled={aiBusy || ai.resting} onClick={draftWithAi}>{aiBusy ? 'Writing...' : 'Write the draft'}</button></p></> : <><p><strong>Read these first.</strong> AI can be wrong. The correct answer is marked.</p>{aiDrafts.map((d, i) => <div key={i} className="my-8"><label className="check"><input type="checkbox" aria-label={`Keep question ${i + 1}`} checked={aiKeep[i] ?? true} onChange={(e) => setAiKeep(aiKeep.map((v, k) => (k === i ? e.target.checked : v)))} /><strong>{i + 1}. {d.body}</strong></label>{d.options.map((o, k) => <div key={k} className={k === d.answer ? 'small fw-700' : 'small'}>{'ABCD'[k]}. {o}{k === d.answer ? '  (correct)' : ''}</div>)}</div>)}<div className="row"><button className="btn primary" onClick={addDrafts}>Add selected questions</button><button className="btn" onClick={() => setAiDrafts(null)}>Throw away</button></div></>}</div>}
             <p className="muted small">Columns: Question, A, B, C, D, Answer, Marks. Uploaded questions are added to the end.</p>
             {problems.length > 0 && <ul role="alert" className="error small">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
             {qs.map((q, i) => <button key={q.id} className={sel === q.id ? 'btn list-btn on' : 'btn list-btn'} onClick={() => choose(q)} aria-label={`Question ${i + 1}: ${q.body}`}><strong>{i + 1}.</strong> {q.body.slice(0, 60)}</button>)}
